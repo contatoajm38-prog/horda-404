@@ -1292,6 +1292,157 @@
     #talents .talent-links path,#talents .tnode.avail,
     #shopgrid .segbar i.next,.metawallet.wallet-alert{animation:none!important}}
 
+
+  /* ===== LAYOUT FÍSICO 2026-12-27 (ergonomia; visual aprovado mantido) =====
+     Grade única: margem segura, botões generosos e consistentes,
+     voltar/carteira sempre no mesmo lugar, respiro uniforme. */
+  #talents,#shop{--pad:clamp(20px,2.6vw,48px);--foot:76px}
+  /* cantos decorativos colidiam com carteira e Voltar: fora */
+  #talents .metawrap::before,#talents .metawrap::after,
+  #shop .metawrap::before,#shop .metawrap::after{content:none}
+
+  /* --- topo: rolelabel à esquerda, carteira à direita, mesma linha --- */
+  #talents .metawrap{display:grid;column-gap:22px;row-gap:12px;
+    padding:18px var(--pad) 0;
+    grid-template-columns:minmax(0,1fr) clamp(320px,23vw,400px);
+    grid-template-rows:44px 52px minmax(0,1fr) var(--foot);
+    grid-template-areas:"role head" "tabs insp" "tree insp" "foot foot"}
+  #shop .metawrap{display:grid;column-gap:22px;row-gap:12px;
+    padding:18px var(--pad) 0;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:44px minmax(0,1fr) auto var(--foot);
+    grid-template-areas:"role head" "grid grid" "desc desc" "foot foot"}
+  #talents .metahead,#shop .metahead{grid-area:head;padding:0;
+    display:flex;align-items:center;justify-content:flex-end}
+  #talents .rolelabel,#shop .rolelabel{grid-area:role;padding:0;
+    display:flex;align-items:center;font-size:11.5px;letter-spacing:.16em;
+    white-space:nowrap;overflow:hidden}
+  #talents .metawallet,#shop .metawallet{height:44px;display:flex;
+    align-items:center;padding:0 20px;font-size:15px;white-space:nowrap}
+
+  /* --- abas de arma: iguais, altas, sobre as colunas da árvore --- */
+  #talents .weaponTabs{grid-area:tabs;display:flex;gap:12px;
+    padding:0;margin:0;align-items:stretch}
+  #talents .weaponTabs button{flex:1;height:52px;padding:0 10px;
+    font-size:15px;letter-spacing:.14em;white-space:nowrap}
+
+  /* --- árvore: nós maiores, cadeia distribuída na altura toda --- */
+  #talents .talentGrid{grid-area:tree;padding:4px 10px 0 34px;gap:8px 30px;
+    grid-template-rows:minmax(0,1fr) auto;
+    align-items:stretch;overflow:hidden}
+  #talents .branch{display:flex;flex-direction:column;min-height:0}
+  #talents .branch h3{margin:0}
+  #talents .branch .bpoints{margin:3px 0 6px}
+  #talents .branch .bbar{margin:0 6% 4px}
+  #talents .tchain{flex:1;justify-content:space-evenly;gap:6px;min-height:0}
+  #talents .trow{gap:16px;align-items:center}
+  #talents .tnode{--node:clamp(52px,8.4cqh,82px);
+    width:var(--node);height:var(--node)}
+  #talents .tchoice{padding:12px 14px}
+  #talents .branch.supremebranch{justify-content:flex-end;padding:0 0 2px}
+  #talents .tnode.supreme .ticon{width:clamp(62px,10.5cqh,104px);
+    height:clamp(62px,10.5cqh,104px)}
+
+  /* --- inspetor: alinhado às abas, legenda ancorada embaixo --- */
+  #talents .metadesc{grid-area:insp;margin:0;padding:24px 24px 20px;
+    display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin}
+  .insp-legend{margin-top:auto;padding-top:18px}
+
+  /* --- rodapé: altura fixa, Voltar botão de verdade, mesmo lugar --- */
+  #talents .optfoot,#shop .optfoot{grid-area:foot;height:var(--foot);
+    padding:0;display:flex;align-items:center;justify-content:space-between;
+    gap:16px;border-top:1px solid rgba(120,170,255,.18)}
+  #talentback,#shopback{min-width:208px;height:52px;padding:0 22px;
+    display:inline-flex;align-items:center;justify-content:center;gap:12px;
+    background:linear-gradient(180deg,rgba(25,215,242,.16),rgba(10,60,82,.5));
+    border:1.5px solid rgba(25,215,242,.75);color:#dff7ff;cursor:pointer;
+    font-family:"Chakra Petch","Rajdhani",sans-serif;font-size:16px;
+    font-weight:800;letter-spacing:.22em;
+    clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+  #talentback:hover,#shopback:hover{background:linear-gradient(180deg,#3fe3ff,#0e7ea6);
+    color:#02141d;box-shadow:0 0 26px rgba(25,215,242,.65)}
+  #talentback .esckey,#shopback .esckey{border:1px solid currentColor;
+    padding:2px 8px;font-size:12px;letter-spacing:.14em}
+  #shopreset{height:52px;min-width:300px;padding:0 22px;cursor:pointer;
+    background:rgba(10,14,26,.8);border:1.5px solid rgba(245,197,24,.6);
+    color:#ffe082;font-family:"Chakra Petch","Rajdhani",sans-serif;
+    font-size:14.5px;font-weight:800;letter-spacing:.16em}
+  #shopreset:disabled{opacity:.45;cursor:default}
+
+  /* --- loja: grade alinhada, conteúdo distribuído, CTA alto --- */
+  #shop .shopGrid{grid-area:grid;padding:2px 0 0;gap:18px;
+    grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;
+    overflow:hidden;min-height:0}
+  #shopgrid .shopItem{padding:18px 22px 16px;min-height:0;overflow:hidden}
+  #shopgrid .shopItem>*{flex:none}
+  #shopgrid .shop-head{gap:18px;margin-bottom:12px}
+  #shopgrid .shopItem .shopicon{flex:0 0 clamp(72px,10cqh,96px);
+    width:clamp(72px,10cqh,96px);height:clamp(72px,10cqh,96px)}
+  #shopgrid .shopItem p{font-size:15px;line-height:1.55;margin:0}
+  #shopgrid .shop-now{margin-top:auto;padding:12px 14px}
+  #shopgrid .segbar{margin:14px 0 0;padding-top:0}
+  #shopgrid .segbar i{height:20px}
+  #shopgrid .shopItem button.shop-buy{margin-top:14px;height:56px;
+    padding:0 24px;font-size:16.5px;letter-spacing:.18em}
+  #shop .metadesc{grid-area:desc;margin:0;padding:11px 18px;font-size:14px}
+
+  /* --- cartas de level-up: altura igual, rodapé alinhado --- */
+  #chips{align-items:stretch}
+  .chip{display:flex;flex-direction:column;
+    height:min(580px,74vh);min-height:0;width:clamp(230px,24vw,272px)}
+  .chip .cost{margin-top:auto}
+
+  /* --- janela baixa/menor: tudo continua visível, sem corte --- */
+  @media (max-height:940px){
+    #talents,#shop{--foot:64px}
+    #talents .metawrap,#shop .metawrap{row-gap:8px;padding-top:12px;
+      grid-template-rows:38px 46px minmax(0,1fr) var(--foot)}
+    #shop .metawrap{grid-template-rows:38px minmax(0,1fr) auto var(--foot)}
+    #talents .metawallet,#shop .metawallet{height:38px;font-size:13.5px}
+    #talents .rolelabel,#shop .rolelabel{font-size:11px}
+    #talents .weaponTabs button{height:46px;font-size:13.5px}
+    #talentback,#shopback,#shopreset{height:46px}
+    #talents .branch h3{font-size:19px}
+    #talents .branch .bpoints{font-size:11.5px;margin-bottom:3px}
+    #shopgrid .shopItem{padding:11px 14px 10px}
+    #shopgrid .shop-head{gap:11px;margin-bottom:6px}
+    #shopgrid .shopItem .shopicon{flex-basis:48px;width:48px;height:48px}
+    #shopgrid .shopItem h3{font-size:15.5px}
+    #shopgrid .lvlbadge{margin-top:4px;padding:2px 8px;font-size:11px}
+    #shopgrid .shopItem p{font-size:11.5px;line-height:1.35}
+    #shopgrid .shop-now{padding:6px 9px;font-size:10.5px;flex-wrap:nowrap;overflow:hidden;gap:7px}
+    #shopgrid .shop-now b,#shopgrid .shop-now span{white-space:nowrap}
+    #shopgrid .shop-now span{font-size:9.5px}
+    #shopgrid .segbar{margin-top:8px}
+    #shopgrid .segbar i{height:10px}
+    #shopgrid .shopItem button.shop-buy{height:40px;margin-top:8px;font-size:13px}
+    #talents .tnode{--node:clamp(38px,6.2cqh,52px)}
+    #talents .branch h3{font-size:17px}
+    #talents .tchain{justify-content:flex-start;gap:7px}
+    #talents .branch .bpoints{margin:1px 0 2px}
+    #talents .branch .bbar{margin-bottom:2px}
+    .insp-legend{display:none}
+    .insp-hint{font-size:12.5px;margin-top:9px}
+    #talents .tchoice{padding:8px 10px}
+    #talents .talentGrid{grid-template-rows:minmax(0,1fr) 92px}
+    #talents .branch{overflow:hidden}
+    #talents .tnode.supreme .ticon{width:44px;height:44px}
+    #talents .tnode.supreme .tname{font-size:16px}
+    #talents .metadesc{scrollbar-width:none}
+    #talents .metadesc::-webkit-scrollbar{display:none}
+    #shop .metadesc{padding:7px 14px;font-size:12.5px}
+    .insp-icon{flex-basis:68px;width:68px;height:68px}
+    #talents .metadesc{padding:18px 20px 14px}
+    .insp-head{margin-bottom:9px}
+    .insp-row{padding:6px 2px}
+    .insp-legend{gap:4px;font-size:11.5px}
+    .insp-head h3{font-size:21px}
+    .insp-effect{font-size:15px}}
+  @media (max-width:1180px){
+    #talents .metawrap{grid-template-columns:minmax(0,1fr) 312px}
+    #talents .talentGrid{gap:16px;padding-left:28px}
+    #talents .trow{gap:10px}}
+
 </style>
 </head>
 <body>
@@ -6116,6 +6267,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-27 cyberpunk-ui-3</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-27 cyberpunk-ui-4</div>
 </body>
 </html>
