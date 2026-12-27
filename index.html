@@ -997,6 +997,25 @@
     #shopgrid .shopItem{padding-left:112px}
     #shopgrid .shopItem .shopicon{width:74px;height:74px;left:14px}}
 
+
+  /* ===== SEM FAIXA VERMELHA 2026-12-27 (rejeitada pelo Alisson) =====
+     Título/faixa saem de talentos e loja; carteira discreta no canto.
+     Não reintroduzir faixa de título sem ele pedir. */
+  #talents,#shop{
+    background:
+      radial-gradient(circle,rgba(255,255,255,.13) 1px,transparent 1.6px),
+      radial-gradient(ellipse at 50% 45%,#14100e 0%,#0a0808 55%,#050404 100%);
+    background-size:34px 34px,100% 100%}
+  #talents .metahead,#shop .metahead{background:none;box-shadow:none;
+    clip-path:none;padding:14px 3.5% 0;justify-content:flex-end}
+  #talents .metahead h2,#shop .metahead h2{display:none}
+  #talents .metawallet,#shop .metawallet{background:rgba(10,8,8,.88);
+    border:1px solid rgba(245,197,24,.45);color:#f5c518;
+    padding:6px 14px;font-size:13px}
+  #talents .metawrap::after,#shop .metawrap::after{top:14px}
+  #talents .rolelabel,#shop .rolelabel{padding-top:10px}
+  #shop .shopGrid{padding-top:12px}
+
 </style>
 </head>
 <body>
@@ -5667,6 +5686,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-27 cyberpunk-ui</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-27 cyberpunk-ui-2</div>
 </body>
 </html>
