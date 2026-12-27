@@ -707,12 +707,46 @@
   /* entrada das cartas: sobem escalonadas com fade/escala/rotação leve */
   #levelup.enter .screenTitle{animation:levelTitleIn .45s ease-out backwards}
   #levelup.enter .screenSub{animation:levelTitleIn .45s .07s ease-out backwards}
-  #levelup.enter .chip{animation:chipIn .5s cubic-bezier(.2,1.25,.35,1) backwards;
-    animation-delay:calc(var(--i,0)*.1s)}
+  #levelup.enter .chip{animation:chipIn .62s cubic-bezier(.16,1.3,.3,1) backwards;
+    animation-delay:calc(var(--i,0)*.12s)}
+  /* escolha: a escolhida confirma com zoom+brilho, as outras saem */
+  #chips.picking .chip{pointer-events:none}
+  #chips.picking .chip:not(.chosen){opacity:0;transform:translateY(26px) scale(.92) rotate(1.5deg);
+    filter:saturate(.4) brightness(.7);transition:all .34s cubic-bezier(.5,0,.8,.4)}
+  #chips.picking .chip.chosen{animation:chipPick .46s cubic-bezier(.2,1.4,.3,1) forwards;z-index:3}
+  @keyframes chipPick{0%{transform:translateY(-12px) scale(1.035)}
+    45%{transform:translateY(-20px) scale(1.1);filter:brightness(1.5)}
+    100%{transform:translateY(-8px) scale(1.05);filter:brightness(1.25)}}
+  /* hover: elevação + brilho na cor da família (ou da raridade) */
+  .chip{transition:transform .22s cubic-bezier(.2,1.4,.3,1),box-shadow .22s,opacity .3s,filter .3s}
+  .chip:hover{transform:translateY(-14px) scale(1.04) rotate(-.4deg);
+    box-shadow:0 30px 60px rgba(0,0,0,.72),0 0 38px color-mix(in srgb,var(--fam,#00e5ff) 55%,transparent),
+    inset 0 0 0 2px color-mix(in srgb,var(--fam,#00e5ff) 65%,transparent)}
+  .chip .icon{transition:transform .22s cubic-bezier(.2,1.6,.3,1)}
+  .chip:hover .icon{transform:scale(1.1) rotate(-3deg)}
+  /* raridade alta entra com presença: brilho respirando */
+  .chip.raro,.chip.lendario{animation:rareGlow 1.6s ease-in-out infinite alternate}
+  @keyframes rareGlow{from{filter:brightness(1)}to{filter:brightness(1.14)}}
+  /* infectada: pulso na cor da família somado ao glitch */
+  .chip.infected{animation:infectPulse 1.1s ease-in-out infinite alternate}
+  @keyframes infectPulse{from{box-shadow:0 18px 44px rgba(0,0,0,.65),
+      0 0 20px color-mix(in srgb,var(--fam) 45%,transparent),
+      inset 0 0 0 2px color-mix(in srgb,var(--fam) 60%,transparent)}
+    to{box-shadow:0 22px 50px rgba(0,0,0,.7),
+      0 0 46px color-mix(in srgb,var(--fam) 85%,transparent),
+      inset 0 0 0 2px var(--fam)}}
+  #levelup.enter .chip.infected{animation:chipIn .62s cubic-bezier(.16,1.3,.3,1) backwards,
+    infectPulse 1.1s ease-in-out .7s infinite alternate;
+    animation-delay:calc(var(--i,0)*.12s),.7s}
+  #levelup.enter .chip.raro,#levelup.enter .chip.lendario{animation:chipIn .62s cubic-bezier(.16,1.3,.3,1) backwards,
+    rareGlow 1.6s ease-in-out .7s infinite alternate;
+    animation-delay:calc(var(--i,0)*.12s),.7s}
   #levelup.enter .chip.cromatico{animation:chipIn .5s cubic-bezier(.2,1.25,.35,1) backwards,
     chromaShift 2.6s linear infinite;animation-delay:calc(var(--i,0)*.1s),0s}
-  @keyframes chipIn{from{opacity:0;transform:translateY(54px) scale(.9) rotate(-2.5deg)}
-    60%{opacity:1}to{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+  @keyframes chipIn{0%{opacity:0;transform:translateY(70px) scale(.88) rotate(-4deg)}
+    55%{opacity:1;transform:translateY(-10px) scale(1.03) rotate(1deg)}
+    78%{transform:translateY(3px) scale(.995) rotate(-.4deg)}
+    100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
   @keyframes levelTitleIn{from{opacity:0;transform:translateY(-18px) scale(.96)}
     to{opacity:1;transform:translateY(0) scale(1)}}
   /* pause/status limpo */
@@ -2145,25 +2179,25 @@ const CHARS={
   kai:{id:"kai",name:"DUAL PISTOLA",role:"MÉDIO • RICOCHETE • CADÊNCIA",quote:"Duas armas. Tiros que quicam.",
     desc:"Pistolas gêmeas de cadência absurda e crítico alto, alcance médio de 400. As balas já nascem ricocheteando de inimigo em inimigo — sem atravessar prédio. Suprema: todo 3º tiro causa 300% de dano.",
     rangeLabel:"ALCANCE 400 • MÉDIO",
-    hp:120,speed:235,dmg:10,rate:5,range:400,crit:.20,critDmg:2,projSpeed:760,spread:.045,pellets:1,mag:Infinity,reload:0,spr:"kai",scale:2.62,
+    hp:120,speed:235,dmg:11,rate:5,range:400,crit:.20,critDmg:2,projSpeed:760,spread:.045,pellets:1,mag:Infinity,reload:0,spr:"kai",scale:2.62,
     bars:{DANO:.55,VEL:.95,VIDA:.6,ALCANCE:.77}},
   nova:{id:"nova",name:"SNIPER",role:"LONGO • VARA INIMIGO E PRÉDIO",quote:"Um tiro, vários corpos.",
     desc:"Tiro único devastador, alcance 620, cadência baixa. Vara inimigos (50% após o 1º) e é a única arma que atravessa prédio. Suprema libera o modo RAJADA no Q: 30 tiros varando inimigos, sem varar prédio.",
     rangeLabel:"ALCANCE 620 • LONGO",
-    hp:100,speed:205,dmg:85,rate:.8,range:620,ranges:{tap:620,rajada:430},crit:.12,critDmg:2.2,projSpeed:1250,spread:.004,pellets:1,mag:Infinity,reload:0,spr:"nova",scale:2.62,
+    hp:110,speed:205,dmg:85,rate:.85,range:620,ranges:{tap:620,rajada:430},crit:.12,critDmg:2.2,projSpeed:1250,spread:.004,pellets:1,mag:Infinity,reload:0,spr:"nova",scale:2.62,
     bars:{DANO:.9,VEL:.7,VIDA:.5,ALCANCE:1}},
   bucho:{id:"bucho",name:"SHOTGUN",role:"CURTO • ÁREA • KNOCKBACK",quote:"Lento. Bruto. Devastador.",
     desc:"Leque de chumbo de alcance curto, 260, que apaga tudo de perto e empurra a horda para trás — mas só 2 tiros antes de recarregar. Suprema: quem morre explode nos aliados.",
     rangeLabel:"ALCANCE 260 • CURTO",
-    hp:175,speed:185,dmg:16,rate:1.7,range:260,crit:.08,critDmg:1.8,projSpeed:820,spread:.30,pellets:7,mag:2,reload:1.8,spr:"bucho",scale:2.88,
+    hp:175,speed:185,dmg:16,rate:1.7,range:260,crit:.08,critDmg:1.8,projSpeed:820,spread:.30,pellets:7,mag:2,reload:1.6,spr:"bucho",scale:2.88,
     bars:{DANO:1,VEL:.45,VIDA:1,ALCANCE:.5}}
 };
 const ENEMY_TYPES={
-  melee:   {hp:58, dmg:11,speed:128,xp:6, r:17,spr:"melee",   scale:2.45,melee:true, score:1},
+  melee:   {hp:58, dmg:10,speed:128,xp:6, r:17,spr:"melee",   scale:2.45,melee:true, score:1},
   runner:  {hp:36, dmg:8, speed:185,xp:5, r:14,spr:"runner",  scale:2.3, melee:true, hover:true},
-  shooter: {hp:48, dmg:12,speed:112,xp:10,r:16,spr:"shooter", scale:2.45,ranged:true},
-  exploder:{hp:42, dmg:22,speed:160,xp:7, r:16,spr:"exploder",scale:2.4, melee:true, explode:true},
-  mech:    {hp:340,dmg:20,speed:74, xp:30,r:27,spr:"mech",    scale:2.95, melee:true, slam:true}
+  shooter: {hp:48, dmg:11,speed:112,xp:10,r:16,spr:"shooter", scale:2.45,ranged:true},
+  exploder:{hp:42, dmg:20,speed:160,xp:7, r:16,spr:"exploder",scale:2.4, melee:true, explode:true},
+  mech:    {hp:300,dmg:19,speed:74, xp:30,r:27,spr:"mech",    scale:2.95, melee:true, slam:true}
 };
 const ENEMY_SPRITE_HEIGHTS={melee:46,runner:38,shooter:46,exploder:44,mech:62,elite:56};
 /* ================= chips: pool expandido + 6 tiers =================
@@ -2345,8 +2379,8 @@ function applySynergyBonus(p,fam,level){ if(!p)return;
    Árvore única por arma: 3 ramos (12+12+11) + passiva suprema = 36
    talentos, 150 CARGA por arma. Suprema só com os outros 35. */
 const WEAPON_LABEL={kai:"DUAL PISTOLA",nova:"SNIPER",bucho:"SHOTGUN"};
-const TALENT_COSTS=[1,1,1,2,2,3,3,4,5,6,7,8];
-const SUPREME_COST=29;
+const TALENT_COSTS=[1,1,1,1,2,2,3,3,4,5,6,7];
+const SUPREME_COST=18;
 const STAT_LABEL={range:v=>"+"+Math.round(v*100)+"% de alcance da arma",
  rico:v=>"+"+v+" ricochete(s)",ricoDmg:v=>"ricochete mantém +"+Math.round(v*100)+"% do dano",
  pierce:v=>"balas perfuram +"+v+" inimigo(s)",
@@ -2397,7 +2431,7 @@ const SHOP=[
   now:l=>"nível "+l+" • rajada +"+(l*2)+" • shotgun +"+Math.floor(l/3)+" tiro(s)"},
  {id:"dasharma",name:"DASH DA ARMA",desc:"Dash recarrega 3% mais rápido por nível. No nível 10: +1 carga de dash.",
   now:l=>"nível "+l+" • dash +"+(l*3)+"%"+(l>=10?" • +1 carga":"")}];
-const SHOP_COSTS=[50,80,130,210,340,550,880,1400,2200,3400];
+const SHOP_COSTS=[40,65,105,170,275,445,710,1130,1780,2750];
 const OLD_SHOP_COSTS=[100,160,260,420,680,1100,1800,2900,4700,7600];
 const OLD_SHOP_IDS=["dano","hp","vel","psy","dados","recarga"];
 function defaultSave(){ return {version:2,dc:0,carga:0,
@@ -2700,13 +2734,53 @@ function drawGround(){
       ctx.drawImage(mapAtlas,gs[0],gs[1],gs[2],gs[3],
         ccx-gs[4]*gk,ccy-gs[5]*gk,gs[2]*gk,gs[3]*gk);
       ctx.imageSmoothingEnabled=true;
+      /* detalhe do chão por cima do tile: grão fino de asfalto nas
+         avenidas + juntas discretas da calçada + variação de tom do
+         quarteirão (determinístico por hash; sem placa, sem emenda) */
+      { const tom=hash2(bx,by,310);
+        if(tom<.5){ const [gx,gy]=w2s(x0+300,y0+300);
+          const gr=ctx.createRadialGradient(gx,gy,40,gx,gy,430);
+          gr.addColorStop(0,tom<.25?"rgba(70,90,130,.10)":"rgba(6,10,20,.16)");
+          gr.addColorStop(1,"rgba(0,0,0,0)"); ctx.fillStyle=gr;
+          ctx.beginPath();ctx.ellipse(gx,gy,430,265,0,0,TAU);ctx.fill(); }
+        ctx.fillStyle="rgba(190,210,235,.16)";
+        for(let i=0;i<46;i++){ const px=x0+hash2(bx,by,320+i)*BLOCK,
+            py=y0+hash2(bx,by,380+i)*BLOCK;
+          if(px>x0+140&&px<x0+460&&py>y0+140&&py<y0+460)continue;
+          const [sx2,sy2]=w2s(px,py); if(!inViewRaw(sx2,sy2,8))continue;
+          ctx.fillRect(sx2,sy2,1.6,1.1); }
+        ctx.fillStyle="rgba(8,12,22,.35)";
+        for(let i=0;i<26;i++){ const px=x0+hash2(bx,by,440+i)*BLOCK,
+            py=y0+hash2(bx,by,500+i)*BLOCK;
+          if(px>x0+140&&px<x0+460&&py>y0+140&&py<y0+460)continue;
+          const [sx2,sy2]=w2s(px,py); if(!inViewRaw(sx2,sy2,8))continue;
+          ctx.fillRect(sx2,sy2,2.2,1.4); }
+        /* juntas da calçada: linhas iso finas ao redor do miolo */
+        ctx.strokeStyle="rgba(140,165,200,.14)";ctx.lineWidth=1;
+        for(const off of [ROAD_HALF+20,WALK_EDGE-8]){
+          const c=[[x0+off,y0+off],[x0+BLOCK-off,y0+off],
+                   [x0+BLOCK-off,y0+BLOCK-off],[x0+off,y0+BLOCK-off]]
+            .map(([a,b2])=>w2s(a,b2));
+          ctx.beginPath();ctx.moveTo(c[0][0],c[0][1]);
+          for(let i=1;i<4;i++)ctx.lineTo(c[i][0],c[i][1]);
+          ctx.closePath();ctx.stroke(); }
+        /* cortes transversais da calçada a cada ~75u */
+        ctx.strokeStyle="rgba(140,165,200,.10)";
+        for(let i=1;i<4;i++){ const t=ROAD_HALF+i*75;
+          for(const [ax,ay,bx2,by2] of [[x0+t,y0+ROAD_HALF,x0+t,y0+WALK_EDGE],
+              [x0+t,y0+BLOCK-WALK_EDGE,x0+t,y0+BLOCK-ROAD_HALF],
+              [x0+ROAD_HALF,y0+t,x0+WALK_EDGE,y0+t],
+              [x0+BLOCK-WALK_EDGE,y0+t,x0+BLOCK-ROAD_HALF,y0+t]]){
+            const [s1x,s1y]=w2s(ax,ay),[s2x,s2y]=w2s(bx2,by2);
+            ctx.beginPath();ctx.moveTo(s1x,s1y);ctx.lineTo(s2x,s2y);ctx.stroke(); } }
+      }
       /* sombra projetada + contato continuam por prédio */
       /* sombra dos prédios: elipse suave, nunca placa retangular */
       for(const b of bs){
         const [bcx,bcy]=w2s(b.x+b.w/2+16,b.y+b.d/2+11);
         const rx=(b.w+b.d)*IX*.58, ry=rx*.42;
         const g=ctx.createRadialGradient(bcx,bcy,4,bcx,bcy,rx);
-        g.addColorStop(0,"rgba(4,7,12,.5)"); g.addColorStop(.72,"rgba(4,7,12,.32)");
+        g.addColorStop(0,"rgba(4,7,12,.34)"); g.addColorStop(.72,"rgba(4,7,12,.18)");
         g.addColorStop(1,"rgba(4,7,12,0)");
         ctx.fillStyle=g; ctx.beginPath();
         ctx.ellipse(bcx,bcy,rx,ry,0,0,TAU); ctx.fill(); }
@@ -2734,7 +2808,7 @@ function drawGround(){
       const [bcx,bcy]=w2s(b.x+b.w/2+16,b.y+b.d/2+11);
       const rx=(b.w+b.d)*IX*.58, ry=rx*.42;
       const g=ctx.createRadialGradient(bcx,bcy,4,bcx,bcy,rx);
-      g.addColorStop(0,"rgba(4,7,12,.5)"); g.addColorStop(.72,"rgba(4,7,12,.32)");
+      g.addColorStop(0,"rgba(4,7,12,.34)"); g.addColorStop(.72,"rgba(4,7,12,.18)");
       g.addColorStop(1,"rgba(4,7,12,0)");
       ctx.fillStyle=g; ctx.beginPath();
       ctx.ellipse(bcx,bcy,rx,ry,0,0,TAU); ctx.fill(); }
@@ -2754,23 +2828,9 @@ function drawGround(){
         ctx.moveTo(sx-rx*.45,sy+1);ctx.lineTo(sx+rx*.35,sy+1);ctx.stroke(); } }
     }
   }
-  /* sem placas no chão (pedido do Alisson): fora faixa de pedestre
-     em blocos e tracejado; no lugar, reflexo neon no asfalto molhado */
-  for(let bx=v.bx0;bx<=v.bx1;bx++)for(let by=v.by0;by<=v.by1;by++){
-    for(let i=0;i<3;i++){
-      const lado=hash2(bx,by,210+i);
-      const px=bx*BLOCK+(lado<.5?hash2(bx,by,220+i)*200-40
-                                 :400+hash2(bx,by,220+i)*200);
-      const py=by*BLOCK+hash2(bx,by,230+i)*BLOCK;
-      const [sx,sy]=w2s(px,py); if(!inViewRaw(sx,sy,90))continue;
-      const cor=SIGN_NEON[Math.floor(hash2(bx,by,240+i)*SIGN_NEON.length)];
-      const rx=26+hash2(bx,by,250+i)*38;
-      ctx.globalAlpha=.10+.08*hash2(bx,by,260+i);
-      ctx.fillStyle=cor;ctx.beginPath();
-      ctx.ellipse(sx,sy,rx,rx*.30,-.5,0,TAU);ctx.fill();
-      ctx.globalAlpha*=.7;ctx.beginPath();
-      ctx.ellipse(sx,sy+3,rx*.55,rx*.16,-.5,0,TAU);ctx.fill();
-      ctx.globalAlpha=1; } }
+  /* sem placas no chão e sem poça de luz solta (pedidos do Alisson):
+     o reflexo neon molhado mora embaixo de cada letreiro/vitrine
+     (drawBuilding), não em elipse colorida espalhada pela avenida */
 }
 /* sem postes de luz (reprovados pelo Alisson em 2026-12-27 — não
    reintroduzir sem ele pedir): a luz da cidade vem de letreiros,
@@ -2866,11 +2926,11 @@ function newPlayer(charId){
     ricochet:charId==="kai"?1:0,ricochetDmg:.7,pierce:0,doubleEvery:0,knockMul:1,reloadMul:1,
     psyResist:0,dcMul:1,lifeSteal:0,eliteMul:1,bossMul:1,supreme:false,shieldTime:3,
     explosivePellets:false,reloadShield:false,shield:0,dashCdMul:1,dashChargeBonus:0,dashIframeBonus:0,level:1,xp:0,
-    xpNext:30,hurtCd:0,flash:0,muzzle:0,dead:false,recoil:0,
+    xpNext:26,hurtCd:0,flash:0,muzzle:0,dead:false,recoil:0,
     dashCharges:DASH_CFG[charId].charges,dashRecharge:0,dashT:0,dashDur:0,dashDx:1,dashDy:0,iframeT:0,shootAnimT:0,
     synergyShield:false,synergyShieldT:20};
 }
-function xpForLevel(l){return Math.round(30+24*(l-1)+2.5*(l-1)*(l-1))} /* ~nível 12-13 no boss */
+function xpForLevel(l){return Math.round(26+20*(l-1)+2.2*(l-1)*(l-1))} /* ~nível 12-13 no boss */
 
 function startRun(charId){
   G.charId=charId; G.player=applyPermanent(newPlayer(charId));
@@ -3075,8 +3135,8 @@ function enemiesNear(x,y,r){ const out=[]; const c=Math.ceil(r/CELL);
 function hordeT(){ return clamp((HORDE_TIME-G.phaseTime)/HORDE_TIME,0,1); }
 function phaseMinute(){ return clamp(Math.floor((HORDE_TIME-G.phaseTime)/60),0,5); }
 function diffScale(){ const m=phaseMinute(),p=G.phaseNum;
-  return {m,hp:(1+.04*m)*Math.pow(1.12,p-1),dmg:(1+.04*m)*Math.pow(1.08,p-1),
-    speed:Math.min(1.30,(1+.005*m)*(1+.01*(p-1))),spawn:(1+.03*m)*(1+.06*(p-1)),
+  return {m,hp:(1+.03*m)*Math.pow(1.10,p-1),dmg:(1+.03*m)*Math.pow(1.07,p-1),
+    speed:Math.min(1.26,(1+.004*m)*(1+.01*(p-1))),spawn:(1+.02*m)*(1+.05*(p-1)),
     cap:1+.04*(p-1),elite:Math.min(.28,.004*m+.013*(p-1))}; }
 /* ponto no anel fora da tela; se o jogador está correndo, a maioria nasce
    à frente dele — fugir pra sempre não esvazia a horda (Qwen) */
@@ -3117,7 +3177,7 @@ function spawnEnemy(forceType){
     if(phaseT>45||G.phaseNum>1)pool.push(["runner",6]);
     if(phaseT>110||G.phaseNum>1)pool.push(["shooter",4.5]);
     if(phaseT>180||G.phaseNum>1)pool.push(["exploder",3.5]);
-    if(phaseT>250||G.phaseNum>1)pool.push(["mech",1.6+t*1.6]);
+    if(phaseT>250||G.phaseNum>1)pool.push(["mech",1.2+t*1.0]);
     let tot=0; for(const [,w]of pool)tot+=w; let r=Math.random()*tot; type="melee";
     for(const [ty,w]of pool){ r-=w; if(r<=0){type=ty;break} } }
   const base=ENEMY_TYPES[type];
@@ -3125,11 +3185,11 @@ function spawnEnemy(forceType){
   const ds=diffScale();
   const eliteChance=Math.max(ds.elite,.01+t*.02)+(G.mutator&&G.mutator.id==="cacada"?.09:0);
   const elite=(phaseT>120||G.phaseNum>1)&&Math.random()<Math.min(.55,eliteChance);
-  const hpMul=(1+t*.65)*ds.hp;
+  const hpMul=(1+t*.38)*ds.hp;
   const dmgMul=ds.dmg;
   const e={type,x,y,vx:0,vy:0,r:base.r*(elite?1.55:1),
-    hp:base.hp*hpMul*(elite?4:1),maxHp:base.hp*hpMul*(elite?4:1),
-    dmg:base.dmg*dmgMul*(elite?1.6:1),speed:base.speed*rand(.9,1.1)*ds.speed,
+    hp:base.hp*hpMul*(elite?3.2:1),maxHp:base.hp*hpMul*(elite?3.2:1),
+    dmg:base.dmg*dmgMul*(elite?1.45:1),speed:base.speed*rand(.9,1.1)*ds.speed,
     xp:base.xp*(elite?6:1)*(1+t*.5),elite,flash:0,atkCd:rand(.2,.8),shootCd:rand(.8,1.8),
     walk:rand(0,9),fuse:-1,slamCd:0,slamTele:0,strafe:Math.random()<.5?1:-1,dead:false,kbx:0,kby:0,
     shielded:!!(G.mutator&&G.mutator.id==="escudados")};
@@ -3149,7 +3209,7 @@ function updateAcidPools(dt){
     if(pool.life<=0){ G.acidPools.splice(i,1); continue; }
     if(pool.tick<=0){ pool.tick=.5;
       if(pl.iframeT<=0&&pl.shield<=0&&dist2(pl.x,pl.y,pool.x,pool.y)<pool.r*pool.r){
-        pl.hp-=3.5*(1-pl.armor); pl.flash=1; G.hurtFlash=Math.max(G.hurtFlash,.55);
+        pl.hp-=2.8*(1-pl.armor); pl.flash=1; G.hurtFlash=Math.max(G.hurtFlash,.55);
         floater(pl.x,pl.y-34,"ÁCIDO","#b2ff59",true); AudioSys.sfx("hurt");
         if(pl.hp<=0){ pl.hp=0; playerDie(); return; } }
       for(const e of [...G.enemies]){ if(e.dead)continue;
@@ -3162,12 +3222,12 @@ function updateSpawner(dt){
   if(G.boss&&!G.boss.dead)return; /* spawns param durante o boss */
   if(G.phase!=="horde")return;
   const t=hordeT(), ds=diffScale();
-  const cap=Math.round(lerp(26,64,t)*ds.cap);
+  const cap=Math.round(lerp(22,42,t)*ds.cap);
   G.spawnTimer-=dt;
   if(G.spawnTimer<=0&&G.enemies.length<cap){
-    const batch=1+Math.floor(t*3.2);
+    const batch=1+Math.floor(t*2.2);
     for(let i=0;i<batch&&G.enemies.length<cap;i++)spawnEnemy();
-    G.spawnTimer=lerp(1.15,.34,t)/ds.spawn*rand(.8,1.2);
+    G.spawnTimer=lerp(1.25,.65,t)/ds.spawn*rand(.8,1.2);
   }
 }
 
@@ -3228,7 +3288,7 @@ function blockedTarget(p,range){ /* inimigo no alcance mas sem LOS (prédio) */
 function playerFire(dt){
   const p=G.player;
   p.fireCd-=dt; p.muzzle=Math.max(0,p.muzzle-dt*8);
-  const wp=weaponParams(p), range=wp.range*p.rangeMul*(G.mutator&&G.mutator.id==="nevoa"?.72:1);
+  const wp=weaponParams(p), range=wp.range*p.rangeMul*(G.mutator&&G.mutator.id==="nevoa"?.78:1);
   p.autoTarget=nearestTarget(p,range);
   p.blockedTarget=p.autoTarget?null:blockedTarget(p,range);
   if(p.reloading>0){
@@ -3318,7 +3378,7 @@ function damageEnemy(e,dmg,crit,kx=0,ky=0,hitColor=null,hitThick=3){
 }
 function killEnemy(e){
   if(e.dead)return; e.dead=true; G.kills++;
-  if(e.elite&&!e.isBoss&&!e.noReward)gainDC(Math.min(110,45*(1+.10*(G.phaseNum-1)))*(G.mutator&&G.mutator.id==="cacada"?2:1));
+  if(e.elite&&!e.isBoss&&!e.noReward)gainDC(Math.min(130,55*(1+.10*(G.phaseNum-1)))*(G.mutator&&G.mutator.id==="cacada"?2:1));
   if(G.player.charId==="bucho"&&G.player.supreme&&!e.isBoss&&!e._exploded){
     e._exploded=true;
     const baseDmg=G.player.dmg*G.player.dmgMul*G.player.pellets;
@@ -3446,7 +3506,7 @@ function updateEnemies(dt){
       if(e.fuse>=0){ e.fuse-=dt; mx*=.25;my*=.25;
         if(e.fuse<=0&&!e.dead){ e.dead=true; G.kills++;
           explodeAt(e.x,e.y,105,e.dmg,false,true);
-          if(e.elite)gainDC(Math.min(110,45*(1+.10*(G.phaseNum-1))));
+          if(e.elite)gainDC(Math.min(130,55*(1+.10*(G.phaseNum-1))));
           gainXP(e.xp); continue; } }
     } else if(base.slam){
       mx=ux;my=uy;
@@ -3567,7 +3627,7 @@ function updateBullets(dt){
 const BOSS_DEFS={
  mama:{kind:"mama",name:"MAMA-CORE",hpMul:1,speed:96,r:46,row:-1,color:"#ff007f",height:112},
  bsod:{kind:"bsod",name:"BSOD",hpMul:.82,speed:175,r:42,row:0,color:"#448aff",height:108},
- firewall:{kind:"firewall",name:"FIREWALL GRÁTIS",hpMul:1.25,speed:62,r:52,row:1,color:"#ff9100",height:118},
+ firewall:{kind:"firewall",name:"FIREWALL GRÁTIS",hpMul:1.15,speed:62,r:52,row:1,color:"#ff9100",height:118},
  overclock:{kind:"overclock",name:"OVERCLOCK",hpMul:.72,speed:118,r:40,row:2,color:"#ff5722",height:104},
  botnet:{kind:"botnet",name:"BOTNET",hpMul:1.05,speed:84,r:54,row:3,color:"#d500f9",height:122},
  ping999:{kind:"ping999",name:"PING 999",hpMul:.88,speed:128,r:42,row:4,color:"#40c4ff",height:106}};
@@ -3738,7 +3798,7 @@ function spawnBoss(forceKind){
       bx=p.x+ux*d; by=p.y+uy*d;
       if(!pointInBuilding(bx,by,50))break; } }
   const kind=forceKind||bossKindForPhase(), def=BOSS_DEFS[kind];
-  const bhp=7800*Math.pow(1.10,G.phaseNum-1)*def.hpMul;
+  const bhp=6800*Math.pow(1.10,G.phaseNum-1)*def.hpMul;
   G.boss={isBoss:true,type:"boss",kind,name:def.name,x:bx,y:by,r:def.r,hp:bhp,maxHp:bhp,
     dmg:Math.pow(1.08,G.phaseNum-1),speed:def.speed,xp:0,elite:false,flash:0,walk:0,dead:false,kbx:0,kby:0,faceX:-1,
     state:"enter",stateT:1.5,skillCd:2.6,skillIdx:0,shield:0,enraged:false,
@@ -3747,7 +3807,7 @@ function spawnBoss(forceKind){
     telaCd:5,fatalCd:9,restartCd:14,updateCd:18,immuneT:0,orbitA:0,
     bubbleHp:0,bubbleMax:0,bubbleNoDmgT:9,ringCd:5,ventCd:11,ventT:0,
     ddosCd:8,markCd:7,lagCd:5,copyCd:10,teleX:0,teleY:0};
-  if(kind==="firewall"){ G.boss.bubbleMax=900*Math.pow(1.10,G.phaseNum-1);
+  if(kind==="firewall"){ G.boss.bubbleMax=750*Math.pow(1.10,G.phaseNum-1);
     G.boss.bubbleHp=G.boss.bubbleMax; }
   G.phase="boss"; G.phaseTime=BOSS_TIME;
   G.objectives=[]; /* nenhum objetivo durante o boss */
@@ -3879,7 +3939,7 @@ function updateTelegraphs(dt){ const p=G.player;
 }
 function bossDefeated(){
   const deadName=G.boss.name||"MAMA-CORE", deadKind=G.boss.kind||"mama";
-  const reward=Math.min(1100,350*(1+.18*(G.phaseNum-1)))+(deadKind==="botnet"?600:0);
+  const reward=Math.min(1300,450*(1+.18*(G.phaseNum-1)))+(deadKind==="botnet"?600:0);
   gainDC(reward);
   const milestone=grantMilestone("firstBossDC",250);
   explodeAt(G.boss.x,G.boss.y,240,0,false);
@@ -4145,7 +4205,7 @@ function fmtTrim(v,d=1){ let s=fmtBR(v,d);
   if(d>0)s=s.replace(/,0+$/,"").replace(/,$/,""); return s; }
 function fmtPct(v,d=0){ return fmtTrim(v*100,d)+"%"; }
 function chipKey(o){ return (o.weapon?"w":"s")+":"+o.chip.id; }
-function chipPsychoCost(p=G.player){ return 3.5*(1-((p&&p.psyResist)||0)); }
+function chipPsychoCost(p=G.player){ return 3.2*(1-((p&&p.psyResist)||0)); }
 function effectiveStats(p){
   const damage=p.charId==="nova"?85*p.tapDmgMul*p.dmgMul:p.dmg*p.dmgMul;
   const rate=p.charId==="nova"?.8*p.tapRateMul*p.rateMul:p.rate*p.rateMul;
@@ -4409,13 +4469,16 @@ function openLevelUp(announce=true,forcedOffers=null){
       <div class="stack">${pv.stacks?"instalado ×"+pv.stacks:(o.chip.stackable?"novo nesta run":"único • novo")}</div>
       ${o.rarity===5?`<div class="cromaseal">CROMÁTICO +1 ⚡ CARGA</div>`:""}
       <div class="cost">+${fmtBR(pv.cost,1)}% CIBERPSICOSE</div>`;
-    div.onclick=e=>{ if(e.button!==0)return; AudioSys.init();AudioSys.sfx("chip");
+    div.onclick=e=>{ if(e.button!==0||box.classList.contains("picking"))return;
+      box.classList.add("picking"); div.classList.add("chosen");
+      AudioSys.init();AudioSys.sfx("chip");
+      setTimeout(()=>{ box.classList.remove("picking");
       const critBefore=p.crit;
       o.chip.apply(p,o.rarity);
       if(critBefore<1&&p.crit>=1&&!G.critCapAnnounced){
         G.critCapAnnounced=true; G._critCapNotice=true; }
       const synActivated=registerChip(o);
-      addPsycho(3.5); /* cada chip cobra 3,5% de psicose (resistência reduz) */
+      addPsycho(3.2); /* cada chip cobra 3,2% de psicose (resistência reduz) */
       if(o.rarity===5){ SAVE.carga+=1; G.cargaRun+=1; persistSave(true); }
       G.pendingLevels--;
       spawnParticles(p.x,p.y,26,RARITY[o.rarity].color,180,.8,2.4);
@@ -4438,7 +4501,7 @@ function openLevelUp(announce=true,forcedOffers=null){
         if(G._critCapNotice){ G._critCapNotice=false;
           showBanner("✦ CRÍTICO 100% — DANO CRÍTICO DESBLOQUEADO!",3200);
           toast("Recompensa: cartas de DANO CRÍTICO entraram no pool; chance crítica saiu.",4200);
-          AudioSys.sfx("levelup"); } } };
+          AudioSys.sfx("levelup"); } } },430); };
     box.appendChild(div); });
 }
 function openLevelUpForce(){ G.state="playing"; openLevelUp(false); } /* lote: sem repetir a fala */
@@ -4757,21 +4820,52 @@ function drawBuilding(b){
     cv.width/_ss,cv.height/_ss);
     /* letreiro neon vivo na quina: glow, flicker e poça de luz */
   if(b.sign){
+    /* letreiro montado na quina: braços de fixação, painel translúcido,
+       luz vazando na fachada e reflexo molhado embaixo — sem caixa
+       preta colada nem poça elíptica no chão */
     const c2=w2s(b.x+b.w,b.y+b.d);
-    const flick=.86+.14*Math.sin(G.time*6+b.seed)
-      -(hash2(b.seed,Math.floor(G.time*3),9)<.06?.45:0);
-    const sh=Math.min(84,b.h*.55), sx=c2[0]+5, sy=c2[1]-b.h+14;
-    ctx.globalAlpha=alpha*.16*flick;ctx.fillStyle=b.neon;ctx.beginPath();
-    ctx.ellipse(c2[0]+8,c2[1]+4,44,15,0,0,TAU);ctx.fill(); /* poça neon */
-    ctx.globalAlpha=alpha;
-    ctx.fillStyle="rgba(5,8,18,.94)";ctx.fillRect(sx,sy,16,sh);
-    ctx.save();ctx.shadowColor=b.neon;ctx.shadowBlur=13*flick;
-    ctx.strokeStyle=b.neon;ctx.globalAlpha=alpha*flick;ctx.lineWidth=1.6;
-    ctx.strokeRect(sx,sy,16,sh);
-    ctx.fillStyle=b.neon;ctx.font="bold 10px monospace";ctx.textAlign="center";
+    const flick=.9+.1*Math.sin(G.time*5+b.seed)
+      -(hash2(b.seed,Math.floor(G.time*2.4),9)<.05?.4:0);
     const word=b.sign.slice(0,5);
-    for(let i=0;i<word.length;i++)
-      ctx.fillText(word[i],sx+8,sy+15+i*((sh-18)/Math.max(1,word.length-1||1)));
+    const sh=Math.min(96,Math.max(52,b.h*.58)), sw=19;
+    const sx=c2[0]+7, sy=c2[1]-b.h+16;
+    /* vazamento de luz na fachada (gradiente a partir do painel) */
+    ctx.save();ctx.globalCompositeOperation="lighter";
+    const spill=ctx.createRadialGradient(sx+sw/2,sy+sh/2,4,sx+sw/2,sy+sh/2,sh*.95);
+    spill.addColorStop(0,b.neon);spill.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.globalAlpha=alpha*.13*flick;ctx.fillStyle=spill;
+    ctx.beginPath();ctx.ellipse(sx+sw/2,sy+sh/2,sh*.62,sh*.95,0,0,TAU);ctx.fill();
+    /* reflexo no asfalto molhado: fio vertical desfocado sob o letreiro */
+    const rg=ctx.createLinearGradient(0,c2[1]+2,0,c2[1]+58);
+    rg.addColorStop(0,b.neon);rg.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.globalAlpha=alpha*.20*flick;ctx.fillStyle=rg;
+    ctx.fillRect(sx+2,c2[1]+2,sw-4,56);
+    ctx.globalAlpha=alpha*.10*flick;
+    ctx.fillRect(sx-3,c2[1]+2,sw+6,40);
+    ctx.restore();
+    /* braços de fixação ligando o painel à quina do prédio */
+    ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle="rgba(120,140,170,.85)";
+    ctx.lineWidth=2;ctx.beginPath();
+    ctx.moveTo(c2[0]-1,sy+8);ctx.lineTo(sx+2,sy+8);
+    ctx.moveTo(c2[0]-1,sy+sh-8);ctx.lineTo(sx+2,sy+sh-8);ctx.stroke();
+    ctx.fillStyle="rgba(160,180,210,.9)";
+    ctx.fillRect(c2[0]-3,sy+5,4,6);ctx.fillRect(c2[0]-3,sy+sh-11,4,6);
+    /* painel: fundo translúcido escuro, moldura dupla neon */
+    ctx.fillStyle="rgba(6,10,20,.82)";ctx.fillRect(sx,sy,sw,sh);
+    ctx.shadowColor=b.neon;ctx.shadowBlur=12*flick;
+    ctx.strokeStyle=b.neon;ctx.globalAlpha=alpha*flick;ctx.lineWidth=1.7;
+    ctx.strokeRect(sx+.8,sy+.8,sw-1.6,sh-1.6);
+    ctx.shadowBlur=0;ctx.globalAlpha=alpha*.55*flick;ctx.lineWidth=1;
+    ctx.strokeRect(sx+3.4,sy+3.4,sw-6.8,sh-6.8);
+    /* letras neon com núcleo claro */
+    ctx.textAlign="center";ctx.font="bold 11px 'Chakra Petch',Arial,sans-serif";
+    for(let i=0;i<word.length;i++){
+      const ly=sy+17+i*((sh-24)/Math.max(1,word.length-1||1));
+      ctx.globalAlpha=alpha*flick;ctx.fillStyle=b.neon;
+      ctx.shadowColor=b.neon;ctx.shadowBlur=9*flick;
+      ctx.fillText(word[i],sx+sw/2,ly);
+      ctx.shadowBlur=0;ctx.fillStyle="rgba(255,255,255,.92)";
+      ctx.fillText(word[i],sx+sw/2,ly); }
     ctx.restore();
   }
   /* beacon vermelho piscando no topo das torres altas */
@@ -5554,14 +5648,14 @@ function frame(now){
   if(G.phase==="horde"&&G.phaseTime<=0)spawnBoss();
   /* boss: timer zera = fúria (updateBoss), nunca derrota automática */
   /* economia: DC por tempo + CARGA a cada 4 min */
-  gainDC(Math.min(66,24*(1+.14*(G.phaseNum-1)))/60*realDt);
-  const cargaDue=Math.floor(G.runTime/240);
+  gainDC(Math.min(84,32*(1+.14*(G.phaseNum-1)))/60*realDt);
+  const cargaDue=Math.floor(G.runTime/180);
   if(cargaDue>G.cargaGranted){ const gain=cargaDue-G.cargaGranted;
     G.cargaGranted=cargaDue; SAVE.carga+=gain; G.cargaRun+=gain;
     persistSave(true); toast("⚡ +"+gain+" CARGA — gaste em TALENTOS no menu",2200);
     AudioSys.sfx("drop"); }
   /* ciberpsicose passiva */
-  addPsycho((G.phase==="boss"?6:2.4)/60*dt*(G.mutator&&G.mutator.id==="sobrecarga"?1.5:1));
+  addPsycho((G.phase==="boss"?7:3.6)/60*dt*(G.mutator&&G.mutator.id==="sobrecarga"?1.5:1));
   const newStage=psychoStageOf(G.psycho);
   if(newStage!==G.psychoStage){ G.psychoStage=newStage;
     if(newStage===1)showBanner("⚠ INSTABILIDADE NEURAL",1800);
@@ -6267,6 +6361,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-27 cyberpunk-ui-4</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-27 balanceamento-chao</div>
 </body>
 </html>
