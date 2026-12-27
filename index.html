@@ -799,6 +799,204 @@
   .buildDetails[open] summary::after{content:" ▴"}
   .detailStats{margin-top:7px}
 
+
+  /* ===== CYBERPUNK UI 2026-12-27 (linguagem do Build Planner) =====
+     Faixa vermelha + título condensado, fundo preto com grade de
+     pontinhos, nós octogonais dourados com glow, conectores de
+     circuito, layout preenchendo a tela. Sem asset/logo do jogo. */
+  #talents,#shop{
+    background:
+      radial-gradient(circle,rgba(255,255,255,.13) 1px,transparent 1.6px),
+      radial-gradient(ellipse 90% 60% at 50% 0%,rgba(255,0,60,.10),transparent 60%),
+      radial-gradient(ellipse at 50% 45%,#14100e 0%,#0a0808 55%,#050404 100%);
+    background-size:34px 34px,100% 100%,100% 100%}
+  #talents::after,#shop::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(ellipse at 50% 42%,transparent 48%,rgba(0,0,0,.72) 100%)}
+  #talents .metawrap,#shop .metawrap{padding:0;z-index:1;background:transparent;
+    border:none;outline:none;box-shadow:none}
+  /* cantos de mira decorativos */
+  #talents .metawrap::before,#shop .metawrap::before,
+  #talents .metawrap::after,#shop .metawrap::after{content:'';position:absolute;
+    width:26px;height:26px;z-index:3;pointer-events:none;opacity:.9}
+  #talents .metawrap::before,#shop .metawrap::before{left:14px;bottom:14px;
+    border-left:4px solid #e8e2d9;border-bottom:4px solid #e8e2d9}
+  #talents .metawrap::after,#shop .metawrap::after{right:14px;top:calc(clamp(54px,9.5vh,92px) + 12px);
+    border-right:4px solid #e8e2d9;border-top:4px solid #e8e2d9}
+  /* faixa vermelha com título condensado */
+  #talents .metahead,#shop .metahead{position:relative;flex:none;
+    background:linear-gradient(180deg,#ff1a44,#e8002e 70%,#c40027);
+    padding:clamp(10px,1.8vh,20px) 3.5% clamp(16px,2.6vh,28px);
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),97.5% 100%,88% calc(100% - 6px),
+      62% 100%,40% calc(100% - 5px),18% 100%,3% calc(100% - 7px),0 100%);
+    box-shadow:0 10px 34px rgba(255,0,60,.35)}
+  #talents .metahead h2,#shop .metahead h2{
+    font-family:"Oswald","Archivo Narrow","Arial Narrow","Chakra Petch",sans-serif;
+    font-weight:800;font-size:clamp(26px,5.2vh,50px);line-height:1.12;letter-spacing:.3em;
+    color:#fff;text-shadow:3px 0 0 rgba(0,240,255,.45),-3px 0 0 rgba(0,0,0,.35)}
+  #talents .metawallet,#shop .metawallet{background:#0a0808;border:1px solid rgba(255,255,255,.55);
+    color:#f5c518;border-radius:0;padding:8px 16px;font-weight:800;letter-spacing:.14em;
+    clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+  #talents .rolelabel,#shop .rolelabel{padding:8px 3.5% 0;color:#9a8f7a;
+    font-size:11px;letter-spacing:.26em}
+  /* abas de arma angulares */
+  #talents .weaponTabs{padding:10px 3.5% 2px;margin:0;gap:10px}
+  #talents .weaponTabs button{background:rgba(16,12,10,.9);border:1px solid #6e5a1e;border-radius:0;
+    color:#c9a227;font-weight:800;letter-spacing:.2em;padding:9px 22px;
+    clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+  #talents .weaponTabs button:hover{border-color:#f5c518;color:#ffe082}
+  #talents .weaponTabs button.on{background:linear-gradient(180deg,#3a2c05,#171003);
+    border-color:#f5c518;color:#fff3c4;box-shadow:0 0 18px rgba(245,197,24,.55)}
+  /* ===== árvore preenchendo a tela ===== */
+  #talents .talentGrid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);
+    gap:1.5%;overflow-y:auto;align-items:stretch;padding:4px 3.5% 0}
+  #talents .branch{display:flex;flex-direction:column;border:none;background:transparent;
+    box-shadow:none;padding:0;text-align:center}
+  #talents .branch h3{font-family:"Oswald","Arial Narrow",sans-serif;font-weight:800;
+    font-size:clamp(18px,3vh,29px);letter-spacing:.14em;color:#f5c518;
+    text-shadow:0 0 18px rgba(245,197,24,.65),0 2px 3px #000;margin:0}
+  #talents .branch .bpoints{color:#e8e2d9;font-size:clamp(12px,1.9vh,16px);
+    letter-spacing:.2em;margin:1px 0 6px}
+  #talents .tchain{position:relative;flex:1;display:flex;flex-direction:column;
+    align-items:center;justify-content:space-evenly;gap:6px;padding:2px 0 8px}
+  /* conector de circuito vertical: acende conforme o ramo compra */
+  #talents .tchain::before{content:'';position:absolute;left:50%;top:4px;bottom:4px;width:3px;
+    margin-left:-1.5px;z-index:0;
+    background:linear-gradient(180deg,#f5c518 0%,#f5c518 var(--prog,0%),
+      #4a3d16 var(--prog,0%),#4a3d16 100%);
+    box-shadow:0 0 8px rgba(245,197,24,.35)}
+  #talents .trow{position:relative;z-index:1;display:flex;justify-content:center;
+    gap:clamp(12px,2.2vw,30px);width:auto}
+  /* trilho horizontal do circuito ligando a fileira */
+  #talents .trow::before{content:'';position:absolute;left:14%;right:14%;top:50%;height:3px;
+    margin-top:-1.5px;background:#4a3d16;z-index:0}
+  #talents .trow.lit::before{background:#f5c518;box-shadow:0 0 10px rgba(245,197,24,.7)}
+  #talents .trow::after{content:'';position:absolute;left:50%;top:50%;width:9px;height:9px;
+    margin:-5px 0 0 -5px;background:#0a0808;border:2px solid #c9a227;z-index:0;
+    transform:rotate(45deg)}
+  #talents .tchoice{border:2px solid rgba(245,197,24,.75);padding:8px 14px;width:auto;
+    background:rgba(20,14,4,.55);box-shadow:0 0 22px rgba(245,197,24,.28),inset 0 0 24px rgba(0,0,0,.6)}
+  #talents .tchoice::before{left:8%;right:8%}
+  /* nó octogonal grande: moldura dourada = fundo do botão recortado */
+  #talents .tnode{--node:clamp(54px,7.4vh,84px);
+    position:relative;z-index:1;width:var(--node);height:var(--node);margin:0;padding:0;
+    border:none;border-radius:0;color:#e8e2d9;overflow:visible;cursor:pointer;
+    background:linear-gradient(160deg,#8a6d1c,#5c4a12 55%,#3d300b);
+    clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);
+    transition:transform .18s var(--ease-back),filter .18s var(--ease-out)}
+  #talents .tnode .ticon{position:absolute;inset:4px;display:block;width:auto;height:auto;
+    margin:0;background:#0d0a06;overflow:hidden;
+    clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+  #talents .tnode .ticon .aiicon{width:100%;height:100%}
+  #talents .tnode .tcost{position:absolute;left:6%;top:4%;z-index:3;
+    background:rgba(5,4,2,.92);border:1px solid rgba(245,197,24,.7);color:#ffe082;
+    font-size:11px;font-weight:800;padding:1px 6px;border-radius:0}
+  #talents .tnode .tcnt{display:block;position:absolute;left:50%;bottom:3%;transform:translateX(-50%);
+    z-index:3;background:#0a0808;border:1px solid #c9a227;color:#e8e2d9;
+    font-size:11px;font-weight:800;letter-spacing:.08em;padding:0 7px}
+  #talents .tnode.locked{cursor:default;
+    background:linear-gradient(160deg,#3d4a5c,#27313f 55%,#1a222d)}
+  #talents .tnode.locked .ticon{filter:grayscale(.85) brightness(.5) sepia(.35) hue-rotate(175deg)}
+  #talents .tnode.locked .tcnt{border-color:#54657a;color:#8fa3ba}
+  #talents .tnode.locked .tcost{border-color:rgba(120,140,165,.6);color:#a9bccd}
+  #talents .tnode.avail{background:linear-gradient(160deg,#c9a227,#8a6d1c 55%,#5c4a12);
+    filter:drop-shadow(0 0 10px rgba(245,197,24,.45))}
+  #talents .tnode.avail:hover{transform:translateY(-3px) scale(1.07);
+    filter:drop-shadow(0 0 20px rgba(245,197,24,.95))}
+  #talents .tnode.owned{background:linear-gradient(160deg,#ffe082,#f5c518 45%,#b8860b);
+    filter:drop-shadow(0 0 16px rgba(245,197,24,.9))}
+  #talents .tnode.owned .tcnt{background:#f5c518;color:#171003;border-color:#ffe082}
+  #talents .tnode.sel{outline:none;filter:drop-shadow(0 0 22px rgba(255,255,255,.9))}
+  /* suprema/keystone grande em destaque */
+  #talents .branch.supremebranch{grid-column:1/-1;text-align:center;padding:0 0 2px}
+  #talents .tnode.supreme{display:inline-flex;flex-direction:column;align-items:center;gap:4px;
+    width:auto;height:auto;padding:0;background:transparent;border:none;box-shadow:none;
+    clip-path:none;filter:none;color:#f5c518}
+  #talents .tnode.supreme .ticon{position:relative;inset:auto;flex:none;
+    width:clamp(76px,10.5vh,112px);height:clamp(76px,10.5vh,112px);aspect-ratio:1;
+    border:none;background:linear-gradient(160deg,#ffe082,#f5c518 45%,#b8860b);
+    padding:5px;box-sizing:border-box;
+    clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);
+    filter:drop-shadow(0 0 26px rgba(245,197,24,.85))}
+  #talents .tnode.supreme .ticon .aiicon{display:block;width:100%;height:100%;
+    clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+  #talents .tnode.supreme.locked .ticon{filter:grayscale(.85) brightness(.55);
+    background:linear-gradient(160deg,#3d4a5c,#1a222d)}
+  #talents .tnode.supreme.avail:hover{transform:translateY(-3px) scale(1.05)}
+  #talents .tnode.supreme .tname{font-family:"Oswald","Arial Narrow",sans-serif;
+    font-size:clamp(15px,2.6vh,23px);font-weight:800;letter-spacing:.3em;color:#f5c518;
+    text-shadow:0 0 16px rgba(245,197,24,.8),0 2px 3px #000;margin:0;min-height:0}
+  #talents .metadesc{margin:6px 3.5% 0;background:rgba(10,8,6,.9);
+    border:1px solid rgba(245,197,24,.5);color:#f2e9d8;border-radius:0;
+    padding:9px 16px;font-size:clamp(12px,1.9vh,16px)}
+  #talents .optfoot,#shop .optfoot{padding:8px 3.5% 14px}
+  #talenttip{background:rgba(8,6,4,.97);border:1.5px solid #f5c518;border-radius:0;
+    color:#f2e9d8;box-shadow:0 8px 30px rgba(0,0,0,.85),0 0 18px rgba(245,197,24,.35);
+    clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+    padding:12px 16px;font-size:13.5px}
+  #talenttip b{font-family:"Oswald","Arial Narrow",sans-serif;letter-spacing:.14em;
+    color:#f5c518;font-size:16px}
+  /* ===== LOJA na mesma linguagem ===== */
+  #shop .shopGrid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);
+    grid-auto-rows:1fr;gap:16px;overflow-y:auto;align-content:stretch;
+    padding:16px 3.5% 6px}
+  #shopgrid .shopItem{position:relative;display:flex;flex-direction:column;
+    padding:24px 26px 22px 168px;min-height:0;border-radius:0;
+    background:linear-gradient(160deg,rgba(28,20,8,.92),rgba(10,8,6,.96) 60%);
+    border:1.5px solid rgba(245,197,24,.55);
+    clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);
+    box-shadow:inset 0 0 34px rgba(0,0,0,.65)}
+  #shopgrid .shopItem:hover{border-color:#f5c518;
+    box-shadow:0 0 24px rgba(245,197,24,.4),inset 0 0 34px rgba(0,0,0,.65)}
+  #shopgrid .shopItem .shopicon{position:absolute;left:20px;top:50%;transform:translateY(-50%);
+    width:124px;height:124px;border:none;border-radius:0;overflow:hidden;padding:4px;
+    background:linear-gradient(160deg,#c9a227,#5c4a12);box-sizing:border-box;
+    clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);
+    filter:drop-shadow(0 0 14px rgba(245,197,24,.55))}
+  #shopgrid .shopItem .shopicon .aiicon{
+    clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+  #shopgrid .shopItem h3{font-family:"Oswald","Arial Narrow",sans-serif;font-weight:800;
+    font-size:clamp(17px,2.8vh,25px);letter-spacing:.12em;color:#fff;
+    text-shadow:0 0 12px rgba(245,197,24,.45)}
+  #shopgrid .shopItem p{font-size:clamp(12px,1.9vh,15.5px);line-height:1.55;color:#d8cfba;margin:6px 0}
+  #shopgrid .segbar{display:flex;gap:4px;margin:auto 0 8px;padding-top:18px}
+  #shopgrid .segbar i{flex:1;height:16px;background:#241b08;border:1px solid rgba(245,197,24,.4);
+    transform:skewX(-18deg)}
+  #shopgrid .segbar i.on{background:linear-gradient(180deg,#ffe082,#f5c518);
+    box-shadow:0 0 10px rgba(245,197,24,.8)}
+  #shopgrid .shopItem button{margin-top:14px;align-self:flex-start;cursor:pointer;
+    background:linear-gradient(180deg,#ff1a44,#c40027);border:1px solid #ff5c7a;color:#fff;
+    font-family:"Oswald","Arial Narrow",sans-serif;font-weight:800;letter-spacing:.2em;
+    font-size:clamp(14px,2.2vh,19px);padding:11px 30px;border-radius:0;
+    clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+    box-shadow:0 0 18px rgba(255,0,60,.45)}
+  #shopgrid .shopItem button:hover{filter:brightness(1.18);transform:translateY(-2px) scale(1.03);
+    box-shadow:0 0 30px rgba(255,0,60,.8)}
+  #shop .metadesc{margin:8px 3.5% 0;background:rgba(10,8,6,.9);
+    border:1px solid rgba(245,197,24,.5);color:#f2e9d8;padding:9px 16px;
+    font-size:clamp(12px,1.9vh,15px)}
+  /* cartas de level-up: coesão (moldura dourada angular + ícone octogonal) */
+  #levelup{background:
+    radial-gradient(circle,rgba(255,255,255,.10) 1px,transparent 1.6px),
+    radial-gradient(ellipse at 50% 42%,rgba(30,20,6,.78),rgba(3,2,2,.95) 80%);
+    background-size:34px 34px,100% 100%}
+  .chip{border-radius:0!important;border-color:rgba(245,197,24,.65)!important;
+    background:linear-gradient(165deg,rgba(28,20,8,.97),rgba(9,7,5,.98) 62%)!important}
+  .chip .icon{border-radius:0!important;background:linear-gradient(160deg,#c9a227,#5c4a12)!important;
+    padding:4px;box-sizing:border-box;
+    clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);
+    filter:drop-shadow(0 0 14px rgba(245,197,24,.55))}
+  .chip .icon .aiicon{border-radius:0!important;
+    clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+  @media (max-width:900px){
+    #talents .metahead h2,#shop .metahead h2{font-size:clamp(20px,4.4vh,34px);letter-spacing:.16em}
+    #shop .shopGrid{grid-template-columns:repeat(2,1fr)}
+    #talents .tnode{--node:clamp(50px,7.4vh,72px)}}
+  @media (max-width:640px){
+    #shop .shopGrid{grid-template-columns:1fr}
+    #talents .talentGrid{grid-template-columns:1fr}
+    #shopgrid .shopItem{padding-left:112px}
+    #shopgrid .shopItem .shopicon{width:74px;height:74px;left:14px}}
+
 </style>
 </head>
 <body>
@@ -5270,6 +5468,7 @@ function buildTalentsGridOnly(){
       if(ni>=br.nodes.length)return;
       const row=document.createElement("div");
       row.className="trow"+(ri===4?" tchoice":"");
+      row.dataset.ri=ri;
       for(let k=0;k<count&&ni<br.nodes.length;k++,ni++){
         const n=br.nodes[ni],node={id:bi+"_"+ni,branch:bi,idx:ni,...n};
         const owned=hasTalent(w,node.id),avail=talentUnlocked(w,node);
@@ -5278,7 +5477,8 @@ function buildTalentsGridOnly(){
           +(ri===ROWS.length-1?" final":"")+(talentSel===node.id?" sel":"");
         b.dataset.tid=node.id; b.title=node.name;
         b.innerHTML="<span class='tcost'>⚡"+node.cost+"</span>"+
-          "<span class='ticon'>"+aiIcon(node.stat)+"</span>";
+          "<span class='ticon'>"+aiIcon(node.stat)+"</span>"+
+          "<span class='tcnt'>"+(owned?1:0)+"/1</span>";
         b.onclick=()=>clickNode(node,b);
         b.onmouseenter=ev=>{ window._talentDesc(node); talentTip(node,ev); };
         b.onmousemove=ev=>talentTip(node,ev);
@@ -5291,6 +5491,9 @@ function buildTalentsGridOnly(){
       }
       chain.appendChild(row);
     });
+    chain.style.setProperty("--prog",(spent/br.nodes.length*100)+"%");
+    chain.querySelectorAll(".trow").forEach(r=>{
+      if(r.querySelector(".tnode.owned"))r.classList.add("lit"); });
     col.appendChild(chain); grid.appendChild(col); });
   const sup={id:"supreme",supreme:true,...TALENTS[w].supreme};
   const col=document.createElement("div"); col.className="branch supremebranch";
@@ -5328,7 +5531,7 @@ function buildShop(){
   for(const it of SHOP){ const lvl=SAVE.shop[it.id]||0;
     const div=document.createElement("div"); div.className="shopItem";
     div.innerHTML="<div class='shopicon'>"+aiIcon("shop_"+it.id)+"</div><h3>"+it.name+"</h3><p>"+it.desc+"</p>"+
-      "<div class='pips'>"+"●".repeat(lvl)+"○".repeat(10-lvl)+"</div>"+
+      "<div class='segbar'>"+"<i class='on'></i>".repeat(lvl)+"<i></i>".repeat(10-lvl)+"</div>"+
       "<p>"+(it.now?it.now(lvl):"Nível "+lvl+"/10")+"</p>";
     const b=document.createElement("button");
     b.textContent=lvl>=10?"MÁXIMO":"COMPRAR — ◆ "+SHOP_COSTS[lvl]+" DC";
@@ -5464,6 +5667,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-27 refino</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-27 cyberpunk-ui</div>
 </body>
 </html>
