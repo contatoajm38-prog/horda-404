@@ -328,6 +328,25 @@
   .esckey{display:inline-block;border:1px solid rgba(46,230,184,.7);border-radius:4px;
     color:#2ee6b8;padding:2px 8px;margin-right:10px;font-weight:bold}
   .optpane{min-height:0;overflow:hidden}
+  /* reset de conta: botao de perigo + popup de confirmacao */
+  #optaccreset{color:#ff5a4e!important}
+  #optaccreset:hover{color:#ffb0a5!important}
+  #accresetpop{position:absolute;inset:0;z-index:30;display:flex;
+    align-items:center;justify-content:center;background:rgba(4,2,6,.78)}
+  #accresetpop.hidden{display:none}
+  .accresetbox{width:min(560px,88vw);border:1px solid rgba(255,90,78,.75);
+    background:linear-gradient(180deg,#1d0a10,#0d0509);padding:30px 34px;
+    box-shadow:0 0 44px rgba(255,60,50,.28);text-align:left}
+  .accresetbox h3{font-size:20px;letter-spacing:.28em;color:#ff5a4e;margin-bottom:14px}
+  .accresetbox p{font-size:14px;line-height:1.8;color:#e8dcd6;letter-spacing:.04em}
+  .accresetbox b{color:#fff}
+  .accresetbtns{display:flex;gap:14px;margin-top:24px;justify-content:flex-end}
+  .accresetbtns button{cursor:pointer;pointer-events:auto;font-family:inherit;
+    font-weight:bold;letter-spacing:.2em;padding:12px 22px;font-size:13px}
+  #accresetcancel{background:none;border:1px solid rgba(46,230,184,.7);color:#2ee6b8}
+  #accresetcancel:hover{background:rgba(46,230,184,.14)}
+  #accresetconfirm{background:#c62828;border:1px solid #ff8a80;color:#fff}
+  #accresetconfirm:hover{background:#e53935}
   /* big atualização: psicose, talentos, loja */
   #psychowrap{width:clamp(140px,26vw,250px);height:10px;margin-top:6px;background:rgba(20,4,20,.88);border:2px solid #ff007f;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
   #psychofill{height:100%;width:0%;background:linear-gradient(90deg,#7c4dff,#ff007f,#ff1744);transition:width .2s}
@@ -614,6 +633,12 @@
   .card:hover{transform:translateY(-8px);box-shadow:0 22px 48px rgba(0,0,0,.7),0 0 34px rgba(0,229,255,.45)}
   .card-nova{border-top-color:#ff5fb0}.card-nova:hover{box-shadow:0 22px 48px rgba(0,0,0,.7),0 0 34px rgba(255,95,176,.5)}
   .card-bucho{border-top-color:#ffb300}.card-bucho:hover{box-shadow:0 22px 48px rgba(0,0,0,.7),0 0 34px rgba(255,179,0,.5)}
+  .card.locked{cursor:not-allowed;filter:grayscale(.85) brightness(.62)}
+  .card.locked:hover{transform:none;border-color:#2b3f9e;box-shadow:none}
+  .card .lockBadge{margin:6px 0 2px;padding:7px 10px;border:1px solid #ff5a4e;
+    color:#ffb0a5;background:rgba(198,40,40,.18);font-size:11px;font-weight:800;
+    letter-spacing:.14em;text-align:center;line-height:1.5}
+  .evo-tabs button.locked{opacity:.55;cursor:not-allowed;filter:grayscale(.8)}
   .card-vex{border-top-color:#ff2a3c}.card-vex:hover{box-shadow:0 22px 48px rgba(0,0,0,.7),0 0 34px rgba(255,42,60,.55)}
   .card-vex .cardArt{background:radial-gradient(ellipse at 50% 78%,rgba(255,42,60,.24),transparent 68%)}
   .card-vex .tags span{color:#ffd7db;border-color:rgba(255,42,60,.6);background:rgba(255,42,60,.09)}
@@ -2827,8 +2852,20 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
     </div>
     <div class="optfoot">
       <button id="optreset">▣&nbsp; Redefinir Padrões</button>
+      <button id="optaccreset">⚠&nbsp; Resetar Conta</button>
       <button id="optback"><span class="esckey">ESC</span>Voltar</button>
     </div>
+    <div id="accresetpop" class="hidden"><div class="accresetbox">
+      <h3>RESETAR CONTA?</h3>
+      <p>Isso apaga <b>tudo</b> e começa como se fosse a primeira vez jogando:
+      <b>◆ DC zerado</b>, <b>⚡ CARGA zerada</b>, <b>talentos apagados</b>,
+      <b>loja zerada</b>, <b>recorde limpo</b> e progresso zerado.</p>
+      <p style="margin-top:10px">Não tem volta. Configuração de áudio e cor do tiro fica.</p>
+      <div class="accresetbtns">
+        <button id="accresetcancel">CANCELAR</button>
+        <button id="accresetconfirm">RESETAR TUDO</button>
+      </div>
+    </div></div>
   </div></div>
 
   <div id="talents" class="overlay meta hidden"><div class="metawrap">
@@ -3765,7 +3802,8 @@ const OLD_SHOP_IDS=["dano","hp","vel","psy","dados","recarga"];
 function defaultSave(){ return {version:2,dc:0,carga:0,
   talents:{kai:{},nova:{},bucho:{},vex:{}},shop:{assinatura:0,projetil:0,cano:0,ciclo:0,carregador:0,dasharma:0},
   records:{bestPhase:0,bestTime:0,bestKills:0,runs:0,wins:0,bestWinTime:0},
-  flags:{onboardingDone:false,firstBossDC:false,psychoStage2DC:false}}; }
+  flags:{onboardingDone:false,firstBossDC:false,psychoStage2DC:false,
+    vexUnlocked:false}}; }
 function validSave(o){ if(!o||typeof o!=="object")return null;
   const d=defaultSave(),num=(v,max)=>clamp(Math.floor(+v||0),0,max);
   d.dc=num(o.dc,1e9); d.carga=num(o.carga,1e6);
@@ -3778,7 +3816,8 @@ function validSave(o){ if(!o||typeof o!=="object")return null;
     wins:num(r.wins,1e6),bestWinTime:num(r.bestWinTime,1e7)};
   const f=(o.flags&&typeof o.flags==="object")?o.flags:{};
   d.flags={onboardingDone:!!f.onboardingDone,firstBossDC:!!f.firstBossDC,
-    psychoStage2DC:!!f.psychoStage2DC};
+    psychoStage2DC:!!f.psychoStage2DC,
+    vexUnlocked:!!f.vexUnlocked||d.records.wins>0};
   /* migração segura: save antigo de quem já jogou não recebe onboarding;
      quem já passou da fase 1 já matou boss (sem bônus retroativo) */
   if(o.flags===undefined&&d.records.runs>0)d.flags.onboardingDone=true;
@@ -3812,12 +3851,18 @@ function persistSave(force){ const now=Date.now();
     if(cur&&validSave(JSON.parse(cur)))localStorage.setItem("horda404_save_bak",cur);
     const out={...SAVE}; delete out._migrationRefund;
     localStorage.setItem("horda404_save",JSON.stringify(out)); }catch(e){} }
+/* VEX so desbloqueia ao derrotar a MAMA-CORE (vitoria) */
+function vexUnlocked(){ return !!(SAVE.flags&&SAVE.flags.vexUnlocked)
+  ||SAVE.records.wins>0; }
+function charLocked(id){ return id==="vex"&&!vexUnlocked(); }
+const VEX_LOCK_TXT="🔒 DESBLOQUEIA AO DERROTAR A MAMA-CORE";
 function hasTalent(weapon,id){ return !!(SAVE.talents[weapon]&&SAVE.talents[weapon][id]); }
 function talentCount(weapon){ return Object.keys(SAVE.talents[weapon]||{}).length; }
 function talentUnlocked(weapon,node){ if(hasTalent(weapon,node.id))return false;
   if(node.supreme)return talentCount(weapon)>=35;
   return node.idx===0||hasTalent(weapon,node.branch+"_"+(node.idx-1)); }
-function buyTalent(weapon,id){ const node=talentList(weapon).find(n=>n.id===id);
+function buyTalent(weapon,id){ if(charLocked(weapon))return false;
+  const node=talentList(weapon).find(n=>n.id===id);
   if(!node||!talentUnlocked(weapon,node)||SAVE.carga<node.cost)return false;
   SAVE.carga-=node.cost; SAVE.talents[weapon][id]=true; persistSave(true); return true; }
 function buyShop(id){ const lvl=SAVE.shop[id]||0;
@@ -3827,6 +3872,20 @@ function shopSpent(){ let total=0;
   for(const it of SHOP){ const lvl=SAVE.shop[it.id]||0;
     for(let i=0;i<lvl;i++)total+=SHOP_COSTS[i]; }
   return total; }
+/* reset de conta: so pelo botao + confirmacao nas Opcoes, nunca
+   automatico. Zera o save inteiro e limpa backup/recorde legado
+   pra nada ressuscitar no proximo load. */
+function resetAccount(){
+  const fresh=defaultSave();
+  for(const k of Object.keys(SAVE))delete SAVE[k];
+  Object.assign(SAVE,fresh);
+  try{ localStorage.removeItem("horda404_save_bak");
+       localStorage.removeItem("horda404_record");
+       localStorage.setItem("horda404_save",JSON.stringify(fresh));
+  }catch(e){}
+  _saveT=Date.now();
+  showRecord();
+  return true; }
 function resetShop(){ const refund=shopSpent(); if(refund<=0)return 0;
   for(const it of SHOP)SAVE.shop[it.id]=0;
   SAVE.dc+=refund; persistSave(true); return refund; }
@@ -4285,14 +4344,14 @@ function pointInBuilding(x,y,pad=0){
 }
 /* clique dentro de prédio mira a borda acessível mais próxima (nunca
    prende o jogador, mesmo com torres coladas) */
-function resolveMoveTarget(x,y){
+function resolveMoveTarget(x,y,pad=20){
   [x,y]=clampQuarantinePoint(x,y,24);
-  if(!pointInBuilding(x,y,20))return [x,y];
+  if(!pointInBuilding(x,y,pad))return [x,y];
   let best=null,bd=1e18;
-  for(let ring=0;ring<7;ring++){ const r=30+ring*34;
-    for(let i=0;i<20;i++){ const a=i/20*TAU;
+  for(let ring=0;ring<9;ring++){ const r=30+ring*34;
+    for(let i=0;i<24;i++){ const a=i/24*TAU;
       const cx=x+Math.cos(a)*r, cy=y+Math.sin(a)*r;
-      if(pointInBuilding(cx,cy,20))continue;
+      if(pointInBuilding(cx,cy,pad))continue;
       const d=(cx-x)*(cx-x)+(cy-y)*(cy-y);
       if(d<bd){bd=d;best=[cx,cy]} }
     if(best)return clampQuarantinePoint(best[0],best[1],24); }
@@ -4373,7 +4432,10 @@ function steerAround(e,ux,uy,tx,ty){
   if(segClearRects(e.x,e.y,tx,ty,rects,clear-2)){ e._wp=null; return [ux,uy]; }
   if(e._wp&&G.time<e._wp.until){
     const dx=e._wp.x-e.x,dy=e._wp.y-e.y,d=Math.hypot(dx,dy);
-    if(d>26)return [dx/d,dy/d]; /* waypoint cacheado: sem recomputar grafo por frame */
+    /* waypoint so vale se o caminho ate ele continua livre;
+       cacheado atras de quina prendia atirador sem visao */
+    if(d>26&&segClearRects(e.x,e.y,e._wp.x,e._wp.y,rects,clear-5))
+      return [dx/d,dy/d];
     e._wp=null; }
   const nodes=[{x:e.x,y:e.y},{x:tx,y:ty}];
   for(const b of rects){
@@ -4404,7 +4466,7 @@ function steerAround(e,ux,uy,tx,ty){
   if(prev[1]>=0){
     let cur=1,guard=0; while(prev[cur]>0&&guard++<n)cur=prev[cur];
     const wp=nodes[cur];
-    if(cur!==1)e._wp={x:wp.x,y:wp.y,until:G.time+6};
+    if(cur!==1)e._wp={x:wp.x,y:wp.y,until:G.time+2.5};
     const dx=wp.x-e.x,dy=wp.y-e.y,d=Math.hypot(dx,dy)||1;
     return [dx/d,dy/d]; }
   /* sem caminho no grafo (alvo colado na parede): tangente antiga */
@@ -5188,6 +5250,7 @@ function newPlayer(charId){
 function xpForLevel(l){return Math.round(24+17*(l-1)+1.8*(l-1)*(l-1))} /* medido 2026-12-29: ~nivel 11 no boss com coleta realista */
 
 function startRun(charId){
+  if(charLocked(charId)){ toast(VEX_LOCK_TXT,2600); return false; }
   G.charId=charId; G.player=applyPermanent(newPlayer(charId));
   G.enemies.length=0;G.bullets.length=0;G.ebullets.length=0;G.particles.length=0;G.beams=[];
   G.floaters.length=0;G.telegraphs.length=0;G.boss=null;decals.length=0;
@@ -5222,6 +5285,8 @@ function setState(s){ G.state=s;
     if(!showMenuBg&&!menuVideoEl.paused)menuVideoEl.pause(); }
   if(menuPosterEl)menuPosterEl.style.display=showMenuBg?"":"none";
   $("select").classList.toggle("hidden",s!=="select");
+  if(s==="select")buildCards(); /* VEX pode ter desbloqueado */
+  if(s==="menu"&&typeof buildMenuChars==="function")buildMenuChars();
   $("how").classList.toggle("hidden",s!=="how");
   $("options").classList.toggle("hidden",s!=="options");
   if(s==="options")syncOptionsUI();
@@ -5340,6 +5405,8 @@ addEventListener("keydown",e=>{ if(introSkip){ introSkip(); return; }
   if(k==="escape"){
     if(G.state==="playing")setState("paused");
     else if(G.state==="paused")setState("playing");
+    else if(G.state==="options"&&!$("accresetpop").classList.contains("hidden"))
+      $("accresetpop").classList.add("hidden");
     else if(G.state==="evolucao"&&window._evoPopOpen)evoPopClose();
     else if(["options","how","select","talents","shop","evolucao"].includes(G.state))setState("menu"); }
   if(k==="p"&&!e.repeat&&(G.state==="playing"||G.state==="levelup")&&G.player){
@@ -5391,15 +5458,43 @@ function floater(x,y,txt,color="#fff",big=false){ if(G.floaters.length>60)G.floa
 /* ================= colisão ================= */
 function collideWorld(e){
   clampQuarantine(e,typeof G!=='undefined'&&e===G.player);
-  for(const b of buildingsNear(e.x,e.y)){
-    if(b.semColisao||b.dead)continue;
-    if(e.x>b.x-e.r&&e.x<b.x+b.w+e.r&&e.y>b.y-e.r&&e.y<b.y+b.d+e.r){
-      const dl=e.x-(b.x-e.r),dr=(b.x+b.w+e.r)-e.x,dt=e.y-(b.y-e.r),db=(b.y+b.d+e.r)-e.y;
-      const m=Math.min(dl,dr,dt,db);
-      if(m===dl)e.x=b.x-e.r; else if(m===dr)e.x=b.x+b.w+e.r;
-      else if(m===dt)e.y=b.y-e.r; else e.y=b.y+b.d+e.r; } }
+  /* multipasse: sair de um retangulo pode cair no vizinho (sobrado+
+     quintal, carro+carro, predio+lote) — repete ate nao sobrar
+     sobreposicao. Ninguem termina dentro de estrutura. */
+  for(let pass=0;pass<5;pass++){
+    let hit=false;
+    for(const b of buildingsNear(e.x,e.y)){
+      if(b.semColisao||b.dead)continue;
+      if(e.x>b.x-e.r&&e.x<b.x+b.w+e.r&&e.y>b.y-e.r&&e.y<b.y+b.d+e.r){
+        hit=true;
+        /* saida escolhida entre as 4 bordas: a mais curta que nao
+           caia dentro de outro solido vizinho (junction sobrado+
+           quintal oscilava e terminava dentro) */
+        const exits=[[b.x-e.r,e.y],[b.x+b.w+e.r,e.y],
+                     [e.x,b.y-e.r],[e.x,b.y+b.d+e.r]];
+        let best=null,bs=1e18;
+        for(const [cx,cy] of exits){
+          let score=Math.hypot(cx-e.x,cy-e.y);
+          for(const o of buildingsNear(cx,cy)){
+            if(o===b||o.semColisao||o.dead)continue;
+            if(cx>o.x-e.r&&cx<o.x+o.w+e.r&&cy>o.y-e.r&&cy<o.y+o.d+e.r)
+              score+=4000; }
+          if(score<bs){bs=score;best=[cx,cy];} }
+        e.x=best[0]; e.y=best[1]; } }
+    if(!hit)break; }
   clampQuarantine(e,false);
 }
+/* move em subpassos curtos com colisao em cada um: velocidade alta
+   (dash, knockback, frame travado) nunca atravessa parede nem
+   termina dentro do footprint. Retorna a distancia andada. */
+function moveCollide(e,dx,dy){
+  const dist=Math.hypot(dx,dy); if(dist<1e-9){collideWorld(e);return 0;}
+  const steps=Math.max(1,Math.ceil(dist/7));
+  let moved=0;
+  for(let i=0;i<steps;i++){ const ox=e.x,oy=e.y;
+    e.x+=dx/steps; e.y+=dy/steps; collideWorld(e);
+    moved+=Math.hypot(e.x-ox,e.y-oy); }
+  return moved; }
 /* spatial hash simples p/ inimigos */
 const hash=new Map(); const CELL=90;
 function rebuildHash(){ hash.clear();
@@ -6070,9 +6165,12 @@ function updatePlayer(dt){
       const engaged=!!nearestTarget(p,wp.range*p.rangeMul*(G.mutator&&G.mutator.id==="nevoa"?.72:1));
       const sp=p.speed*(engaged?.88:1);
       let mx2=dx/d,my2=dy/d;
-      /* indo pra baia do latao: contorna o predio, nao empurra parede */
-      if(G.propTarget)[mx2,my2]=steerAround(p,mx2,my2,p.tx,p.ty);
-      p.x+=mx2*sp*dt; p.y+=my2*sp*dt; p.moving=true; p.walk+=sp*dt/27; /* frame a cada 27u */
+      /* contorna predio/casa murada sempre (nao so indo pro latao):
+         clique do outro lado anda pela rua, nunca empurra parede
+         nem entra no footprint */
+      [mx2,my2]=steerAround(p,mx2,my2,p.tx,p.ty);
+      moveCollide(p,mx2*sp*dt,my2*sp*dt);
+      p.moving=true; p.walk+=sp*dt/27; /* frame a cada 27u */
       if(!engaged){p.faceX=mx2;p.faceY=my2} } }
   collideWorld(p);
   p.flash=Math.max(0,p.flash-dt*6);
@@ -6109,7 +6207,10 @@ function updateEnemies(dt){
     let mx=0,my=0;
     const base=ENEMY_TYPES[e.type];
     if(base.ranged){ const want=330;
-      if(d>want+40){mx=ux;my=uy}else if(d<want-60){mx=-ux;my=-uy}
+      /* sem visao nao fica strafando atras da quina: aproxima
+         contornando pelo chao ate ter visao */
+      if(!hasLineOfSight(e.x,e.y,p.x,p.y)){mx=ux;my=uy}
+      else if(d>want+40){mx=ux;my=uy}else if(d<want-60){mx=-ux;my=-uy}
       else{mx=-uy*e.strafe*.6;my=ux*e.strafe*.6}
       e.shootCd-=dt;
       if(e.shootCd<=0&&d<560&&hasLineOfSight(e.x,e.y,p.x,p.y)){ e.shootCd=rand(1.5,2.2); e.shootAnimT=.3;
@@ -6130,21 +6231,44 @@ function updateEnemies(dt){
         if(e.slamTele<=0){ explodeAt(e.x,e.y,125,e.dmg*1.3,false,true); } }
     } else { mx=ux;my=uy;
       if(e.type==="runner"){ const s=Math.sin(G.time*4+e.walk)*.55; mx+=-uy*s; my+=ux*s; } }
-    /* contorna a massa do quarteirão pelo lado mais curto */
-    if(d>90){ const [sx2,sy2]=steerAround(e,ux,uy,p.x,p.y);
+    /* contorna a massa do quarteirao pelo lado mais curto; sem
+       visao ele anda pelo chao ate ter visao, nao fica parado
+       atras/sobre o predio atirando de la */
+    if(d>90||!hasLineOfSight(e.x,e.y,p.x,p.y)){
+      const [sx2,sy2]=steerAround(e,ux,uy,p.x,p.y);
       if(sx2!==ux||sy2!==uy){ mx=sx2; my=sy2; } }
     /* separação */
     const near=enemiesNear(e.x,e.y,e.r+16);
     for(const o of near){ if(o===e||o.dead)continue;
       const dd=Math.hypot(e.x-o.x,e.y-o.y)||1, min=e.r+o.r;
       if(dd<min){ mx+=(e.x-o.x)/dd*.8; my+=(e.y-o.y)/dd*.8; } }
+    /* anti-travamento: querendo andar e quase nao saindo do lugar
+       (quina, latao, fileira de carros) escapa pela tangente livre */
+    if(e._escapeT>0){ e._escapeT-=dt; mx=e._escapeDx; my=e._escapeDy; }
     const ml=Math.hypot(mx,my); e.moving=ml>.05;
     if(e.moving)e.walk+=e.speed*dt/({melee:24,runner:27,shooter:23,exploder:22,mech:31}[e.type]||24);
-    if(ml>0){ e.x+=mx/ml*e.speed*dt; e.y+=my/ml*e.speed*dt; }
-    e.x+=e.kbx*dt; e.y+=e.kby*dt; e.kbx*=.82; e.kby*=.82;
-    collideWorld(e);
-    /* contato */
-    if(base.melee&&!base.slam&&d<e.r+p.r+4&&e.atkCd<=0){
+    const _ox=e.x,_oy=e.y;
+    /* subpasso: movimento + knockback nunca atravessa parede */
+    moveCollide(e,(ml>0?mx/ml*e.speed:0)*dt+e.kbx*dt,
+                  (ml>0?my/ml*e.speed:0)*dt+e.kby*dt);
+    e.kbx*=.82; e.kby*=.82;
+    if(e.moving&&d>120&&!(e._escapeT>0)){
+      const moved=Math.hypot(e.x-_ox,e.y-_oy);
+      e._stillT=moved<e.speed*dt*.22?(e._stillT||0)+dt:0;
+      if(e._stillT>.8){ e._stillT=0; e._wp=null;
+        let best=null,bs=1e18;
+        for(const sgn of [1,-1]){
+          let ex=ux-uy*sgn,ey=uy+ux*sgn;
+          const el=Math.hypot(ex,ey)||1; ex/=el; ey/=el;
+          const px=e.x+ex*100,py=e.y+ey*100;
+          let score=Math.hypot(p.x-px,p.y-py);
+          if(pointInBuilding(px,py,e.r+4))score+=2000;
+          if(score<bs){bs=score;best=[ex,ey];} }
+        e._escapeDx=best[0]; e._escapeDy=best[1]; e._escapeT=.7; } }
+    else e._stillT=0;
+    /* contato so com visao (nao bate atraves da quina do predio) */
+    if(base.melee&&!base.slam&&d<e.r+p.r+4&&e.atkCd<=0&&
+       hasLineOfSight(e.x,e.y,p.x,p.y)){
       e.atkCd=.85; hurtPlayer(e.dmg); }
   }
   G.enemies=G.enemies.filter(e=>!e.dead);
@@ -6290,7 +6414,7 @@ function spawnPingCopy(b){
   const a=Math.random()*TAU,d=rand(120,240);
   let x=b.x+Math.cos(a)*d,y=b.y+Math.sin(a)*d;
   [x,y]=clampQuarantinePoint(x,y,50);
-  if(pointInBuilding(x,y,30))[x,y]=resolveMoveTarget(x,y);
+  if(pointInBuilding(x,y,38))[x,y]=resolveMoveTarget(x,y,38);
   const e={type:"runner",x,y,vx:0,vy:0,r:34,hp:1,maxHp:1,dmg:0,speed:0,
     xp:0,elite:false,flash:0,atkCd:9,shootCd:9,walk:rand(0,9),fuse:-1,
     slamCd:0,slamTele:0,strafe:1,dead:false,kbx:0,kby:0,shielded:false,
@@ -6304,7 +6428,7 @@ function botnetSummon(b){
   for(let i=0;i<n;i++){ const e=spawnEnemy(types[i%3]);
     const a=i/Math.max(1,n)*TAU+rand(-.3,.3);
     e.x=b.x+Math.cos(a)*150; e.y=b.y+Math.sin(a)*150; clampQuarantine(e,false);
-    if(pointInBuilding(e.x,e.y,20))[e.x,e.y]=resolveMoveTarget(e.x,e.y);
+    if(pointInBuilding(e.x,e.y,44))[e.x,e.y]=resolveMoveTarget(e.x,e.y,44);
     e.elite=true; e.r*=1.55; e.hp*=4; e.maxHp=e.hp; e.dmg*=1.6;
     e.xp=0; e.noReward=true; e.shielded=false;
     spawnParticles(e.x,e.y,20,"#d500f9",200,.6,2.4); }
@@ -6342,7 +6466,7 @@ function updateMutBoss(dt,b,phase,ux,uy,d){
         const back=Math.atan2(p.faceY||0,p.faceX||1)+Math.PI;
         b.teleX=p.x+Math.cos(back)*95; b.teleY=p.y+Math.sin(back)*95;
         [b.teleX,b.teleY]=clampQuarantinePoint(b.teleX,b.teleY,60);
-        if(pointInBuilding(b.teleX,b.teleY,30))[b.teleX,b.teleY]=resolveMoveTarget(b.teleX,b.teleY);
+        if(pointInBuilding(b.teleX,b.teleY,46))[b.teleX,b.teleY]=resolveMoveTarget(b.teleX,b.teleY,46);
         G.telegraphs.push({kind:"bsodStrike",x:b.teleX,y:b.teleY,r:150,t:.5,max:.5});
         toast("💙 TELA AZUL — brilho atrás de você, DASH!",1400); } return; }
     if(b.state==="bsodTele"){ if(b.stateT<=0){ b.x=b.teleX;b.y=b.teleY;b.state="chase";
@@ -6369,7 +6493,9 @@ function updateMutBoss(dt,b,phase,ux,uy,d){
     b.orbitA=(b.orbitA||0)+dt*.9;
     for(const e of G.enemies)if(e.isDrone&&!e.dead){
       const a=b.orbitA+e.orbitIdx*TAU/3;
-      e.x=b.x+Math.cos(a)*105; e.y=b.y+Math.sin(a)*105; clampQuarantine(e,false); e.faceX=ux;e.faceY=uy; }
+      e.x=b.x+Math.cos(a)*105; e.y=b.y+Math.sin(a)*105; clampQuarantine(e,false);
+      collideWorld(e); /* drone no chao: orbita fora do footprint */
+      e.faceX=ux;e.faceY=uy; }
     if(b.updateCd<=0){ b.updateCd=20; b.immuneT=3;
       toast("⬆ ATUALIZAÇÃO PENDENTE — imune 3s, ele não ataca forte!",2400);
       AudioSys.sfx("chip"); }
@@ -6411,7 +6537,7 @@ function updateMutBoss(dt,b,phase,ux,uy,d){
       const a=Math.random()*TAU,dd=rand(260,380);
       let nx=p.x+Math.cos(a)*dd,ny=p.y+Math.sin(a)*dd;
       [nx,ny]=clampQuarantinePoint(nx,ny,60);
-      if(pointInBuilding(nx,ny,30))[nx,ny]=resolveMoveTarget(nx,ny);
+      if(pointInBuilding(nx,ny,50))[nx,ny]=resolveMoveTarget(nx,ny,50);
       b.x=nx;b.y=ny; b.dashAnimT=.45;
       spawnParticles(b.x,b.y,26,"#40c4ff",200,.6,2.6);
       toast("📶 LAG — ele teleportou!",1400); }
@@ -7262,7 +7388,9 @@ function endRun(win){
   SAVE.records.bestTime=Math.max(SAVE.records.bestTime,Math.floor(G.runTime));
   SAVE.records.bestKills=Math.max(SAVE.records.bestKills,G.kills);
   SAVE.records.bestPhase=Math.max(SAVE.records.bestPhase,G.phaseNum);
+  const vexJustUnlocked=win&&!vexUnlocked();
   if(win){ SAVE.records.wins=(SAVE.records.wins||0)+1;
+    SAVE.flags.vexUnlocked=true;
     const wt=Math.floor(G.runTime);
     if(!SAVE.records.bestWinTime||wt<SAVE.records.bestWinTime)
       SAVE.records.bestWinTime=wt; }
@@ -7274,6 +7402,7 @@ function endRun(win){
   $("endtitle").className="big "+(win?"win":"lose");
   $("endstats").innerHTML=
     (win?`MAMA-CORE destruída com <b>${charName}</b> — a quarentena caiu.<br>`:"")+
+    (vexJustUnlocked?`<span style="color:#69f0ae;font-size:17px"><b>🔓 VEX DESBLOQUEADA!</b> Nova operadora liberada na escolha de personagem.</span><br>`:"")+
     `Personagem: <b>${charName}</b> &nbsp; Fase: <b>${G.phaseNum}</b> &nbsp; Tempo: <b>${fmtTime(G.runTime)}</b> &nbsp; Abates: <b>${fmtBR(G.kills)}</b> &nbsp; Nível: <b>${G.player.level}</b><br>`+
     `Ganhos da run: <b>◆ ${fmtBR(Math.floor(G.dcRun))} Dados Corrompidos</b> &nbsp; <b>⚡ ${G.cargaRun} CARGA</b><br>`+
     (win?"A cidade respira. Os dados são seus."
@@ -7342,7 +7471,7 @@ function isoBox(x,y,w,d,h,top,left,right){
    do prédio) com a silhueta do prédio na tela (a altura desloca a
    silhueta pra cima). Sem ninguém atrás, o prédio continua 100%
    opaco/sólido. LOS, colisão e gameplay não mudam: é só visual. */
-const BUILDING_OCCLUDED_ALPHA=.20;
+const BUILDING_OCCLUDED_ALPHA=.68; /* .20 lia boneco em cima do telhado */
 let _buildingOcclusionLastT=null;
 function pointInPolygon(px,py,poly){
   let inside=false;
@@ -7425,6 +7554,23 @@ function updateBuildingOcclusion(buildings,dt){
   return buildings;
 }
 function buildingAlpha(b){ return b._alpha??1; }
+/* entidade atras de um predio visivel (norte/oeste, silhueta sobre
+   a tela): desenha SOB o predio translucido. Na frente/ao lado
+   (sul/leste/patio) desenha SOBRE chao, lote e muro — pedaco de
+   chao nunca cobre o boneco. */
+function entityBehindBuilding(e,buildings){
+  const [sx,sy]=w2s(e.x,e.y);
+  for(const b of buildings){
+    if(b.render==="lote"||b.render==="muro"||b.render==="prop")continue;
+    const centerDepth=b.x+b.w/2+b.y+b.d/2;
+    if(e.x+e.y>=centerDepth)continue;
+    const c=[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.d],[b.x,b.y+b.d]]
+      .map(([a,bb])=>w2s(a,bb));
+    const poly=[c[3],c[2],c[1],[c[1][0],c[1][1]-b.h],
+      [c[0][0],c[0][1]-b.h],[c[3][0],c[3][1]-b.h]];
+    if(pointInPolygon(sx,sy-24,poly)||pointInPolygon(sx,sy-3,poly))
+      return true; }
+  return false; }
 /* prédio pré-renderizado 1x em canvas próprio (janelas em grade são
    caras p/ redesenhar todo frame com a cidade densa); o letreiro,
    que pisca, é desenhado por cima a cada frame. */
@@ -8765,7 +8911,11 @@ function render(){
       ctx.globalAlpha=1; } }
   drawObjectivesGround();
   drawTelegraphs();
-  /* ordenação isométrica pelos pés (x+y) */
+  /* ordenacao por camadas + profundidade (x+y): chao/lote/patio e
+     muro de fundo SEMPRE atras de personagem/inimigo (pedaco de
+     chao sobre o boneco era o lote ordenado pela quina da frente,
+     como predio); entidade atras de predio sob ele translucido;
+     entidade na frente sobre chao, muro e base da fachada. */
   const drawables=[];
   const visibleBuildings=[];
   { const v=visibleCells(360);
@@ -8774,20 +8924,24 @@ function render(){
       for(const b of blockBuildings(bx,by)){
         const [sx,sy]=w2s(b.x+b.w/2,b.y+b.d/2);
         if(inViewRaw(sx,sy,380)){ visibleBuildings.push(b);
-          drawables.push({d:b.sortD??(b.x+b.w+b.y+b.d),f:()=>b.tipo==="torre-praca"?drawPracaTower(b):drawBuilding(b)}); } } } }
+          const layer=b.render==="lote"||
+            (b.render==="muro"&&b.parte==="fundo")?0
+            :b.render==="muro"?3:2;
+          drawables.push({layer,d:b.sortD??(b.x+b.w+b.y+b.d),f:()=>b.tipo==="torre-praca"?drawPracaTower(b):drawBuilding(b)}); } } } }
   { const occDt=_buildingOcclusionLastT===null?1/60:
       clamp(G.time-_buildingOcclusionLastT,0,.05);
     _buildingOcclusionLastT=G.time;
     updateBuildingOcclusion(visibleBuildings,occDt); }
-  for(const pr of propsInView())drawables.push({d:pr.x+pr.y,f:()=>drawProp(pr)});
-  for(const e of G.enemies)drawables.push({d:e.x+e.y,f:()=>drawEnemy(e)});
-  for(const e of G.hallucinations)drawables.push({d:e.x+e.y,f:()=>{
+  const entLayer=e=>entityBehindBuilding(e,visibleBuildings)?1:4;
+  for(const pr of propsInView())drawables.push({layer:3,d:pr.x+pr.y,f:()=>drawProp(pr)});
+  for(const e of G.enemies)drawables.push({layer:entLayer(e),d:e.x+e.y,f:()=>drawEnemy(e)});
+  for(const e of G.hallucinations)drawables.push({layer:entLayer(e),d:e.x+e.y,f:()=>{
     ctx.globalAlpha=.45+.25*Math.sin(G.time*9+e.walk);
     drawEnemy(e); ctx.globalAlpha=1; }});
-  if(G.boss&&!G.boss.dead)drawables.push({d:G.boss.x+G.boss.y,f:()=>drawBoss(G.boss)});
-  if(G.player&&(G.state!=="menu"))drawables.push({d:G.player.x+G.player.y+1,f:drawPlayer});
-  for(const bd of barrierDrawables())drawables.push(bd);
-  drawables.sort((a,b)=>a.d-b.d);
+  if(G.boss&&!G.boss.dead)drawables.push({layer:entLayer(G.boss),d:G.boss.x+G.boss.y,f:()=>drawBoss(G.boss)});
+  if(G.player&&(G.state!=="menu"))drawables.push({layer:entLayer(G.player),d:G.player.x+G.player.y+1,f:drawPlayer});
+  for(const bd of barrierDrawables())drawables.push({layer:2,...bd});
+  drawables.sort((a,b)=>(a.layer-b.layer)||(a.d-b.d));
   drawOutsideDim(); /* fog ATRAS da barreira/jogador: desenhado depois
      ele cobria a parede do domo na esquina (cunha escura do print) */
   for(const d of drawables)d.f();
@@ -9220,6 +9374,15 @@ function wireOptions(){
   $("mutePrev").onclick=muteToggle; $("muteNext").onclick=muteToggle;
   $("optreset").onclick=()=>{ AudioSys.init();AudioSys.sfx("click"); resetOptionDefaults();
     toast("PADRÕES RESTAURADOS",1200); };
+  $("optaccreset").onclick=()=>{ AudioSys.init();AudioSys.sfx("click");
+    $("accresetpop").classList.remove("hidden"); };
+  $("accresetcancel").onclick=()=>{ AudioSys.sfx("click");
+    $("accresetpop").classList.add("hidden"); };
+  $("accresetconfirm").onclick=()=>{ AudioSys.init();AudioSys.sfx("chip");
+    resetAccount();
+    $("accresetpop").classList.add("hidden");
+    setState("menu"); showRecord();
+    toast("CONTA RESETADA — ◆ 0 DC • ⚡ 0 CARGA. BOA PRIMEIRA RUN!",3400); };
   $("optback").onclick=()=>setState("menu");
   buildControlsList(); buildPalette(); }
 
@@ -9809,17 +9972,22 @@ function evoOpenPop(sel){
   (info.canBuy?ok:$("evopopcancel")).focus();
 }
 function buildEvolucao(){
+  if(charLocked(talentWeapon))talentWeapon="kai";
   const w=talentWeapon;
   $("evowallet").innerHTML="<span class='w-carga'>⚡ "+fmtBR(SAVE.carga)
     +" CARGA</span> &nbsp;•&nbsp; <span class='w-dc'>◆ "+fmtBR(Math.floor(SAVE.dc))+" DC</span>";
   const tabs=$("evotabs"); tabs.innerHTML="";
   for(const id of ["kai","nova","bucho","vex"]){
     const b=document.createElement("button");
-    b.className=id===w?"on":""; b.dataset.weapon=id;
+    const locked=charLocked(id);
+    b.className=(id===w?"on":"")+(locked?" locked":""); b.dataset.weapon=id;
     b.style.setProperty("--cc",EVO_CHARS[id].color);
-    b.innerHTML="<b>"+EVO_CHARS[id].name+"</b><span>"+WEAPON_LABEL[id]
-      +" • ⚡ "+talentCount(id)+"/36</span>";
-    b.onclick=()=>{ if(talentWeapon===id)return; talentWeapon=id;
+    b.innerHTML="<b>"+EVO_CHARS[id].name+"</b><span>"
+      +(locked?VEX_LOCK_TXT:WEAPON_LABEL[id]
+      +" • ⚡ "+talentCount(id)+"/36")+"</span>";
+    b.onclick=()=>{ if(locked){ AudioSys.init();AudioSys.sfx("click");
+        toast(VEX_LOCK_TXT,2600); return; }
+      if(talentWeapon===id)return; talentWeapon=id;
       if(evoSel&&(evoSel.kind==="talent"||evoSel.kind==="branch"
         ||evoSel.kind==="supreme"))evoSel=null;
       AudioSys.init(); AudioSys.sfx("click"); buildEvolucao(); };
@@ -10033,15 +10201,18 @@ function buildCards(){
       nova:{tags:["ALCANCE 620","PERFURA","ATRAVESSA PRÉDIO"],sup:"Suprema: RAJADA no Q"},
       bucho:{tags:["ALCANCE 260","ÁREA","EMPURRÃO"],sup:"Suprema: mortos explodem"},
       vex:{tags:["ALCANCE 500","FEIXE PERFURANTE","BRAÇO MECÂNICO"],sup:"Suprema: 5º feixe = SOBRECARGA 200%"}}[id];
-    div.className="card card-"+id;
+    const locked=charLocked(id);
+    div.className="card card-"+id+(locked?" locked":"");
     div.innerHTML=`<div class="cardArt"><img src="${atlasCardURL(id)||spriteDataURL(SPR[c.spr])}" alt="${c.name}"></div>
       <div class="recBadge${id==="kai"?"":" ghost"}">★ RECOMENDADA PRA COMEÇAR</div>
       <h3>${c.name}</h3>
       <div class="tags">${SHORT.tags.map(t=>`<span>${t}</span>`).join("")}</div>
       <div class="desc">“${c.quote}”</div>
       <div class="supLine">${SHORT.sup}</div>${bars}
-      <button class="btn small cardBtn">ENTRAR NA RUA</button>`;
+      ${locked?`<div class="lockBadge">${VEX_LOCK_TXT}</div>`:""}
+      <button class="btn small cardBtn">${locked?"🔒 BLOQUEADA":"ENTRAR NA RUA"}</button>`;
     div.onclick=()=>{ AudioSys.init();AudioSys.resume();AudioSys.sfx("click");
+      if(locked){ toast(VEX_LOCK_TXT,2600); return; }
       startRun(id); };
     box.appendChild(div); }
 }
@@ -10056,14 +10227,18 @@ function buildMenuChars(){
   const box=$("menuChars"); if(!box)return; box.innerHTML="";
   Object.keys(CHARS).forEach((id,i)=>{ const c=CHARS[id],m=MENU_CHARS[id];
     const b=document.createElement("button");
-    b.className="menuChar"+(G.charId===id?" sel":""); b.dataset.char=id;
+    const locked=charLocked(id);
+    b.className="menuChar"+(G.charId===id&&!locked?" sel":"")
+      +(locked?" locked":""); b.dataset.char=id;
     b.style.setProperty("--cc",m.color); b.style.setProperty("--i",i);
     b.setAttribute("aria-pressed",G.charId===id?"true":"false");
     b.innerHTML=`<span class="mcTop"><img src="${atlasCardURL(id)||spriteDataURL(SPR[c.spr])}" alt="">
       <span><span class="mcName">${m.name}</span><span class="mcWeapon" style="display:block">${c.name}</span></span></span>
       <span class="mcRole">${m.line}</span>
-      <span class="mcTag">${G.charId===id?"● SELECIONADO":"○ "+c.rangeLabel}</span>`;
-    b.onclick=()=>{ AudioSys.init();AudioSys.sfx("click"); G.charId=id; buildMenuChars(); };
+      <span class="mcTag">${locked?VEX_LOCK_TXT:G.charId===id?"● SELECIONADO":"○ "+c.rangeLabel}</span>`;
+    b.onclick=()=>{ AudioSys.init();AudioSys.sfx("click");
+      if(locked){ toast(VEX_LOCK_TXT,2600); return; }
+      G.charId=id; buildMenuChars(); };
     box.appendChild(b); });
 }
 let menuIntroDone=false,menuParallaxRAF=0;
@@ -10211,8 +10386,8 @@ playOpeningIntro();
 requestAnimationFrame(frame);
 
 /* API interna de teste (sem cheat visível p/ jogador) */
-window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,gainXP,hurtPlayer,AudioSys,MEDIA,pointInBuilding,blockBuilding,blockBuildings,buildingsNear,CITY_PLAN,cityBlockType,roadClassV,roadClassH,lataoPerto,selectLatao,damageLatao,dropDoLatao,pegarDrop,bombaDoLatao,DROP_CHANCES,screenToWorld,crosswalkAt,stopArmsAt,buildingSignature,drawDistrictGround,segmentBlocked,hasLineOfSight,losHit,resolveMoveTarget,propsInView,lampsInView,bueiroCount,steerAround,VIEW:{W,H,IX,IY,angleDeg:Math.atan2(IY,IX)*180/Math.PI,get zoom(){return ZOOM}},weaponParams,toggleNovaMode,nearestTarget,buildingAlpha,buildingOccluders,buildingOcclusionTarget,updateBuildingOcclusion,BUILDING_OCCLUDED_ALPHA,drawBuilding,mapAtlasReady:()=>mapAtlasReady,drawGround,drawLamp,drawProp,shotSettings,SHOT_DEFAULTS,setShotColor,setShotThick,setOptTab,resetOptionDefaults,drawShotPreview,PROJECTILE_MAPS,projectileSprite,drawProjectileSprite,drawEnemyDamageIndicator,
-  SAVE,TALENTS,SHOP,SHOP_COSTS,talentList,talentCount,talentUnlocked,buyTalent,buyShop,shopSpent,resetShop,hasTalent,cheatMoney,
+window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,gainXP,hurtPlayer,AudioSys,MEDIA,pointInBuilding,blockBuilding,blockBuildings,buildingsNear,CITY_PLAN,cityBlockType,roadClassV,roadClassH,lataoPerto,selectLatao,damageLatao,dropDoLatao,pegarDrop,bombaDoLatao,DROP_CHANCES,screenToWorld,crosswalkAt,stopArmsAt,buildingSignature,drawDistrictGround,segmentBlocked,hasLineOfSight,losHit,resolveMoveTarget,propsInView,lampsInView,bueiroCount,steerAround,VIEW:{W,H,IX,IY,angleDeg:Math.atan2(IY,IX)*180/Math.PI,get zoom(){return ZOOM}},weaponParams,toggleNovaMode,nearestTarget,buildingAlpha,entityBehindBuilding,moveCollide,buildingOccluders,buildingOcclusionTarget,updateBuildingOcclusion,BUILDING_OCCLUDED_ALPHA,drawBuilding,mapAtlasReady:()=>mapAtlasReady,drawGround,drawLamp,drawProp,shotSettings,SHOT_DEFAULTS,setShotColor,setShotThick,setOptTab,resetOptionDefaults,drawShotPreview,PROJECTILE_MAPS,projectileSprite,drawProjectileSprite,drawEnemyDamageIndicator,
+  SAVE,TALENTS,SHOP,SHOP_COSTS,talentList,talentCount,talentUnlocked,buyTalent,buyShop,shopSpent,resetShop,resetAccount,defaultSave,vexUnlocked,charLocked,VEX_LOCK_TXT,hasTalent,cheatMoney,
   persistSave,applyPermanent,addPsycho,gainDC,psychoStageOf,diffScale,buildTalents,buildShop,buildEvolucao,playerAnimState,atlasFrameIndex,get playerAtlasReady(){return playerAtlasReady},get enemyAtlasReady(){return enemyAtlasReady},enemyAnimState,drawEnemyFrame,SPR_META,SPR_COMP,composedCanvas,drawComposedFrame,bossAnimState,get enemyAtlas(){return enemyAtlas},
   STATUS_CHIPS,WEAPON_CHIPS,SYNERGIES,CHIP_FAMILY,SYNERGY_INFECT_CHANCE,synergyCount,synergyLevelOf,synergyInfo,applySynergyBonus,STAT_CAPS,clampPlayerStats,chipAvailable,RARITY,rollRarity,rollChipOffers,MUTATORS,rollMutator,tryDash,DASH_CFG,updateAcidPools,chipPoolEntries,openLevelUp,chipPreview,chipPsychoCost,effectiveStats,buildPauseBuild,updateChipBar,registerChip,
   damageEnemy,PSYCHO_CFG,tryPsychosis,psychoReady,psychoHealTotal,QUARANTINE,insideQuarantine,clampQuarantine,barrierHitT,PRACA_TOWER,drawPracaTower,endRun,BOSS_DEFS,MUTATOR_BOSS,bossKindForPhase,pingAcquireRange,botnetSummon,spawnPingCopy,spawnBossDrone,updateMutBoss,OBJECTIVE_CFG,objectiveReward,objectiveMax,spawnObjective,updateObjectives,completeObjective,expireObjective,drawMinimap,TUTORIAL_STEPS,startTutorial,advanceTutorial,finishTutorial,grantMilestone,blockedTarget,ENEMY_MARK,
@@ -10227,6 +10402,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 comercio-sem-muro</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 inimigo-no-chao-reset-vex</div>
 </body>
 </html>
