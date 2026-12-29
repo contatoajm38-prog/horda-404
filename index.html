@@ -4082,9 +4082,16 @@ function blockBuildings(bx,by){
       izakaya:"beco","torre-neon":"jardim"};
     const asp=ASP[tipo]||1;
     const hReal=(ww,dd,ref)=>Math.round(h+((ww+dd)-ref)*IY);
+    /* MURO DE CASA (2026-12-29): moradia murada nos 4 lados com um
+       portaozinho na frente; comercio sem muro na frente (vitrine
+       aberta), lote so com fechamento lateral. */
+    const moradia=["casa","casa-quintal","terrea","sobrado"]
+      .includes(tipo);
+    const frenteSul=tipo==="sobrado"||H2(61)<.65;
     const lote=(dx,dy,ww,dd)=>mk("lote",dx,dy,ww,dd,22,
       {render:"lote",uso:USO_LOTE[tipo]||"quintal",semLOS:true,
-       flip:false});
+       flip:false,
+       muroLado:moradia?"nenhum":(frenteSul?"leste":"sul")});
     if(tipo==="sobrado"){
       /* 2 unidades reais 242x160 (frente sul) + quintal lateral */
       const hu=hReal(242,160,480);
@@ -4092,7 +4099,7 @@ function blockBuildings(bx,by){
       mk(tipo,140,300,242,160,hu+Math.round((H2(21)-.5)*12),
         {flip:true});
       lote(382,140,78,320);
-    } else if(H2(61)<.65){
+    } else if(frenteSul){
       /* frente sul (flip): aspecto 1/asp sem deformar */
       let ww,dd;
       if(asp<1){ ww=320; dd=Math.round(320*asp); }
@@ -4108,6 +4115,17 @@ function blockBuildings(bx,by){
       mk(tipo,140,140,ww,dd,hReal(ww,dd,640),{flip:false});
       if(dd<320)lote(140,140+dd,320,320-dd);
       else lote(140+ww,140,320-ww,320);
+    }
+    if(moradia){
+      /* perimetro 140..460: fundo antes da casa, frente depois;
+         visual apenas — solido continua sendo predio+quintal */
+      const portao=frenteSul?"sul":"leste";
+      mk("muro",140,140,320,320,21,{render:"muro",parte:"fundo",
+        dono:tipo,portao:null,semColisao:true,semLOS:true,flip:false,
+        sortD:(x0+140)+(y0+140)});
+      mk("muro",140,140,320,320,21,{render:"muro",parte:"frente",
+        dono:tipo,portao,semColisao:true,semLOS:true,flip:false,
+        sortD:(x0+460)+(y0+460)+2});
     }
     /* lixeira de esquina + latao de servico (aprovados, padrao izakaya) */
     const comercio=["izakaya","loja","mercado","oficina","galpao"]
@@ -7302,7 +7320,13 @@ function updateBuildingOcclusion(buildings,dt){
   const occluders=buildingOccluders();
   let playerOccluded=false;
   for(const b of buildings){
-    if(b.render==="lote"){ b._alpha=1; b._alphaTarget=1; continue; }
+    if(b.render==="lote"||b.render==="muro"){
+      if(b.render==="muro"&&b.parte==="fundo"){
+        const casa=buildings.find(o=>o.bx===b.bx&&o.by===b.by&&
+          o.tipo===b.dono);
+        b._alpha=casa?(casa._alpha??1):1;
+      } else b._alpha=1;
+      b._alphaTarget=b._alpha; continue; }
     const occluded=buildingOcclusionTarget(b,occluders)<1;
     if(occluded&&G.player&&G.player.x+G.player.y<
        b.x+b.w+b.y+b.d)playerOccluded=true;
@@ -7695,6 +7719,29 @@ function loteCanvas(b){
     const a=horiz?pt(b.x+4,b.y+b.d-8):pt(b.x+b.w-8,b.y+4);
     const c=horiz?pt(b.x+b.w-4,b.y+b.d-8):pt(b.x+b.w-8,b.y+b.d-4);
     g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(c[0],c[1]); g.stroke(); }
+  /* caminho do portaozinho ate a fachada (quintal residencial) */
+  if(b.uso==="quintal"){
+    const relX=b.x-b.bx*BLOCK, relY=b.y-b.by*BLOCK;
+    g.fillStyle="#4a4438";
+    if(relY>140){ /* faixa sul: caminho vertical no centro */
+      poly([pt(b.x+b.w/2-19,b.y),pt(b.x+b.w/2+19,b.y),
+        pt(b.x+b.w/2+19,b.y+b.d),pt(b.x+b.w/2-19,b.y+b.d)],"#4a4438");
+    } else if(b.w<110){ /* quintal lateral do sobrado: caminho
+        vertical ate o portao na borda sul */
+      poly([pt(b.x+b.w/2-17,b.y),pt(b.x+b.w/2+17,b.y),
+        pt(b.x+b.w/2+17,b.y+b.d),pt(b.x+b.w/2-17,b.y+b.d)],"#4a4438");
+    } else { /* faixa leste: caminho horizontal no centro */
+      poly([pt(b.x,b.y+b.d/2-19),pt(b.x+b.w,b.y+b.d/2-19),
+        pt(b.x+b.w,b.y+b.d/2+19),pt(b.x,b.y+b.d/2+19)],"#4a4438");
+    }
+    g.strokeStyle="rgba(0,0,0,.25)"; g.lineWidth=1;
+    for(let t=32;t<Math.max(b.w,b.d);t+=32){
+      const a=relY>140||b.w<110?pt(b.x+b.w/2-19,b.y+t)
+        :pt(b.x+t,b.y+b.d/2-19);
+      const c=relY>140||b.w<110?pt(b.x+b.w/2+19,b.y+t)
+        :pt(b.x+t,b.y+b.d/2+19);
+      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(c[0],c[1]);
+      g.stroke(); } }
   /* plantas nos cantos do quintal/jardim */
   if(verde)for(let i=0;i<7;i++){
     const fx=hash2(b.seed,i,81),fy=hash2(b.seed,i,82);
@@ -7711,7 +7758,8 @@ function loteCanvas(b){
     const up=(p)=>[p[0],p[1]-sz*.62];
     poly([D,C,up(C),up(D)],"#4a3d2c"); poly([C,B,up(B),up(C)],"#3a3023");
     poly([up(A),up(B),up(C),up(D)],"#5d4c36"); }
-  /* muro sul + leste com pilares, cumeeira e portao no quintal */
+  /* fechamento do lote: comercio so lateral (frente aberta);
+     moradia sem muro aqui — perimetro e a entidade "muro" */
   const wall=(x1,y1,x2,y2,face)=>{
     const a=pt(x1,y1),c=pt(x2,y2);
     poly([a,c,[c[0],c[1]-wallH],[a[0],a[1]-wallH]],
@@ -7725,25 +7773,100 @@ function loteCanvas(b){
       g.fillStyle=face==="sul"?"#7a6c56":"#655842";
       g.fillRect(p[0]-3,p[1]-wallH-4,6,wallH+4);
       g.fillStyle="#8a7a5f"; g.fillRect(p[0]-4,p[1]-wallH-7,8,4); } };
-  wall(b.x,b.y+b.d,b.x+b.w,b.y+b.d,"sul");
-  wall(b.x+b.w,b.y+b.d,b.x+b.w,b.y,"leste");
-  if(verde){ /* portao de grade na borda mais longa */
-    const horiz=b.w>=b.d, t0=.38,t1=.62;
-    const a=horiz?pt(b.x+b.w*t0,b.y+b.d):pt(b.x+b.w,b.y+b.d*t0);
-    const c=horiz?pt(b.x+b.w*t1,b.y+b.d):pt(b.x+b.w,b.y+b.d*t1);
-    g.strokeStyle="rgba(30,34,40,.9)"; g.lineWidth=2;
-    for(let i=0;i<=6;i++){ const t=i/6;
+  if(b.muroLado==="sul")wall(b.x,b.y+b.d,b.x+b.w,b.y+b.d,"sul");
+  else if(b.muroLado==="leste")
+    wall(b.x+b.w,b.y+b.d,b.x+b.w,b.y,"leste");
+  b._cv=cv; b._cvOX=minX-P[3][0]; b._cvOY=minY-P[0][1]; b._cvSS=SS;
+  return cv; }
+/* muro perimetral da moradia (muro-casa.bbmodel): painel bege
+   gasto, pilares com cumeeira, um portaozinho de grade na frente.
+   Fundo = norte+oeste (antes da casa), frente = sul+leste. */
+function muroCanvas(b){
+  if(b._cv)return b._cv;
+  const P=[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.d],[b.x,b.y+b.d]]
+    .map(([a,bb])=>proj(a,bb));
+  const SS=2, wallH=21;
+  const minX=P[3][0]-6,maxX=P[1][0]+6,minY=P[0][1]-wallH-10,maxY=P[2][1]+6;
+  const cv=document.createElement("canvas");
+  cv.width=Math.ceil((maxX-minX)*SS); cv.height=Math.ceil((maxY-minY)*SS);
+  const g=cv.getContext("2d"); g.scale(SS,SS); g.translate(-minX,-minY);
+  const poly=(pts,fill)=>{ g.beginPath(); g.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);
+    g.closePath(); g.fillStyle=fill; g.fill(); };
+  const pt=(x,y,hh=0)=>{ const p=proj(x,y); return [p[0],p[1]-hh]; };
+  const CORES={sul:["#6b5f4c","#7a6c56"],leste:["#574c3c","#655842"],
+    norte:["#5d5142","#6e604c"],oeste:["#665a48","#77684f"]};
+  const wall=(x1,y1,x2,y2,face)=>{
+    const a=pt(x1,y1),c=pt(x2,y2),[fill,pilar]=CORES[face];
+    poly([a,c,[c[0],c[1]-wallH],[a[0],a[1]-wallH]],fill);
+    /* rodape + junta horizontal + juntas verticais do painel */
+    g.strokeStyle="rgba(0,0,0,.28)"; g.lineWidth=1;
+    for(const hh of [4,wallH*.55]){
+      g.beginPath(); g.moveTo(a[0],a[1]-hh); g.lineTo(c[0],c[1]-hh);
+      g.stroke(); }
+    const len=Math.hypot(x2-x1,y2-y1);
+    for(let t=32;t<len;t+=32){ const p=pt(x1+(x2-x1)*t/len,
+        y1+(y2-y1)*t/len);
+      g.beginPath(); g.moveTo(p[0],p[1]-2);
+      g.lineTo(p[0],p[1]-wallH+2); g.stroke(); }
+    /* manchas deterministicas */
+    for(let i=0;i<len/22;i++){
+      const t=hash2(b.seed,i,face.length*7+3);
+      const p=pt(x1+(x2-x1)*t,y1+(y2-y1)*t);
+      g.fillStyle="rgba(0,0,0,.13)";
+      g.beginPath();
+      g.ellipse(p[0],p[1]-4-t*12,4,2,0,0,TAU); g.fill(); }
+    g.strokeStyle="rgba(215,200,170,.65)"; g.lineWidth=2.4;
+    g.beginPath(); g.moveTo(a[0],a[1]-wallH); g.lineTo(c[0],c[1]-wallH);
+    g.stroke();
+    const n=Math.max(1,Math.round(len/64));
+    for(let i=0;i<=n;i++){ const t=i/n;
+      const p=pt(x1+(x2-x1)*t,y1+(y2-y1)*t);
+      g.fillStyle=pilar;
+      g.fillRect(p[0]-3,p[1]-wallH-4,6,wallH+4);
+      g.fillStyle="#8a7a5f"; g.fillRect(p[0]-4,p[1]-wallH-7,8,4); } };
+  const gate=(cx,cy,face)=>{ /* portaozinho de grade 46u */
+    const horiz=face==="sul";
+    const a=horiz?pt(cx-23,cy):pt(cx,cy-23);
+    const c=horiz?pt(cx+23,cy):pt(cx,cy+23);
+    g.strokeStyle="rgba(28,32,38,.95)"; g.lineWidth=2.2;
+    for(let i=0;i<=8;i++){ const t=i/8;
       const px=a[0]+(c[0]-a[0])*t,py=a[1]+(c[1]-a[1])*t;
-      g.beginPath(); g.moveTo(px,py); g.lineTo(px,py-wallH+3); g.stroke(); }
-    g.beginPath(); g.moveTo(a[0],a[1]-wallH+3);
-    g.lineTo(c[0],c[1]-wallH+3); g.stroke(); }
+      g.beginPath(); g.moveTo(px,py); g.lineTo(px,py-wallH+2);
+      g.stroke(); }
+    for(const hh of [3,wallH*.52,wallH-3]){
+      g.beginPath(); g.moveTo(a[0],a[1]-hh); g.lineTo(c[0],c[1]-hh);
+      g.stroke(); }
+    for(const p of [a,c]){ /* pilares do portao, um pouco mais altos */
+      g.fillStyle=CORES[face][1];
+      g.fillRect(p[0]-3.5,p[1]-wallH-7,7,wallH+7);
+      g.fillStyle="#8a7a5f"; g.fillRect(p[0]-4.5,p[1]-wallH-10,9,4); } };
+  const x1=b.x,y1=b.y,x2=b.x+b.w,y2=b.y+b.d;
+  if(b.parte==="fundo"){
+    wall(x1,y1,x2,y1,"norte");
+    wall(x1,y1,x1,y2,"oeste");
+  } else {
+    /* sul: portao no centro (sobrado: no quintal lateral) */
+    if(b.portao==="sul"){
+      const gc=b.dono==="sobrado"?x1+281:x1+b.w/2;
+      wall(x1,y2,gc-23,y2,"sul"); wall(gc+23,y2,x2,y2,"sul");
+      gate(gc,y2,"sul");
+    } else wall(x1,y2,x2,y2,"sul");
+    if(b.portao==="leste"){
+      const gc=y1+b.d/2;
+      wall(x2,y2,x2,gc+23,"leste"); wall(x2,gc-23,x2,y1,"leste");
+      gate(x2,gc,"leste");
+    } else wall(x2,y2,x2,y1,"leste");
+  }
   b._cv=cv; b._cvOX=minX-P[3][0]; b._cvOY=minY-P[0][1]; b._cvSS=SS;
   return cv; }
 function drawBuilding(b){
-  if(b.render==="lote"){
-    const cv=loteCanvas(b), SS=b._cvSS||2;
+  if(b.render==="lote"||b.render==="muro"){
+    const cv=b.render==="muro"?muroCanvas(b):loteCanvas(b);
+    const SS=b._cvSS||2;
     const c3=w2s(b.x,b.y+b.d), c0=w2s(b.x,b.y);
-    ctx.save(); ctx.imageSmoothingEnabled=true;
+    ctx.save(); ctx.globalAlpha=b.render==="muro"?(b._alpha??1):1;
+    ctx.imageSmoothingEnabled=true;
     ctx.imageSmoothingQuality="high";
     ctx.drawImage(cv,c3[0]+b._cvOX,c0[1]+b._cvOY,
       cv.width/SS,cv.height/SS);
@@ -8584,7 +8707,7 @@ function render(){
       for(const b of blockBuildings(bx,by)){
         const [sx,sy]=w2s(b.x+b.w/2,b.y+b.d/2);
         if(inViewRaw(sx,sy,380)){ visibleBuildings.push(b);
-          drawables.push({d:b.x+b.w+b.y+b.d,f:()=>b.tipo==="torre-praca"?drawPracaTower(b):drawBuilding(b)}); } } } }
+          drawables.push({d:b.sortD??(b.x+b.w+b.y+b.d),f:()=>b.tipo==="torre-praca"?drawPracaTower(b):drawBuilding(b)}); } } } }
   { const occDt=_buildingOcclusionLastT===null?1/60:
       clamp(G.time-_buildingOcclusionLastT,0,.05);
     _buildingOcclusionLastT=G.time;
@@ -10052,6 +10175,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 menu-sem-chuva-recorde</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 muro-casa-portao</div>
 </body>
 </html>
