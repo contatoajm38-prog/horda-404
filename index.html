@@ -2244,10 +2244,10 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
 #evolucao::after{content:'';position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(ellipse at 50% 44%,transparent 48%,rgba(0,0,0,.72) 100%)}
 .evowrap{position:relative;z-index:1;width:100%;height:100%;box-sizing:border-box;
-  display:grid;column-gap:22px;row-gap:12px;padding:18px clamp(20px,2.6vw,48px) 0;
-  grid-template-columns:minmax(0,1fr) clamp(320px,23vw,400px);
+  display:grid;row-gap:12px;padding:18px clamp(20px,2.6vw,48px) 0;
+  grid-template-columns:minmax(0,1fr);
   grid-template-rows:44px 52px minmax(0,1fr) 76px;
-  grid-template-areas:"head head" "tabs insp" "map insp" "foot foot"}
+  grid-template-areas:"head" "tabs" "map" "foot"}
 .evo-head{grid-area:head;display:flex;align-items:center;gap:26px;min-width:0}
 .evo-title{font-family:"Orbitron","Rajdhani",sans-serif;font-weight:800;
   font-size:25px;letter-spacing:.30em;color:#f2f5ff;white-space:nowrap;
@@ -2486,50 +2486,85 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
   font-variant-numeric:tabular-nums;font-size:clamp(10px,1.6cqh,13px);
   letter-spacing:.16em;color:#ffe082;white-space:nowrap;text-shadow:0 1px 2px #000}
 .evo-sup.locked .sup-name{color:#a98f4e}.evo-sup.locked .sup-meta{color:var(--cy-dim)}
-/* inspetor fixo a direita */
-.evo-insp{grid-area:insp;margin:0;padding:24px 24px 20px;display:flex;flex-direction:column;
-  overflow-y:auto;scrollbar-width:thin;
-  background:linear-gradient(170deg,rgba(14,20,38,.94),rgba(5,8,16,.97) 65%);
-  border:1px solid rgba(25,215,242,.45);border-radius:0;
-  font-size:14.5px;line-height:1.55;color:var(--cy-ink);
-  clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);
-  box-shadow:inset 0 0 40px rgba(0,0,0,.65),0 0 24px rgba(25,215,242,.12)}
-.evo-insp .insp-head{display:flex;gap:16px;align-items:center;margin-bottom:14px}
-.evo-insp .insp-icon{flex:0 0 88px;width:88px;height:88px}
-.evo-insp .insp-branch{font-size:12px;font-weight:800;letter-spacing:.3em;color:var(--bh,#f5c518)}
-.evo-insp .insp-head h3{font-family:"Rajdhani","Segoe UI",sans-serif;font-size:25px;
-  line-height:1.12;letter-spacing:.05em;color:#fff;margin:3px 0 7px}
-.evo-insp .insp-effect{font-size:16.5px;line-height:1.55;color:#f2f5ff;margin:0 0 14px}
-.evo-buy{width:100%;height:58px;margin-top:16px;cursor:pointer;pointer-events:auto;
-  font-family:"Rajdhani","Segoe UI",sans-serif;font-size:17px;font-weight:800;
-  letter-spacing:.18em;border:1.5px solid;
-  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
-  transition:transform .16s var(--ease-back),box-shadow .16s,background .16s}
-.evo-buy:hover{transform:translateY(-2px)}
-.evo-buy:active{transform:scale(.985)}
-.evo-buy.gold{background:linear-gradient(180deg,#ffe082,var(--cy-gold) 60%,#c9a227);
-  border-color:#fff3c4;color:#171003;box-shadow:0 0 22px rgba(245,197,24,.5)}
-.evo-buy.gold:hover{box-shadow:0 0 34px rgba(245,197,24,.85)}
-.evo-buy.cyan{background:linear-gradient(180deg,#3fe3ff,#0e7ea6);
-  border-color:#a5f3fc;color:#02141d;box-shadow:0 0 22px rgba(25,215,242,.45)}
-.evo-buy.cyan:hover{box-shadow:0 0 34px rgba(25,215,242,.8)}
-.evo-buy.poor{background:rgba(40,8,16,.85);border-color:var(--cy-red);color:#ffb3c0}
-.evo-buy.locked{background:rgba(10,14,26,.85);border-color:#3d4a63;color:#8fa3ba}
-.evo-buy.owned{background:rgba(36,26,4,.9);border-color:var(--cy-gold);color:#ffe082;cursor:default}
-.evo-buy.shake{animation:tnodeshake .28s ease-in-out 2}
-.evo-seg{display:flex;gap:3px;margin:12px 0 2px}
-.evo-seg i{flex:1;height:15px;background:#10182c;transform:skewX(-14deg);
-  border:1px solid rgba(25,215,242,.4)}
-.evo-seg i.on{background:linear-gradient(180deg,#a5f3fc,var(--cy-cyan));
-  box-shadow:0 0 10px rgba(25,215,242,.8)}
-.evo-seg i.next{background:transparent;border:1.5px dashed var(--cy-cyan);
-  animation:segNext 1.4s var(--ease-out) infinite}
-.evo-mini{margin-top:auto;padding-top:16px}
-.evo-mini h4{font-size:11px;font-weight:800;letter-spacing:.28em;color:var(--cy-dim);
-  margin:0 0 8px}
-.evo-mini .insp-row{padding:6px 2px;font-size:13px}
-.evo-mini .dot{display:inline-block;width:9px;height:9px;margin-right:8px;vertical-align:-1px;
-  clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+/* tooltip do no (hover): textinho leve explicando o que faz */
+.evo-tip{position:absolute;z-index:20;width:252px;pointer-events:none;
+  padding:11px 13px 10px;color:var(--cy-ink);
+  background:linear-gradient(170deg,rgba(13,19,36,.97),rgba(5,8,16,.98) 70%);
+  border:1px solid color-mix(in srgb,var(--bh,#19d7f2) 62%,transparent);
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  box-shadow:0 14px 34px rgba(0,0,0,.65),0 0 18px color-mix(in srgb,var(--bh,#19d7f2) 22%,transparent);
+  opacity:0;transition:opacity .14s var(--ease-out)}
+.evo-tip.on{opacity:1}
+.evo-tip .tip-kick{font-size:9.5px;font-weight:800;letter-spacing:.26em;
+  color:var(--bh,#19d7f2);white-space:nowrap;overflow:hidden}
+.evo-tip .tip-name{font-family:"Rajdhani","Segoe UI",sans-serif;font-size:18px;
+  font-weight:800;line-height:1.12;letter-spacing:.04em;color:#fff;margin:2px 0 3px}
+.evo-tip .tip-lvl{display:inline-block;font-family:var(--cy-mono);font-size:10.5px;
+  font-weight:bold;letter-spacing:.14em;padding:1px 7px;margin-bottom:6px;
+  color:var(--cy-cyan);border:1px solid rgba(25,215,242,.55)}
+.evo-tip .tip-lvl.owned{color:#171003;background:var(--cy-gold);border-color:#fff3c4}
+.evo-tip .tip-lvl.poor{color:#ffb3c0;border-color:var(--cy-red)}
+.evo-tip .tip-lvl.locked{color:var(--cy-dim);border-color:#3d4a63}
+.evo-tip .tip-effect{font-size:13px;line-height:1.45;color:#dbe7fa;margin:0 0 7px}
+.evo-tip .tip-rows,.evo-pop .tip-rows{border-top:1px solid rgba(120,170,255,.20)}
+.evo-tip .tip-row,.evo-pop .tip-row{display:flex;justify-content:space-between;gap:10px;
+  padding:3.5px 0;font-size:12px;border-bottom:1px solid rgba(120,170,255,.10)}
+.evo-tip .tip-row span,.evo-pop .tip-row span{color:var(--cy-dim);letter-spacing:.14em;font-size:10px;
+  font-weight:700;padding-top:2px;white-space:nowrap}
+.evo-tip .tip-row b,.evo-pop .tip-row b{font-family:var(--cy-mono);font-variant-numeric:tabular-nums;
+  font-weight:700;text-align:right;color:var(--cy-ink)}
+.evo-tip .tip-row b.gold,.evo-pop .tip-row b.gold{color:var(--cy-gold)}
+.evo-tip .tip-row b.red,.evo-pop .tip-row b.red{color:var(--cy-red)}
+.evo-tip .tip-row b.cyan,.evo-pop .tip-row b.cyan{color:var(--cy-cyan)}
+.evo-tip .tip-hint{margin-top:7px;font-size:11px;font-weight:800;
+  letter-spacing:.16em;color:#8fd8ff}
+.evo-tip .tip-hint.warn{color:#ffb3c0}
+/* popup de confirmacao ao clicar no no */
+.evo-popwrap{position:absolute;inset:0;z-index:30;display:flex;
+  align-items:center;justify-content:center;padding:20px;box-sizing:border-box;
+  background:rgba(2,4,10,.66);backdrop-filter:blur(2px)}
+.evo-popwrap.hidden{display:none}
+.evo-pop{width:min(460px,94vw);max-height:92%;overflow-y:auto;scrollbar-width:none;
+  padding:22px 24px 20px;color:var(--cy-ink);
+  background:linear-gradient(170deg,rgba(15,22,40,.98),rgba(5,8,16,.99) 68%);
+  border:1px solid color-mix(in srgb,var(--bh,#19d7f2) 58%,transparent);
+  clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);
+  box-shadow:inset 0 0 40px rgba(0,0,0,.6),0 24px 60px rgba(0,0,0,.7),
+    0 0 30px color-mix(in srgb,var(--bh,#19d7f2) 26%,transparent);
+  animation:evoPopIn .18s var(--ease-back)}
+.evo-pop::-webkit-scrollbar{display:none}
+@keyframes evoPopIn{from{transform:scale(.92) translateY(8px);opacity:0}
+  to{transform:scale(1) translateY(0);opacity:1}}
+.evo-pop .pop-head{display:flex;gap:15px;align-items:center;margin-bottom:12px}
+.evo-pop .pop-icon{flex:0 0 74px;width:74px;height:74px}
+.evo-pop .pop-kick{font-size:11px;font-weight:800;letter-spacing:.28em;
+  color:var(--bh,#f5c518)}
+.evo-pop h3{font-family:"Rajdhani","Segoe UI",sans-serif;font-size:25px;
+  line-height:1.1;letter-spacing:.04em;color:#fff;margin:3px 0 6px}
+.evo-pop .pop-lvl{font-family:var(--cy-mono);font-variant-numeric:tabular-nums;
+  font-size:13px;font-weight:bold;letter-spacing:.12em;color:var(--cy-cyan)}
+.evo-pop .pop-lvl b{color:#fff}
+.evo-pop .pop-effect{font-size:15.5px;line-height:1.55;color:#f2f5ff;margin:0 0 13px}
+.evo-pop .pop-reason{margin:12px 0 0;padding:10px 13px;font-size:13.5px;
+  line-height:1.5;color:#ffd7de;background:rgba(255,42,77,.10);
+  border:1px solid rgba(255,42,77,.45)}
+.evo-pop .pop-reason.ok{color:#ffe9a8;background:rgba(245,197,24,.08);
+  border-color:rgba(245,197,24,.45)}
+.evo-pop .pop-btns{display:grid;grid-template-columns:1fr 1.35fr;gap:12px;margin-top:18px}
+.evo-pop .pop-btn{height:54px;cursor:pointer;pointer-events:auto;
+  font-family:"Rajdhani","Segoe UI",sans-serif;font-size:15.5px;font-weight:800;
+  letter-spacing:.16em;border:1.5px solid;
+  clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);
+  transition:transform .15s var(--ease-back),box-shadow .15s,filter .15s}
+.evo-pop .pop-btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.12)}
+.evo-pop .pop-btn:active:not(:disabled){transform:scale(.985)}
+.evo-pop .pop-cancel{background:rgba(10,14,26,.85);border-color:#3d4a63;color:#aebadd}
+.evo-pop .pop-confirm.gold{background:linear-gradient(180deg,#ffe082,var(--cy-gold) 60%,#c9a227);
+  border-color:#fff3c4;color:#171003;box-shadow:0 0 22px rgba(245,197,24,.45)}
+.evo-pop .pop-confirm.cyan{background:linear-gradient(180deg,#3fe3ff,#0e7ea6);
+  border-color:#a5f3fc;color:#02141d;box-shadow:0 0 22px rgba(25,215,242,.4)}
+.evo-pop .pop-confirm:disabled{background:rgba(16,20,34,.9);border-color:#3d4a63;
+  color:#71809c;box-shadow:none;cursor:default}
 /* rodape: reset a esquerda, voltar a direita (mesmo lugar de sempre) */
 .evo-foot{grid-area:foot;height:76px;display:flex;align-items:center;
   justify-content:space-between;gap:16px;border-top:1px solid rgba(120,170,255,.18)}
@@ -2558,7 +2593,6 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
 #menu .menubtn.main{min-height:calc(var(--sh)*.074)!important;height:calc(var(--sh)*.074)!important;
   font-size:calc(var(--sw)*.021)!important}
 @media (max-width:1180px){
-  .evowrap{grid-template-columns:minmax(0,1fr) 312px;column-gap:16px}
   .evo-legend{gap:12px;font-size:10.5px}.evo-title{font-size:21px}}
 @media (max-height:940px){
   .evowrap{row-gap:8px;padding-top:12px;
@@ -2567,16 +2601,7 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
   .evo-title{font-size:20px}.evo-legend{font-size:10.5px}
   .evo-tabs button b{font-size:15px}.evo-tabs button span{font-size:9.5px}
   .evo-foot{height:64px}#evoback,#evoreset{height:46px}
-  .evo-insp{padding:18px 20px 14px;scrollbar-width:none}
-  .evo-insp::-webkit-scrollbar{display:none}
-  .evo-insp .insp-icon{flex-basis:64px;width:64px;height:64px}
-  .evo-insp .insp-head{margin-bottom:9px}
-  .evo-insp .insp-head h3{font-size:21px}
-  .evo-insp .insp-effect{font-size:14.5px;margin-bottom:9px}
-  .evo-insp .insp-row{padding:6px 2px}
-  .evo-insp .insp-hint{font-size:12.5px;margin-top:9px}
-  .evo-buy{height:50px;margin-top:12px;font-size:15.5px}
-  .evo-mini{padding-top:10px}.evo-mini .insp-row{padding:4px 2px;font-size:12px}}
+  .evo-pop{padding:17px 19px 15px}}
 @media (prefers-reduced-motion:reduce){
   .evo-links path,.evo-tal.avail,.evo-sup.avail,.evo-seg i.next{animation:none!important}}
 
@@ -2834,10 +2859,10 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
     </div>
     <div class="evo-tabs" id="evotabs"></div>
     <div class="evo-map" id="evomap"></div>
-    <div class="evo-insp" id="evodesc"></div>
+    <div class="evo-popwrap hidden" id="evopopwrap"><div class="evo-pop" id="evopop" role="dialog" aria-modal="true"></div></div>
     <div class="evo-foot">
       <button id="evoreset" disabled>RESETAR LOJA</button>
-      <span class="evo-foothint">⚡ +1 CARGA A CADA 3 MIN SOBREVIVIDOS &nbsp;•&nbsp; ◆ DC DE TEMPO, ELITES E BOSS &nbsp;•&nbsp; PASSE O MOUSE PRA INSPECIONAR, CLIQUE PRA COMPRAR</span>
+      <span class="evo-foothint">⚡ +1 CARGA A CADA 3 MIN SOBREVIVIDOS &nbsp;•&nbsp; ◆ DC DE TEMPO, ELITES E BOSS &nbsp;•&nbsp; PASSE O MOUSE PRA VER O QUE FAZ &nbsp;•&nbsp; CLIQUE NO NÓ PRA UPAR</span>
       <button id="evoback"><span class="esckey">ESC</span>Voltar</button>
     </div>
   </div></div>
@@ -5313,6 +5338,7 @@ addEventListener("keydown",e=>{ if(introSkip){ introSkip(); return; }
   if(k==="escape"){
     if(G.state==="playing")setState("paused");
     else if(G.state==="paused")setState("playing");
+    else if(G.state==="evolucao"&&window._evoPopOpen)evoPopClose();
     else if(["options","how","select","talents","shop","evolucao"].includes(G.state))setState("menu"); }
   if(k==="p"&&!e.repeat&&(G.state==="playing"||G.state==="levelup")&&G.player){
     const pl=G.player; pl.level++; pl.xpNext=xpForLevel(pl.level);
@@ -9578,9 +9604,9 @@ function buildShop(){
 
 /* ===== EVOLUCAO: talentos + loja no mesmo mapa (ref. perks Cyberpunk) =====
    So apresentacao/navegacao: buyTalent/buyShop/resetShop/save intactos.
-   Fluxo igual ao de antes: hover seleciona no inspetor, clique no no
-   compra (ou avisa bloqueado/sem saldo); botao grande do inspetor
-   faz a mesma compra. Loja e global (vale pras 4 armas), talento e
+   Hover no no = tooltip explicando o que faz; clique no no = popup
+   de confirmacao (CONFIRMAR aplica, CANCELAR nao gasta). Sem inspetor
+   fixo: a arvore ocupa a largura toda. Loja e global, talento e
    por arma (aba). Reset continua so o da loja (100% DC, 2 cliques). */
 const EVO_CHARS={kai:{name:"KAI",color:"#19e3ff"},nova:{name:"NOVA",color:"#ff2fb3"},
   bucho:{name:"BUCHO",color:"#ffb020"},vex:{name:VEX_NAME,color:"#2ee68c"}};
@@ -9606,8 +9632,7 @@ function evoSelect(sel){ evoSel=sel;
     el.classList.toggle("sel",el.dataset.key===evoSelKey()));
   const loja=!!(sel&&(sel.kind==="shop"||sel.kind==="shophub"));
   document.querySelectorAll("#evomap .card-btn").forEach(b=>
-    b.classList.toggle("on",b.dataset.area===(loja?"loja":"talentos")));
-  evoInspector(); }
+    b.classList.toggle("on",b.dataset.area===(loja?"loja":"talentos"))); }
 function evoShake(key){ const el=document.querySelector(
     '#evomap .evo-node[data-key="'+key+'"]');
   if(el){ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); } }
@@ -9646,200 +9671,154 @@ function evoBuyShop(it){
     toast(it.name+" nível "+SAVE.shop[it.id],1600); buildEvolucao(); } }
 function evoNowTxt(it,l){ const t=it.now?it.now(l):"";
   return t.includes("•")?t.split("•").slice(1).join("•").trim():t; }
-function evoInspector(){
-  const box=$("evodesc"); if(!box)return;
+/* info de um no pra tooltip (hover) e popup (clique): mesma fonte,
+   numeros reais do save; buyTalent/buyShop continuam quem compra */
+function evoNodeInfo(sel){
+  if(!sel)return null;
   const w=talentWeapon,total=talentCount(w),shopTot=evoShopTotal();
-  const sup=TALENTS[w].supreme;
-  const branchRows=TALENTS[w].branches.map((br,bi)=>{
-    const sp=br.nodes.filter((n,ni)=>hasTalent(w,bi+"_"+ni)).length;
-    return "<div class='insp-row'><span style='color:"+BRANCH_COLORS[w][bi]+"'>"
-      +br.name+"</span><b>"+sp+"/"+br.nodes.length+" pts</b></div>"; }).join("");
-  const shopRows=SHOP.map(it=>"<div class='insp-row'><span style='color:"
-    +SHOP_CAT[it.id]+"'>"+it.name+"</span><b>NV "+(SAVE.shop[it.id]||0)+"/10</b></div>").join("");
-  const legend="<div class='evo-mini'><h4>LEGENDA</h4>"
-    +"<div class='insp-legend' style='margin:0'>"
-    +"<div><i style='background:#f5c518'></i>Talento comprado — cor do ramo</div>"
-    +"<div><i style='background:#19d7f2'></i>Disponível / selecionado — ciano</div>"
-    +"<div><i style='background:#ff2a4d'></i>Sem saldo — custo em vermelho</div>"
-    +"<div><i style='background:#46536b'></i>Bloqueado — compre o anterior</div>"
-    +"</div></div>";
-  let buyFn=null;
-  if(evoSel&&evoSel.kind==="talent"||evoSel&&evoSel.kind==="supreme"){
-    const node=evoSel.kind==="supreme"
-      ?{id:"supreme",supreme:true,...sup}
-      :talentList(w).find(n=>n.id===evoSel.id);
-    if(node){
-      const owned=hasTalent(w,node.id),avail=talentUnlocked(w,node),
-        poor=avail&&SAVE.carga<node.cost,
-        bh=node.supreme?"#f5c518":BRANCH_COLORS[w][node.branch],
-        brName=node.supreme?"PASSIVA SUPREMA":TALENTS[w].branches[node.branch].name,
-        icon=node.supreme?aiIcon("supreme_"+w):aiIcon(node.stat),
-        effect=node.supreme?node.desc:STAT_LABEL[node.stat](node.val),
-        state=owned?["owned","COMPRADO • 1/1"]:poor?["poor","SEM CARGA"]
-          :avail?["avail","DISPONÍVEL"]:["locked","BLOQUEADO"],
-        req=node.supreme?"os outros 35 talentos da arma"
-          :node.idx===0?"nenhum — início do ramo"
-          :TALENTS[w].branches[node.branch].nodes[node.idx-1].name;
-      box.style.setProperty("--bh",bh);
-      let mini="";
-      if(!node.supreme){
-        const br=TALENTS[w].branches[node.branch];
-        const next=br.nodes.map((n,ni)=>({n,ni}))
-          .filter(o=>o.ni>node.idx).slice(0,3);
-        if(next.length)mini="<div class='evo-mini'><h4>PRÓXIMOS NO RAMO "
-          +br.name+"</h4>"+next.map(o=>{
-            const id=node.branch+"_"+o.ni,own=hasTalent(w,id);
-            return "<div class='insp-row'><span><i class='dot' style='background:"
-              +(own?bh:"#46536b")+"'></i>"+o.n.name+"</span><b class='gold'>⚡ "
-              +o.n.cost+"</b></div>"; }).join("")+"</div>";
-        else mini="<div class='evo-mini'><h4>RAMO "+br.name+"</h4>"
-          +"<div class='insp-hint' style='margin:0'>Último talento do ramo. "
-          +"Feche os 3 ramos pra liberar a suprema.</div></div>";
-        mini=mini.replace("class='evo-mini'","class='evo-mini' style='margin-top:16px'")
-          +"<div class='evo-mini'><h4>RAMOS — "+WEAPON_LABEL[w]+"</h4>"
-          +"<div class='insp-rows'>"+branchRows+"</div></div>";
-      } else {
-        mini="<div class='evo-mini'><h4>PROGRESSO DOS RAMOS</h4>"
-          +"<div class='insp-rows'>"+branchRows+"</div></div>";
-      }
-      box.innerHTML=
-        "<div class='insp-head'><span class='insp-icon'>"+icon+"</span><div>"
-        +"<div class='insp-branch'>"+brName+" • TALENTO</div><h3>"+node.name+"</h3>"
-        +"<span class='insp-state "+state[0]+"'>"+state[1]+"</span></div></div>"
-        +"<p class='insp-effect'>"+effect+"</p>"
-        +"<div class='insp-rows'>"
-        +"<div class='insp-row'><span>CUSTO</span><b class='"
-        +(poor?"red":"gold")+"'>⚡ "+node.cost+" CARGA</b></div>"
-        +"<div class='insp-row'><span>SALDO</span><b class='gold'>⚡ "
-        +fmtBR(SAVE.carga)+" CARGA</b></div>"
-        +"<div class='insp-row'><span>REQUISITO</span><b>"+req+"</b></div>"
-        +(node.supreme?"<div class='insp-row'><span>PROGRESSO</span><b class='gold'>"
-          +total+"/36"+(total<35?" • faltam "+(35-total):"")+"</b></div>"
-          :"<div class='insp-row'><span>ARMA</span><b>"+total+"/36 talentos</b></div>")
-        +"</div>"
-        +(node.supreme?"<div class='insp-bar'><i style='width:"
-          +Math.round(total/36*100)+"%'></i></div>":"")
-        +"<button class='evo-buy "+(owned?"owned":poor?"poor":avail?"gold":"locked")
-        +"' id='evobuy'>"
-        +(owned?"✓ COMPRADO":poor?"⚡ SEM CARGA — FALTAM "+(node.cost-SAVE.carga)
-          :avail?(node.supreme?"★ DESBLOQUEAR SUPREMA":"COMPRAR TALENTO")
-            +" — ⚡ "+node.cost+" CARGA"
-          :"🔒 BLOQUEADO")+"</button>"
-        +"<div class='insp-hint'>"+(owned?"Talento ativo permanente nesta arma."
-          :poor?"Junte <b>⚡ "+(node.cost-SAVE.carga)
-            +" CARGA</b> a mais — +1 a cada 3 min sobrevividos."
-          :avail?"Clique no nó ou no botão pra comprar."
-          :node.supreme?"Libera com os outros 35 talentos comprados."
-          :"Compre o talento anterior do ramo para liberar.")+"</div>"
-        +mini;
-      buyFn=()=>evoBuyTalent(node);
-    }
-  } else if(evoSel&&evoSel.kind==="shop"){
-    const it=SHOP.find(x=>x.id===evoSel.id);
-    if(it){
-      const lvl=SAVE.shop[it.id]||0,max=lvl>=10,
-        poor=!max&&SAVE.dc<SHOP_COSTS[lvl],cat=SHOP_CAT[it.id];
-      box.style.setProperty("--bh",cat);
-      box.innerHTML=
-        "<div class='insp-head'><span class='insp-icon'>"+aiIcon("shop_"+it.id)
-        +"</span><div><div class='insp-branch'>LOJA • EVOLUÇÃO DA ARMA</div><h3>"
-        +it.name+"</h3><span class='insp-state "+(max?"owned":poor?"poor":"avail")
-        +"'>NV "+lvl+"/10"+(max?" • MÁXIMO":"")+"</span></div></div>"
-        +"<p class='insp-effect'>"+it.desc+"</p>"
-        +"<div class='insp-rows'>"
-        +"<div class='insp-row'><span>ATUAL</span><b>"+evoNowTxt(it,lvl)+"</b></div>"
-        +(max?"<div class='insp-row'><span>PRÓXIMO</span><b class='gold'>★ NÍVEL MÁXIMO</b></div>"
-          :"<div class='insp-row'><span>PRÓXIMO</span><b class='cyan'>"
-            +evoNowTxt(it,lvl+1)+"</b></div>")
-        +"<div class='insp-row'><span>CUSTO</span><b class='"
-        +(poor?"red":"cyan")+"'>"+(max?"—":"◆ "+fmtBR(SHOP_COSTS[lvl])+" DC")+"</b></div>"
-        +"<div class='insp-row'><span>SALDO</span><b class='cyan'>◆ "
-        +fmtBR(Math.floor(SAVE.dc))+" DC</b></div>"
-        +"</div>"
-        +"<div class='evo-seg'>"
-        +Array.from({length:10},(_,i)=>"<i class='"
-          +(i<lvl?"on":i===lvl&&!max?"next":"")+"'></i>").join("")+"</div>"
-        +"<button class='evo-buy "+(max?"owned":poor?"poor":"cyan")+"' id='evobuy'>"
-        +(max?"★ NÍVEL MÁXIMO":poor?"◆ SEM DC — FALTAM "
-            +fmtBR(SHOP_COSTS[lvl]-Math.floor(SAVE.dc))
-          :"EVOLUIR — ◆ "+fmtBR(SHOP_COSTS[lvl])+" DC")+"</button>"
-        +"<div class='insp-hint'>"+(max?"Trilha completa. Reset da loja devolve 100% dos DC."
-          :poor?"Dados Corrompidos vêm de tempo sobrevivido, elites e boss."
-          :"Vale pras 4 armas. Clique no nó ou no botão pra evoluir.")
-        +"</div>"
-        +"<div class='evo-mini'><h4>LOJA — TODAS AS TRILHAS (NV "+shopTot+"/60)</h4>"
-        +"<div class='insp-rows'>"+shopRows+"</div></div>";
-      buyFn=()=>evoBuyShop(it);
-    }
-  } else if(evoSel&&evoSel.kind==="branch"){
-    const bi=evoSel.id,br=TALENTS[w].branches[bi],bh=BRANCH_COLORS[w][bi];
-    const sp=br.nodes.filter((n,ni)=>hasTalent(w,bi+"_"+ni)).length;
-    const nextIdx=br.nodes.findIndex((n,ni)=>!hasTalent(w,bi+"_"+ni));
-    const next=nextIdx>=0?br.nodes[nextIdx]:null;
-    box.style.setProperty("--bh",bh);
-    box.innerHTML=
-      "<div class='insp-head'><span class='insp-icon'>"
-      +aiIcon(next?next.stat:br.nodes[br.nodes.length-1].stat)+"</span><div>"
-      +"<div class='insp-branch'>RAMO DE TALENTOS</div><h3>"+br.name+"</h3>"
-      +"<span class='insp-state "+(sp>=br.nodes.length?"owned":"avail")+"'>"
-      +sp+"/"+br.nodes.length+" TALENTOS</span></div></div>"
-      +"<p class='insp-effect'>Cadeia de especialização da "+WEAPON_LABEL[w]
-      +": compre em ordem, do losango do ramo pra fora, pagando ⚡ CARGA.</p>"
-      +"<div class='insp-rows'>"
-      +(next?"<div class='insp-row'><span>PRÓXIMO</span><b>"+next.name+"</b></div>"
-        +"<div class='insp-row'><span>EFEITO</span><b>"+STAT_LABEL[next.stat](next.val)+"</b></div>"
-        +"<div class='insp-row'><span>CUSTO</span><b class='gold'>⚡ "+next.cost+" CARGA</b></div>"
-        :"<div class='insp-row'><span>RAMO</span><b class='gold'>★ COMPLETO</b></div>")
-      +"<div class='insp-row'><span>SALDO</span><b class='gold'>⚡ "
-      +fmtBR(SAVE.carga)+" CARGA</b></div></div>"
-      +"<div class='insp-bar'><i style='width:"
-      +Math.round(sp/br.nodes.length*100)+"%;background:linear-gradient(90deg,"
-      +bh+",#fff3c4)'></i></div>"
-      +"<div class='insp-hint'>Passe o mouse nos nós do ramo pra inspecionar; "
-      +"clique pra comprar.</div>"
-      +"<div class='evo-mini'><h4>TODOS OS RAMOS — "+WEAPON_LABEL[w]+"</h4>"
-      +"<div class='insp-rows'>"+branchRows+"</div></div>";
-  } else if(evoSel&&evoSel.kind==="shophub"){
-    box.style.setProperty("--bh","#19d7f2");
-    box.innerHTML=
-      "<div class='insp-head'><span class='insp-icon'>"+aiIcon("shop_assinatura")
-      +"</span><div><div class='insp-branch'>LOJA • QUADRANTE ◆ DC</div>"
-      +"<h3>EVOLUÇÃO DA ARMA</h3>"
-      +"<span class='insp-state avail'>NV "+shopTot+"/60</span></div></div>"
-      +"<p class='insp-effect'>6 trilhas permanentes que valem pras 4 armas, "
-      +"pagas com ◆ Dados Corrompidos. Reset devolve 100% dos DC.</p>"
-      +"<div class='insp-rows'>"+shopRows
-      +"<div class='insp-row'><span>SALDO</span><b class='cyan'>◆ "
-      +fmtBR(Math.floor(SAVE.dc))+" DC</b></div></div>"
-      +"<div class='insp-hint'>Passe o mouse nos quadrados pra inspecionar; "
-      +"clique pra evoluir o próximo nível.</div>"+legend;
-  } else {
-    box.style.setProperty("--bh","#f5c518");
-    box.innerHTML=
-      "<div class='insp-head'><span class='insp-icon'>"+aiIcon("supreme_"+w)
-      +"</span><div><div class='insp-branch'>"+EVO_CHARS[w].name+" • "
-      +WEAPON_LABEL[w]+"</div><h3>"+sup.name+"</h3>"
-      +"<span class='insp-state "+(total>=35?"avail":"locked")+"'>"
-      +total+"/36 TALENTOS • LOJA NV "+shopTot+"/60</span></div></div>"
-      +"<p class='insp-effect'>"+sup.desc+"</p>"
-      +"<div class='insp-bar'><i style='width:"+Math.round(total/36*100)+"%'></i></div>"
-      +"<div class='insp-hint'>"+(hasTalent(w,"supreme")
-        ?"★ Suprema ativa nesta arma. "
-        :total<35?"Faltam <b>"+(35-total)+" talentos</b> pra liberar a suprema. "
-        :"Suprema liberada pra compra no losango do topo. ")
-      +"Talentos ⚡ CARGA nos ramos; loja ◆ DC no quadrante inferior direito. "
-      +"Passe o mouse pra inspecionar, clique pra comprar.</div>"
-      +legend.replace("class='evo-mini'","class='evo-mini' style='margin-top:16px'")
-      +"<div class='evo-mini'><h4>RAMOS — "+WEAPON_LABEL[w]+"</h4>"
-      +"<div class='insp-rows'>"+branchRows+"</div>"
-      +"<h4 style='margin-top:14px'>LOJA — TODAS AS ARMAS</h4>"
-      +"<div class='insp-rows'>"+shopRows+"</div></div>";
+  if(sel.kind==="talent"||sel.kind==="supreme"){
+    const node=sel.kind==="supreme"
+      ?{id:"supreme",supreme:true,...TALENTS[w].supreme}
+      :talentList(w).find(n=>n.id===sel.id);
+    if(!node)return null;
+    const owned=hasTalent(w,node.id),avail=talentUnlocked(w,node),
+      poor=avail&&SAVE.carga<node.cost,
+      req=node.supreme?"os outros 35 talentos da arma"
+        :node.idx===0?"nenhum — início do ramo"
+        :TALENTS[w].branches[node.branch].nodes[node.idx-1].name;
+    return {sel,buyable:true,canBuy:avail&&!owned&&!poor,
+      color:node.supreme?"#f5c518":BRANCH_COLORS[w][node.branch],
+      kick:(node.supreme?"PASSIVA SUPREMA"
+        :TALENTS[w].branches[node.branch].name)+" • TALENTO",
+      name:node.name,icon:node.supreme?aiIcon("supreme_"+w):aiIcon(node.stat),
+      state:owned?["owned","COMPRADO • 1/1"]:poor?["poor","SEM CARGA"]
+        :avail?["avail","DISPONÍVEL"]:["locked","BLOQUEADO"],
+      lvlTxt:owned?"NV <b>1/1</b>":"NV <b>0/1</b> → <b>1/1</b>",
+      effect:node.supreme?node.desc:STAT_LABEL[node.stat](node.val),
+      rows:[["CUSTO","⚡ "+node.cost+" CARGA",poor?"red":"gold"],
+        ["SALDO","⚡ "+fmtBR(SAVE.carga)+" CARGA","gold"],
+        ["REQUISITO",req,""]]
+        .concat(node.supreme?[["PROGRESSO",total+"/36"
+          +(total<35?" • faltam "+(35-total):""),"gold"]]:[]),
+      reason:owned?"Talento já comprado — ativo permanente nesta arma."
+        :!avail?(node.supreme
+          ?"Bloqueado: compre os outros 35 talentos pra liberar a suprema."
+          :"Bloqueado: compre antes "+req+" neste ramo.")
+        :poor?"CARGA insuficiente — faltam ⚡ "+(node.cost-SAVE.carga)
+          +" (+1 a cada 3 min sobrevividos).":"", 
+      reasonOk:owned,
+      confirmCls:"gold",
+      confirmTxt:owned?"✓ COMPRADO":!avail?"🔒 BLOQUEADO"
+        :poor?"⚡ SEM CARGA":"CONFIRMAR — ⚡ "+node.cost+" CARGA",
+      buy:()=>evoBuyTalent(node)};
   }
-  const bb=$("evobuy");
-  if(bb&&buyFn)bb.onclick=()=>{ buyFn();
-    const nb=$("evobuy");
-    if(nb&&(nb.classList.contains("poor")||nb.classList.contains("locked"))){
-      nb.classList.remove("shake"); void nb.offsetWidth; nb.classList.add("shake"); } };
+  if(sel.kind==="shop"){
+    const it=SHOP.find(x=>x.id===sel.id);
+    if(!it)return null;
+    const lvl=SAVE.shop[it.id]||0,max=lvl>=10,
+      poor=!max&&SAVE.dc<SHOP_COSTS[lvl];
+    return {sel,buyable:true,canBuy:!max&&!poor,color:SHOP_CAT[it.id],
+      kick:"LOJA • EVOLUÇÃO DA ARMA",name:it.name,
+      icon:aiIcon("shop_"+it.id),
+      state:max?["owned","NV 10/10 • MÁXIMO"]:poor?["poor","NV "+lvl+"/10 • SEM DC"]
+        :["avail","NV "+lvl+"/10"],
+      lvlTxt:max?"NV <b>10/10</b>":"NV <b>"+lvl+"/10</b> → <b>"+(lvl+1)+"/10</b>",
+      effect:it.desc,
+      rows:[["ATUAL",evoNowTxt(it,lvl),""],
+        ["PRÓXIMO",max?"★ NÍVEL MÁXIMO":evoNowTxt(it,lvl+1),max?"gold":"cyan"],
+        ["CUSTO",max?"—":"◆ "+fmtBR(SHOP_COSTS[lvl])+" DC",poor?"red":"cyan"],
+        ["SALDO","◆ "+fmtBR(Math.floor(SAVE.dc))+" DC","cyan"]],
+      reason:max?"Trilha completa — nível máximo. Reset da loja devolve 100% dos DC."
+        :poor?"DC insuficiente — faltam ◆ "
+          +fmtBR(SHOP_COSTS[lvl]-Math.floor(SAVE.dc))
+          +" (tempo sobrevivido, elites e boss rendem DC).":"",
+      reasonOk:max,confirmCls:"cyan",
+      confirmTxt:max?"★ NÍVEL MÁXIMO":poor?"◆ SEM DC"
+        :"CONFIRMAR — ◆ "+fmtBR(SHOP_COSTS[lvl])+" DC",
+      buy:()=>evoBuyShop(it)};
+  }
+  if(sel.kind==="branch"){
+    const bi=sel.id,br=TALENTS[w].branches[bi],
+      sp=br.nodes.filter((n,ni)=>hasTalent(w,bi+"_"+ni)).length,
+      nextIdx=br.nodes.findIndex((n,ni)=>!hasTalent(w,bi+"_"+ni)),
+      next=nextIdx>=0?br.nodes[nextIdx]:null;
+    return {sel,buyable:false,color:BRANCH_COLORS[w][bi],
+      kick:"RAMO DE TALENTOS",name:br.name,
+      state:[sp>=br.nodes.length?"owned":"avail",sp+"/"+br.nodes.length+" TALENTOS"],
+      effect:"Cadeia de especialização da "+WEAPON_LABEL[w]
+        +": compre em ordem, do losango do ramo pra fora, pagando ⚡ CARGA.",
+      rows:next?[["PRÓXIMO",next.name,""],
+          ["EFEITO",STAT_LABEL[next.stat](next.val),""],
+          ["CUSTO","⚡ "+next.cost+" CARGA","gold"]]
+        :[["RAMO","★ COMPLETO","gold"]],
+      hint:"PASSE O MOUSE NUM NÓ DO RAMO"};
+  }
+  if(sel.kind==="shophub"){
+    return {sel,buyable:false,color:"#19d7f2",
+      kick:"LOJA • QUADRANTE ◆ DC",name:"EVOLUÇÃO DA ARMA",
+      state:["avail","NV "+shopTot+"/60"],
+      effect:"6 trilhas permanentes que valem pras 4 armas, "
+        +"pagas com ◆ Dados Corrompidos. Reset devolve 100% dos DC.",
+      rows:[["SALDO","◆ "+fmtBR(Math.floor(SAVE.dc))+" DC","cyan"]],
+      hint:"PASSE O MOUSE NUM QUADRADO DA LOJA"};
+  }
+  return null;
+}
+function evoRowsHtml(rows){
+  return rows.map(r=>"<div class='tip-row'><span>"+r[0]+"</span><b"
+    +(r[2]?" class='"+r[2]+"'":"")+">"+r[1]+"</b></div>").join("");
+}
+function evoTipShow(sel,el){
+  const tip=$("evotip"),info=evoNodeInfo(sel);
+  if(!tip||!info||!el)return;
+  tip.style.setProperty("--bh",info.color);
+  tip.innerHTML="<div class='tip-kick'>"+info.kick+"</div>"
+    +"<div class='tip-name'>"+info.name+"</div>"
+    +"<span class='tip-lvl "+info.state[0]+"'>"+info.state[1]+"</span>"
+    +"<p class='tip-effect'>"+info.effect+"</p>"
+    +"<div class='tip-rows'>"+evoRowsHtml(info.rows)+"</div>"
+    +(info.buyable
+      ?(info.canBuy?"<div class='tip-hint'>CLIQUE PRA UPAR</div>"
+        :"<div class='tip-hint warn'>"+info.reason+"</div>")
+      :"<div class='tip-hint'>"+info.hint+"</div>");
+  /* posiciona junto do no sem sair do mapa: acima, ou abaixo perto do
+     topo; encosta na borda quando o no esta nas pontas */
+  const x=parseFloat(el.style.left),y=parseFloat(el.style.top),
+    tx=x<17?-6:x>83?-94:-50,above=y>32;
+  tip.style.left=x+"%"; tip.style.top=y+"%";
+  tip.style.transform="translate("+tx+"%,"
+    +(above?"calc(-100% - 16px)":"16px")+")";
+  tip.classList.add("on");
+}
+function evoTipHide(){ const tip=$("evotip"); if(tip)tip.classList.remove("on"); }
+function evoPopClose(){
+  const wrap=$("evopopwrap"); if(wrap)wrap.classList.add("hidden");
+  window._evoPopOpen=false;
+}
+function evoOpenPop(sel){
+  const info=evoNodeInfo(sel),wrap=$("evopopwrap"),pop=$("evopop");
+  if(!info||!info.buyable||!wrap||!pop)return;
+  evoSelect(sel); evoTipHide();
+  AudioSys.init(); AudioSys.sfx("click");
+  pop.style.setProperty("--bh",info.color);
+  pop.innerHTML="<div class='pop-head'><span class='insp-icon pop-icon'>"
+    +info.icon+"</span><div><div class='pop-kick'>"+info.kick+"</div>"
+    +"<h3>"+info.name+"</h3><div class='pop-lvl'>"+info.lvlTxt+"</div></div></div>"
+    +"<p class='pop-effect'>"+info.effect+"</p>"
+    +"<div class='tip-rows'>"+evoRowsHtml(info.rows)+"</div>"
+    +(info.reason?"<div class='pop-reason"+(info.reasonOk?" ok":"")+"'>"
+      +info.reason+"</div>":"")
+    +"<div class='pop-btns'>"
+    +"<button class='pop-btn pop-cancel' id='evopopcancel'>CANCELAR</button>"
+    +"<button class='pop-btn pop-confirm "+info.confirmCls+"' id='evopopok'"
+    +(info.canBuy?"":" disabled")+">"+info.confirmTxt+"</button></div>";
+  wrap.classList.remove("hidden");
+  window._evoPopOpen=true;
+  $("evopopcancel").onclick=()=>{ AudioSys.sfx("click"); evoPopClose(); };
+  const ok=$("evopopok");
+  if(info.canBuy)ok.onclick=()=>{ evoPopClose(); info.buy(); };
+  wrap.onclick=e=>{ if(e.target===wrap)evoPopClose(); };
+  (info.canBuy?ok:$("evopopcancel")).focus();
 }
 function buildEvolucao(){
   const w=talentWeapon;
@@ -9875,6 +9854,10 @@ function buildEvolucao(){
       toast("↺ Loja resetada: +◆ "+fmtBR(refund)+" DC devolvidos",2400);
       buildEvolucao(); }; }
   const map=$("evomap"); map.innerHTML=""; evoLinks=[];
+  evoPopClose();
+  const tip=document.createElement("div");
+  tip.className="evo-tip"; tip.id="evotip"; tip.setAttribute("role","tooltip");
+  map.appendChild(tip);
   const total=talentCount(w),shopTot=evoShopTotal();
   const lockSvg="<span class='evo-lock'><svg viewBox='0 0 24 24'>"
     +"<path d='M12 2a5 5 0 0 0-5 5v3H5v12h14V10h-2V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z'/></svg></span>";
@@ -9885,8 +9868,10 @@ function buildEvolucao(){
     if(style)b.style.cssText+=style;
     b.title=label; b.setAttribute("aria-label",label);
     b.innerHTML=html;
-    b.onmouseenter=()=>evoSelect(sel);
-    b.onfocus=()=>evoSelect(sel);
+    b.onmouseenter=()=>{ evoSelect(sel); evoTipShow(sel,b); };
+    b.onmouseleave=evoTipHide;
+    b.onfocus=()=>{ evoSelect(sel); evoTipShow(sel,b); };
+    b.onblur=evoTipHide;
     b.onclick=onClick||(()=>{ AudioSys.init(); AudioSys.sfx("click"); evoSelect(sel); });
     map.appendChild(b); return b; };
   /* ramos de talento NO/NE/SO */
@@ -9915,7 +9900,7 @@ function buildEvolucao(){
         +"<span class='evo-icon'>"+aiIcon(node.stat)+"</span>",
         node.name+" — "+(owned?"comprado":avail?"disponível":"bloqueado")
           +" — ⚡ "+node.cost+" CARGA",
-        {kind:"talent",id:node.id},()=>evoBuyTalent(node),"--bh:"+bh);
+        {kind:"talent",id:node.id},()=>evoOpenPop({kind:"talent",id:node.id}),"--bh:"+bh);
     });
   });
   /* hub + trilhas da loja SE */
@@ -9940,7 +9925,7 @@ function buildEvolucao(){
       +"<span class='evo-badge evo-lvl"+(max?" max":"")+"'>NV "+lvl+"/10</span>",
       it.name+" — nível "+lvl+" de 10"+(max?" — máximo"
         :" — ◆ "+SHOP_COSTS[lvl]+" DC"),
-      {kind:"shop",id:it.id},()=>evoBuyShop(it),"--cat:"+cat);
+      {kind:"shop",id:it.id},()=>evoOpenPop({kind:"shop",id:it.id}),"--cat:"+cat);
   });
   /* suprema no topo + losango central */
   const sup={id:"supreme",supreme:true,...TALENTS[w].supreme};
@@ -9956,7 +9941,7 @@ function buildEvolucao(){
     +(supOwned?" • LIBERADA":total<35?" • FALTAM "+(35-total)+" TALENTOS"
       :" • ⚡ "+sup.cost+" CARGA")+"</span>",
     "Passiva suprema "+sup.name+" — "+total+" de 36 talentos",
-    {kind:"supreme"},()=>evoBuyTalent(sup));
+    {kind:"supreme"},()=>evoOpenPop({kind:"supreme"}));
   /* card do operador no centro: ramos saem dele pelas linhas existentes */
   const card=document.createElement("div");
   card.className="evo-node evo-card"; card.dataset.key="center";
@@ -9991,7 +9976,6 @@ function buildEvolucao(){
   map.appendChild(card);
   document.querySelectorAll("#evomap .evo-node").forEach(el=>
     el.classList.toggle("sel",el.dataset.key===evoSelKey()));
-  evoInspector();
   requestAnimationFrame(drawEvoLinks);
 }
 function drawEvoLinks(){
@@ -10255,6 +10239,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 card-operador</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 upar-no-no</div>
 </body>
 </html>
