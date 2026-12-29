@@ -4047,10 +4047,50 @@ function blockBuildings(bx,by){
     else if(tipo==="casa-quintal")h=146+H2(12)*14;
     else if(tipo==="sobrado")h=176+H2(12)*16;
     else if(tipo==="terrea")h=102+H2(12)*12;
-    if(tipo==="sobrado"){ /* fileira geminada fechando o quarteirao */
-      mk(tipo,140,140,160,320,h);
-      mk(tipo,300,140,160,320,h+(H2(21)-.5)*14,{flip:!arr[0].flip});
-    } else mk(tipo,140,140,w,d,h);
+    /* PROPORCAO REAL (2026-12-29): nunca esticar o modelo aprovado
+       p/ 320x320 (blocao deformado, parede lisa gigante). Predio no
+       aspecto natural do .bbmodel; terreno completo COMPONDO com
+       quintal/patio/doca/beco murado (entidade "lote"). Frente sul
+       = flip + troca w/d (aspecto 1/asp, sem deformar); frente
+       leste = aspecto original. Altura compensa (w+d) p/ o sprite
+       nao achatar na vertical (ky constante). */
+    const ASP={izakaya:260/300,loja:35.1/28.7,galpao:49.4/44.3,
+      oficina:34.5/29.8,mercado:48.3/36.8,"torre-neon":54.1/48,
+      casa:31.2/36.1,"casa-quintal":39.5/44.5,sobrado:23.2/35.1,
+      terrea:34.9/31.4};
+    const USO_LOTE={casa:"quintal","casa-quintal":"quintal",
+      sobrado:"quintal",terrea:"quintal",loja:"patio",
+      mercado:"patio",oficina:"patio",galpao:"doca",
+      izakaya:"beco","torre-neon":"jardim"};
+    const asp=ASP[tipo]||1;
+    const hReal=(ww,dd,ref)=>Math.round(h+((ww+dd)-ref)*IY);
+    const lote=(dx,dy,ww,dd)=>mk("lote",dx,dy,ww,dd,22,
+      {render:"lote",uso:USO_LOTE[tipo]||"quintal",semLOS:true,
+       flip:false});
+    if(tipo==="sobrado"){
+      /* 2 unidades reais 242x160 (frente sul) + quintal lateral */
+      const hu=hReal(242,160,480);
+      mk(tipo,140,140,242,160,hu,{flip:true});
+      mk(tipo,140,300,242,160,hu+Math.round((H2(21)-.5)*12),
+        {flip:true});
+      lote(382,140,78,320);
+    } else if(H2(61)<.65){
+      /* frente sul (flip): aspecto 1/asp sem deformar */
+      let ww,dd;
+      if(asp<1){ ww=320; dd=Math.round(320*asp); }
+      else { dd=320; ww=Math.round(320/asp); }
+      mk(tipo,140,140,ww,dd,hReal(ww,dd,640),{flip:true});
+      if(dd<320)lote(140,140+dd,320,320-dd);
+      else lote(140+ww,140,320-ww,320);
+    } else {
+      /* frente leste: aspecto original do modelo */
+      let ww,dd;
+      if(asp>1){ ww=320; dd=Math.round(320/asp); }
+      else { dd=320; ww=Math.round(320*asp); }
+      mk(tipo,140,140,ww,dd,hReal(ww,dd,640),{flip:false});
+      if(dd<320)lote(140,140+dd,320,320-dd);
+      else lote(140+ww,140,320-ww,320);
+    }
     /* lixeira de esquina + latao de servico (aprovados, padrao izakaya) */
     const comercio=["izakaya","loja","mercado","oficina","galpao"]
       .includes(tipo);
@@ -4165,7 +4205,7 @@ function losHit(x1,y1,x2,y2,pad=0){
   for(let bx=Math.floor(minx/BLOCK);bx<=Math.floor(maxx/BLOCK);bx++)
   for(let by=Math.floor(miny/BLOCK);by<=Math.floor(maxy/BLOCK);by++)
     for(const b of blockBuildings(bx,by)){
-      if(b.semColisao||b.tipo==="latao"||b.dead)continue; /* prop baixo nao bloqueia tiro */
+      if(b.semColisao||b.semLOS||b.tipo==="latao"||b.dead)continue; /* prop baixo/muro nao bloqueia tiro */
       if(b.x+b.w+pad<minx||b.x-pad>maxx||b.y+b.d+pad<miny||b.y-pad>maxy)continue;
       const t=segmentRectT(x1,y1,x2,y2,b,pad);
       if(t!==null&&(!best||t<best.t))
@@ -7185,7 +7225,7 @@ function isoBox(x,y,w,d,h,top,left,right){
    do prédio) com a silhueta do prédio na tela (a altura desloca a
    silhueta pra cima). Sem ninguém atrás, o prédio continua 100%
    opaco/sólido. LOS, colisão e gameplay não mudam: é só visual. */
-const BUILDING_OCCLUDED_ALPHA=.28;
+const BUILDING_OCCLUDED_ALPHA=.20;
 let _buildingOcclusionLastT=null;
 function pointInPolygon(px,py,poly){
   let inside=false;
@@ -7242,8 +7282,12 @@ function buildingOcclusionTarget(b,occluders){
 function updateBuildingOcclusion(buildings,dt){
   const step=clamp(isFinite(dt)?dt:1/60,0,1);
   const occluders=buildingOccluders();
+  let playerOccluded=false;
   for(const b of buildings){
+    if(b.render==="lote"){ b._alpha=1; b._alphaTarget=1; continue; }
     const occluded=buildingOcclusionTarget(b,occluders)<1;
+    if(occluded&&G.player&&G.player.x+G.player.y<
+       b.x+b.w+b.y+b.d)playerOccluded=true;
     if(occluded)b._occHold=.18;
     else b._occHold=Math.max(0,(b._occHold||0)-step);
     const desired=occluded||b._occHold>0?BUILDING_OCCLUDED_ALPHA:1;
@@ -7254,6 +7298,7 @@ function updateBuildingOcclusion(buildings,dt){
     b._alpha=next;
     b._alphaTarget=desired;
   }
+  if(G.player)G.player._occluded=playerOccluded;
   return buildings;
 }
 function buildingAlpha(b){ return b._alpha??1; }
@@ -7590,7 +7635,101 @@ function buildingCanvasProcedural(b){
   g.moveTo(P[1][0],P[1][1]);g.lineTo(P[1][0],P[1][1]-b.h);g.stroke();
   b._cv=cv; return cv;
 }
+/* lote composto (proporcao real): quintal/patio/doca/beco murado
+   preenchendo o terreno sem esticar o predio. Cache 1x por lote. */
+function loteCanvas(b){
+  if(b._cv)return b._cv;
+  const P=[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.d],[b.x,b.y+b.d]]
+    .map(([a,bb])=>proj(a,bb));
+  const SS=2, wallH=b.uso==="patio"?13:21;
+  const minX=P[3][0]-4,maxX=P[1][0]+4,minY=P[0][1]-wallH-8,maxY=P[2][1]+4;
+  const cv=document.createElement("canvas");
+  cv.width=Math.ceil((maxX-minX)*SS); cv.height=Math.ceil((maxY-minY)*SS);
+  const g=cv.getContext("2d"); g.scale(SS,SS); g.translate(-minX,-minY);
+  const poly=(pts,fill)=>{ g.beginPath(); g.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);
+    g.closePath(); g.fillStyle=fill; g.fill(); };
+  const pt=(x,y,hh=0)=>{ const p=proj(x,y); return [p[0],p[1]-hh]; };
+  const verde=b.uso==="quintal"||b.uso==="jardim";
+  poly(P,verde?"#26351f":"#2b2f36");
+  /* textura: manchas deterministicas + juntas do concreto */
+  for(let i=0;i<130;i++){
+    const fx=hash2(b.seed,i,71),fy=hash2(b.seed,i,72);
+    const p=pt(b.x+fx*b.w,b.y+fy*b.d);
+    g.fillStyle=verde?(i%3?"rgba(70,105,55,.35)":"rgba(28,42,22,.5)")
+      :(i%3?"rgba(255,255,255,.045)":"rgba(0,0,0,.16)");
+    g.beginPath(); g.ellipse(p[0],p[1],3+fx*7,1.6+fy*3,0,0,TAU); g.fill(); }
+  if(!verde){ g.strokeStyle="rgba(0,0,0,.28)"; g.lineWidth=1;
+    for(let x=b.x+64;x<b.x+b.w;x+=64){ const a=pt(x,b.y),c=pt(x,b.y+b.d);
+      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(c[0],c[1]); g.stroke(); }
+    for(let y=b.y+64;y<b.y+b.d;y+=64){ const a=pt(b.x,y),c=pt(b.x+b.w,y);
+      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(c[0],c[1]); g.stroke(); } }
+  if(b.uso==="patio"){ /* vagas gastas ao longo da borda livre */
+    g.strokeStyle="rgba(235,235,225,.4)"; g.lineWidth=2;
+    const horiz=b.w>=b.d;
+    for(let t=42;t<(horiz?b.w:b.d)-10;t+=58){
+      const a=horiz?pt(b.x+t,b.y+b.d-6):pt(b.x+b.w-6,b.y+t);
+      const c=horiz?pt(b.x+t,b.y+8):pt(b.x+8,b.y+t);
+      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(c[0],c[1]); g.stroke(); } }
+  if(b.uso==="doca"){ /* faixa amarela gasta da plataforma */
+    g.strokeStyle="rgba(230,190,60,.55)"; g.lineWidth=3;
+    const horiz=b.w>=b.d;
+    const a=horiz?pt(b.x+4,b.y+b.d-8):pt(b.x+b.w-8,b.y+4);
+    const c=horiz?pt(b.x+b.w-4,b.y+b.d-8):pt(b.x+b.w-8,b.y+b.d-4);
+    g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(c[0],c[1]); g.stroke(); }
+  /* plantas nos cantos do quintal/jardim */
+  if(verde)for(let i=0;i<7;i++){
+    const fx=hash2(b.seed,i,81),fy=hash2(b.seed,i,82);
+    const p=pt(b.x+14+fx*(b.w-28),b.y+14+fy*(b.d-28));
+    g.fillStyle=i%2?"#33512a":"#40662f";
+    g.beginPath(); g.ellipse(p[0],p[1]-5,9+fx*6,7+fy*5,0,0,TAU); g.fill();
+    g.fillStyle="rgba(120,170,90,.5)";
+    g.beginPath(); g.ellipse(p[0]-3,p[1]-9,5,3.4,0,0,TAU); g.fill(); }
+  /* caixas no beco/doca */
+  if(b.uso==="beco"||b.uso==="doca")for(let i=0;i<4;i++){
+    const fx=hash2(b.seed,i,91),fy=hash2(b.seed,i,92);
+    const cx=b.x+16+fx*(b.w-44),cy=b.y+16+fy*(b.d-44),sz=15+fx*9;
+    const A=pt(cx,cy),B=pt(cx+sz,cy),C=pt(cx+sz,cy+sz),D=pt(cx,cy+sz);
+    const up=(p)=>[p[0],p[1]-sz*.62];
+    poly([D,C,up(C),up(D)],"#4a3d2c"); poly([C,B,up(B),up(C)],"#3a3023");
+    poly([up(A),up(B),up(C),up(D)],"#5d4c36"); }
+  /* muro sul + leste com pilares, cumeeira e portao no quintal */
+  const wall=(x1,y1,x2,y2,face)=>{
+    const a=pt(x1,y1),c=pt(x2,y2);
+    poly([a,c,[c[0],c[1]-wallH],[a[0],a[1]-wallH]],
+      face==="sul"?"#6b5f4c":"#574c3c");
+    g.strokeStyle="rgba(215,200,170,.65)"; g.lineWidth=2.4;
+    g.beginPath(); g.moveTo(a[0],a[1]-wallH); g.lineTo(c[0],c[1]-wallH);
+    g.stroke();
+    const len=Math.hypot(x2-x1,y2-y1), n=Math.max(1,Math.round(len/64));
+    for(let i=0;i<=n;i++){ const t=i/n;
+      const p=pt(x1+(x2-x1)*t,y1+(y2-y1)*t);
+      g.fillStyle=face==="sul"?"#7a6c56":"#655842";
+      g.fillRect(p[0]-3,p[1]-wallH-4,6,wallH+4);
+      g.fillStyle="#8a7a5f"; g.fillRect(p[0]-4,p[1]-wallH-7,8,4); } };
+  wall(b.x,b.y+b.d,b.x+b.w,b.y+b.d,"sul");
+  wall(b.x+b.w,b.y+b.d,b.x+b.w,b.y,"leste");
+  if(verde){ /* portao de grade na borda mais longa */
+    const horiz=b.w>=b.d, t0=.38,t1=.62;
+    const a=horiz?pt(b.x+b.w*t0,b.y+b.d):pt(b.x+b.w,b.y+b.d*t0);
+    const c=horiz?pt(b.x+b.w*t1,b.y+b.d):pt(b.x+b.w,b.y+b.d*t1);
+    g.strokeStyle="rgba(30,34,40,.9)"; g.lineWidth=2;
+    for(let i=0;i<=6;i++){ const t=i/6;
+      const px=a[0]+(c[0]-a[0])*t,py=a[1]+(c[1]-a[1])*t;
+      g.beginPath(); g.moveTo(px,py); g.lineTo(px,py-wallH+3); g.stroke(); }
+    g.beginPath(); g.moveTo(a[0],a[1]-wallH+3);
+    g.lineTo(c[0],c[1]-wallH+3); g.stroke(); }
+  b._cv=cv; b._cvOX=minX-P[3][0]; b._cvOY=minY-P[0][1]; b._cvSS=SS;
+  return cv; }
 function drawBuilding(b){
+  if(b.render==="lote"){
+    const cv=loteCanvas(b), SS=b._cvSS||2;
+    const c3=w2s(b.x,b.y+b.d), c0=w2s(b.x,b.y);
+    ctx.save(); ctx.imageSmoothingEnabled=true;
+    ctx.imageSmoothingQuality="high";
+    ctx.drawImage(cv,c3[0]+b._cvOX,c0[1]+b._cvOY,
+      cv.width/SS,cv.height/SS);
+    ctx.restore(); return; }
   const alpha=buildingAlpha(b);
   if(b.render==="prop"){ /* carro/lixeira/latao: sprite izakaya */
     if(b.tipo==="latao"&&b.dead&&(b.carcacaT||0)<=0)return; /* carcaca sumiu (3s) */
@@ -8145,8 +8284,10 @@ const HERO_HEIGHT=76; /* 56 -> 76px (+36%), so apresentacao */
 function drawPlayer(){
   const p=G.player,c=CHARS[p.charId];
   const idCol=HERO_IDENTITY[p.charId]||"#00e5ff";
-  { const [bx,by]=w2s(p.x,p.y);
-    /* sombra forte + anel/base na cor de identidade */
+  if(!p._occluded){ const [bx,by]=w2s(p.x,p.y);
+    /* sombra forte + anel/base na cor de identidade; atras de
+       predio some (senao o anel atraves do telhado parece o
+       personagem parado em cima da caixa d'agua) */
     ctx.fillStyle="rgba(0,0,0,.58)";ctx.beginPath();
     ctx.ellipse(bx,by+4,27,9.5,0,0,TAU);ctx.fill();
     const pulse=.75+.25*Math.sin(G.time*5);
@@ -9905,6 +10046,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 contorno-carcaca-3s</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 proporcao-real</div>
 </body>
 </html>
