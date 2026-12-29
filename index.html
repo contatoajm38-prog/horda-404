@@ -3946,10 +3946,11 @@ const DISTRICT={
   E:{n:[1,2],h:[52,78],gap:14,margin:[156,166],tipos:["mercado"]},
   P:{n:[0,0],h:[0,0],gap:0,margin:[150,150],tipos:[]}};
 /* torre da Praca 404: obelisco de luz no centro do quarteirao P
-   (bx=2,by=2), footprint de colisao/LOS de predio, sem letreiro.
+   (bx=1,by=2), footprint de colisao/LOS de predio, sem letreiro.
+   So a torre na praca: nenhum outro uso nasce nesse quarteirao.
    Modelo: art/blockbench/mapa/torre-praca-404.bbmodel */
-const PRACA_TOWER={bx:2,by:2,distrito:"P",tipo:"torre-praca",
-  x:1454,y:1454,w:92,d:92,h:337,tintIdx:0,tint:BUILD_TINTS[0],
+const PRACA_TOWER={bx:1,by:2,distrito:"P",tipo:"torre-praca",
+  x:854,y:1454,w:92,d:92,h:337,tintIdx:0,tint:BUILD_TINTS[0],
   flip:false,roof:0,neon:"#22d3ee",sign:null,seed:404};
 /* prédios do quarteirão pelo distrito autoral. Variação determinística
    dentro do tipo (footprint, altura, fachada, tint, espelho do sprite,
@@ -4053,23 +4054,30 @@ function blockBuildings(bx,by){
     /* lixeira de esquina + latao de servico (aprovados, padrao izakaya) */
     const comercio=["izakaya","loja","mercado","oficina","galpao"]
       .includes(tipo);
+    const temLatao=comercio&&H2(41)<.55;
     if(comercio){
+      /* lixeira de esquina fora do footprint (120..138 / 462..480);
+         com latao, nunca no canto sudeste (baia do latao) */
       const cantos=[[129,129],[471,129],[129,471],[471,471]];
-      const [lx,ly]=cantos[Math.floor(H2(31)*4)];
+      const livres=temLatao?cantos.slice(0,3):cantos;
+      const [lx,ly]=livres[Math.floor(H2(31)*livres.length)];
       mk("lixeira",lx-9,ly-9,18,18,32,{render:"prop",sprite:"lixeira",
         flip:H2(32)<.5,semColisao:true});
     }
-    if(comercio&&H2(41)<.55){
-      /* baia de servico na fachada sul (ou leste): latao destrutivel */
+    if(temLatao){
+      /* baia de servico FORA do footprint (estrutura 140..460, latao
+         em 462 com 2u de folga) no trecho sudeste da fachada: a
+         frente do latao passa a frente do predio na ordenacao iso,
+         entao ele desenha depois e nao fica "dentro do predio" */
       if(H2(42)<.62){
-        const cx=205+H2(43)*190;
-        mk("latao",cx-38,456,76,44,50,{render:"prop",sprite:"latao",
-          flip:false,hp:160,maxHp:160,r:38,destrutivel:true,dead:false,
+        const cx=390+H2(43)*55;
+        mk("latao",cx-38,462,76,44,50,{render:"prop",sprite:"latao",
+          flip:false,hp:160,maxHp:160,r:38,destrutivel:true,dead:false,carcacaT:0,
           flash:0,shake:0,id:"latao:"+bx+":"+by});
       } else {
-        const cy=205+H2(43)*190;
-        mk("latao",456,cy-38,44,76,50,{render:"prop",sprite:"latao",
-          flip:true,hp:160,maxHp:160,r:38,destrutivel:true,dead:false,
+        const cy=390+H2(43)*55;
+        mk("latao",462,cy-38,44,76,50,{render:"prop",sprite:"latao",
+          flip:true,hp:160,maxHp:160,r:38,destrutivel:true,dead:false,carcacaT:0,
           flash:0,shake:0,id:"latao:"+bx+":"+by});
       }
     }
@@ -4182,17 +4190,75 @@ function wallImpact(x,y,color="#ffe082",thick=3){
   spawnParticles(x,y,7,color,135,.28,1.8*Math.max(.6,thick/3));
   spawnParticles(x,y,4,"#9fb4c8",72,.42,2.2);
 }
-/* contorna a massa do quarteirão pelo lado mais curto (sem ficar preso
-   atrás da parede nem orbitar a torre) */
+/* contorno de obstaculo por grafo de visibilidade (2026-12-29,
+   "inimigos travando em carros/predios"): cantos expandidos dos
+   retangulos solidos (predio/carro/latao/torre) entre o inimigo e o
+   alvo, caminho mais curto, waypoint cacheado ate alcancar. Sem
+   visao ele anda pelo waypoint ate ter visao — nao empurra parede
+   nem oscila em quina/fileira de carros. */
+function solidRectsNear(x1,y1,x2,y2,pad){
+  const minx=Math.min(x1,x2)-pad,maxx=Math.max(x1,x2)+pad;
+  const miny=Math.min(y1,y2)-pad,maxy=Math.max(y1,y2)+pad;
+  const out=[];
+  for(let bx=Math.floor(minx/BLOCK);bx<=Math.floor(maxx/BLOCK);bx++)
+  for(let by=Math.floor(miny/BLOCK);by<=Math.floor(maxy/BLOCK);by++)
+    for(const b of blockBuildings(bx,by)){
+      if(b.semColisao||b.dead)continue;
+      if(b.x+b.w<minx||b.x>maxx||b.y+b.d<miny||b.y>maxy)continue;
+      out.push(b); }
+  return out; }
+function segClearRects(x1,y1,x2,y2,rects,pad){
+  for(const b of rects)
+    if(segmentRectT(x1,y1,x2,y2,b,pad)!==null)return false;
+  return true; }
 function steerAround(e,ux,uy,tx,ty){
-  if(!segmentBlocked(e.x,e.y,tx,ty))return [ux,uy];
+  const clear=Math.min(e.r||18,30);
+  const rects=solidRectsNear(e.x,e.y,tx,ty,190);
+  if(segClearRects(e.x,e.y,tx,ty,rects,clear-2)){ e._wp=null; return [ux,uy]; }
+  if(e._wp&&G.time<e._wp.until){
+    const dx=e._wp.x-e.x,dy=e._wp.y-e.y,d=Math.hypot(dx,dy);
+    if(d>26)return [dx/d,dy/d]; /* waypoint cacheado: sem recomputar grafo por frame */
+    e._wp=null; }
+  const nodes=[{x:e.x,y:e.y},{x:tx,y:ty}];
+  for(const b of rects){
+    const m=clear+7;
+    for(const [cx,cy] of [[b.x-m,b.y-m],[b.x+b.w+m,b.y-m],
+        [b.x-m,b.y+b.d+m],[b.x+b.w+m,b.y+b.d+m]]){
+      if(!insideQuarantine(cx,cy,12))continue;
+      let dentro=false;
+      for(const o of rects)
+        if(cx>o.x-clear+3&&cx<o.x+o.w+clear-3&&
+           cy>o.y-clear+3&&cy<o.y+o.d+clear-3){ dentro=true;break; }
+      if(!dentro)nodes.push({x:cx,y:cy}); } }
+  const n=nodes.length,dist=new Array(n).fill(1e18),
+        prev=new Array(n).fill(-1),done=new Array(n).fill(false);
+  dist[0]=0;
+  for(let it=0;it<n;it++){
+    let u=-1,bd=1e18;
+    for(let i=0;i<n;i++)if(!done[i]&&dist[i]<bd){bd=dist[i];u=i;}
+    if(u<0||u===1)break;
+    done[u]=true;
+    for(let v=0;v<n;v++){
+      if(done[v]||v===u)continue;
+      const a=nodes[u],c=nodes[v];
+      const w=Math.hypot(c.x-a.x,c.y-a.y);
+      if(dist[u]+w>=dist[v])continue;
+      if(!segClearRects(a.x,a.y,c.x,c.y,rects,clear-5))continue;
+      dist[v]=dist[u]+w; prev[v]=u; } }
+  if(prev[1]>=0){
+    let cur=1,guard=0; while(prev[cur]>0&&guard++<n)cur=prev[cur];
+    const wp=nodes[cur];
+    if(cur!==1)e._wp={x:wp.x,y:wp.y,until:G.time+6};
+    const dx=wp.x-e.x,dy=wp.y-e.y,d=Math.hypot(dx,dy)||1;
+    return [dx/d,dy/d]; }
+  /* sem caminho no grafo (alvo colado na parede): tangente antiga */
   let best=null,bs=1e18;
-  for(const s of [1,-1]){
-    let mx=ux-uy*s*1.3, my=uy+ux*s*1.3;
+  for(const sgn of [1,-1]){
+    let mx=ux-uy*sgn*1.3, my=uy+ux*sgn*1.3;
     const ml=Math.hypot(mx,my)||1; mx/=ml; my/=ml;
     const px=e.x+mx*110, py=e.y+my*110;
     let score=Math.hypot(tx-px,ty-py);
-    if(pointInBuilding(px,py,Math.min(e.r,30)))score+=600;
+    if(pointInBuilding(px,py,clear))score+=600;
     if(score<bs){bs=score;best=[mx,my]} }
   return best;
 }
@@ -4665,8 +4731,10 @@ function drawDistrictGround(bx,by,x0,y0,bs){
   }
   /* baia de servico do latao: pad pintado gasto na fachada */
   for(const b of bs){ if(b.tipo!=="latao")continue;
-    isoPoly(b.x-7,b.y-7,b.w+14,b.d+14,"rgba(255,255,255,.045)",
-      "rgba(216,172,30,.30)",0,2); }
+    if(b.dead&&(b.carcacaT||0)<=0)continue; /* carcaca sumiu: baia liberada */
+    const fa=b.dead?clamp((b.carcacaT||0)/.6,0,1):1;
+    isoPoly(b.x-7,b.y-7,b.w+14,b.d+14,`rgba(255,255,255,${.045*fa})`,
+      `rgba(216,172,30,${.30*fa})`,0,2); }
 }
 function drawGround(){
   const vb=viewBoundsRaw(0);
@@ -5211,7 +5279,9 @@ function spawnPoint(){
   const p=G.player; let x,y,tries=0;
   const fleeing=p.tx!==null&&p.moving;
   const moveA=fleeing?Math.atan2(p.ty-p.y,p.tx-p.x):0;
-  const ok=(x,y)=>insideQuarantine(x,y,34)&&!pointInBuilding(x,y,10);
+  const ok=(x,y)=>insideQuarantine(x,y,34)&&
+    !solidRectsNear(x,y,x,y,44).some(b=>x>b.x-32&&x<b.x+b.w+32&&
+      y>b.y-32&&y<b.y+b.d+32);
   do{ const a=(fleeing&&Math.random()<.65)?moveA+rand(-1.25,1.25):Math.random()*TAU;
     const ux=Math.cos(a),uy=Math.sin(a);
 /* anel da v4 (680-850) como piso de pressão; no zoom Médio nasce
@@ -5230,7 +5300,7 @@ function spawnPoint(){
         if(score>bs){bs=score;best=[cx,cy];} } }
     if(best)return best;
     [x,y]=clampQuarantinePoint(p.x,p.y,120);
-    if(pointInBuilding(x,y,10))[x,y]=resolveMoveTarget(x,y); }
+    if(!ok(x,y))[x,y]=resolveMoveTarget(x,y); }
   return [x,y];
 }
 function spawnEnemy(forceType){
@@ -5367,11 +5437,12 @@ function playerFire(dt){
       const cx=b.x+b.w/2,cy=b.y+b.d/2;
       const d=Math.hypot(cx-p.x,cy-p.y);
       const through=p.charId==="nova"&&(p.novaMode==="tap"||!p.rajadaUnlocked);
-      if(d<=range+b.r&&(through||hasLineOfSight(p.x,p.y,cx,cy)))
+      if(d<=range+b.r&&(through||hasLineOfSight(p.x,p.y,cx,cy))){
         p.autoTarget={x:cx,y:cy,r:b.r,dead:false,isLatao:true,ref:b};
-      else if(p.tx===null&&d>range*.82){ /* anda ate o alcance */
-        const k=(d-range*.72)/(d||1);
-        [p.tx,p.ty]=resolveMoveTarget(p.x+(cx-p.x)*k,p.y+(cy-p.y)*k); }
+        p.tx=null;p.ty=null; }
+      else if(p.tx===null){ /* sem visao/alcance: anda ate a baia */
+        const [ax,ay]=lataoApproach(b);
+        [p.tx,p.ty]=resolveMoveTarget(ax,ay); }
     }
   }
   p.blockedTarget=p.autoTarget?null:blockedTarget(p,range);
@@ -5503,6 +5574,9 @@ function lataoPerto(x,y,pad=30){
       const d=dist2(x,y,b.x+b.w/2,b.y+b.d/2);
       if(d<bd){bd=d;best=b;} } }
   return best; }
+function lataoApproach(b){ /* ponto livre com visao e alcance da baia */
+  const cx=b.x+b.w/2,cy=b.y+b.d/2;
+  return b.w>b.d?[cx,cy+170]:[cx+170,cy]; /* baia sul / baia leste */ }
 function selectLatao(b){
   G.propTarget=b;
   const p=G.player,cx=b.x+b.w/2,cy=b.y+b.d/2;
@@ -5511,9 +5585,10 @@ function selectLatao(b){
   AudioSys.sfx("click");
   const wp=weaponParams(p),range=wp.range*p.rangeMul;
   const d=Math.hypot(cx-p.x,cy-p.y);
-  if(d>range*.82){ /* fora de alcance: anda ate o alcance */
-    const k=(d-range*.72)/(d||1);
-    [p.tx,p.ty]=resolveMoveTarget(p.x+(cx-p.x)*k,p.y+(cy-p.y)*k);
+  if(d>range*.82||!hasLineOfSight(p.x,p.y,cx,cy)){
+    /* fora de alcance ou sem visao: anda ate a baia, nao trava */
+    const [ax,ay]=lataoApproach(b);
+    [p.tx,p.ty]=resolveMoveTarget(ax,ay);
   } else { p.tx=null;p.ty=null; }
 }
 function damageLatao(b,dmg,crit=false){
@@ -5528,7 +5603,7 @@ function damageLatao(b,dmg,crit=false){
   if(b.hp<=0)destroyLatao(b);
 }
 function destroyLatao(b){
-  b.dead=true; b.hp=0; b.flash=0; b.shake=0;
+  b.dead=true; b.hp=0; b.flash=0; b.shake=0; b.carcacaT=3; /* carcaca some em 3s */
   if(G.propTarget===b)G.propTarget=null;
   const cx=b.x+b.w/2,cy=b.y+b.d/2;
   spawnParticles(cx,cy,34,"#2a2d33",300,.8,3.4);
@@ -5650,7 +5725,7 @@ function resetLatoes(){
   G.propTarget=null; G.drops=[]; G.surtoT=0;
   for(const arr of _blockCache.values())
     for(const b of arr)if(b.tipo==="latao"){
-      b.dead=false;b.hp=b.maxHp=LATAO_HP;b.flash=0;b.shake=0; }
+      b.dead=false;b.hp=b.maxHp=LATAO_HP;b.flash=0;b.shake=0;b.carcacaT=0; }
 }
 
 function damageEnemy(e,dmg,crit,kx=0,ky=0,hitColor=null,hitThick=3){
@@ -5837,8 +5912,11 @@ function updatePlayer(dt){
     else{ const wp=weaponParams(p);
       const engaged=!!nearestTarget(p,wp.range*p.rangeMul*(G.mutator&&G.mutator.id==="nevoa"?.72:1));
       const sp=p.speed*(engaged?.88:1);
-      p.x+=dx/d*sp*dt; p.y+=dy/d*sp*dt; p.moving=true; p.walk+=sp*dt/27; /* frame a cada 27u */
-      if(!engaged){p.faceX=dx/d;p.faceY=dy/d} } }
+      let mx2=dx/d,my2=dy/d;
+      /* indo pra baia do latao: contorna o predio, nao empurra parede */
+      if(G.propTarget)[mx2,my2]=steerAround(p,mx2,my2,p.tx,p.ty);
+      p.x+=mx2*sp*dt; p.y+=my2*sp*dt; p.moving=true; p.walk+=sp*dt/27; /* frame a cada 27u */
+      if(!engaged){p.faceX=mx2;p.faceY=my2} } }
   collideWorld(p);
   p.flash=Math.max(0,p.flash-dt*6);
   p.shield=Math.max(0,p.shield-dt);
@@ -6601,7 +6679,7 @@ function drawMinimap(){ const el=$("minimap"); if(!el||!G.player)return;
     drawRoad(clsV,vx,q.minY,vx,q.maxY);
     drawRoad(clsH,q.minX,hy,q.maxX,hy); }
   /* Praca 404 */
-  { const [mx,my]=toMap(1500,1500);
+  { const [mx,my]=toMap(900,1500);
     if(Math.hypot(mx-C,my-C)<C-12){
       c.fillStyle="rgba(52,211,153,.95)";c.strokeStyle="#06281C";c.lineWidth=1.4;
       c.beginPath();c.moveTo(mx,my-8);c.lineTo(mx+8,my);c.lineTo(mx,my+8);
@@ -7515,9 +7593,12 @@ function buildingCanvasProcedural(b){
 function drawBuilding(b){
   const alpha=buildingAlpha(b);
   if(b.render==="prop"){ /* carro/lixeira/latao: sprite izakaya */
+    if(b.tipo==="latao"&&b.dead&&(b.carcacaT||0)<=0)return; /* carcaca sumiu (3s) */
     const cx=b.x+b.w/2,cy=b.y+b.d/2;
     const [sx,sy]=w2s(cx,cy);
-    ctx.save();ctx.globalAlpha=1; /* prop baixo nao entra na oclusao */
+    /* fade rapido da carcaca nos ultimos 0,6s, sem pop seco */
+    const carcacaAlpha=(b.tipo==="latao"&&b.dead)?clamp((b.carcacaT||0)/.6,0,1):1;
+    ctx.save();ctx.globalAlpha=carcacaAlpha; /* prop baixo nao entra na oclusao */
     ctx.fillStyle="rgba(0,0,0,.40)";ctx.beginPath();
     ctx.ellipse(sx,sy+3,(b.w+b.d)*IX*.42,(b.w+b.d)*IX*.16,0,0,TAU);
     ctx.fill();
@@ -8567,7 +8648,8 @@ function frame(now){
     for(const arr of _blockCache.values())
       for(const b of arr)if(b.tipo==="latao"){
         b.flash=Math.max(0,(b.flash||0)-dt*6);
-        b.shake=Math.max(0,(b.shake||0)-dt*5); } }
+        b.shake=Math.max(0,(b.shake||0)-dt*5);
+        if(b.dead)b.carcacaT=Math.max(0,(b.carcacaT||0)-dt); } }
   if(G.state!=="playing"){ render(); return; }
   const realDt=dt;
   if(G.hitstop>0){ G.hitstop-=dt; dt*=.12; } /* hitstop só no combate */
@@ -9823,6 +9905,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 sem-espaco-morto</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 contorno-carcaca-3s</div>
 </body>
 </html>
