@@ -1955,6 +1955,98 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
  #chips.picking .chip.chosen .tcgSparks i{animation:none!important}
  #chips.picking .chip:not(.chosen){transition:none}}
 
+
+/* ===== CARTAS TCG v3: 67vh + leitura facil ===== */
+#levelup .screenTitle{font-size:clamp(28px,3.2vw,38px)!important;margin:0 0 1px}
+#levelup .screenSub{font-size:12px;margin-bottom:12px;color:#bfefff!important}
+#chips{gap:34px;padding:6px 4px 14px;align-items:center}
+#levelup .chip{width:min(calc(67vh*.525),29vw);height:67vh;min-height:0;border-radius:16px}
+/* arte concentrada no topo; metade inferior calma pro painel de texto */
+#levelup .chip::before{background-size:auto 82%;background-position:center top;background-repeat:no-repeat;
+ background-color:#05070d;filter:saturate(1.14) contrast(1.06)}
+#levelup .chip::after{background:
+ linear-gradient(180deg,rgba(2,4,10,.30) 0%,transparent 24%,transparent 42%,rgba(2,4,10,.55) 56%,rgba(2,4,10,.97) 68%),
+ repeating-linear-gradient(90deg,transparent 0 52px,rgba(140,220,255,.045) 52px 53px);
+ box-shadow:inset 0 0 0 6px rgba(3,6,12,.5),inset 0 0 0 7px color-mix(in srgb,var(--fam,#19d7f2) 55%,transparent)}
+/* selo/custo/tipo/icone: maiores, solidos, alinhados */
+#levelup .chip .tcgSeal{top:14px;left:14px;width:60px;height:66px;background:rgba(2,5,10,.94)}
+.tcgSeal b{font-size:29px}
+#levelup .chip .tcgCost{top:86px;left:16px;padding:4px 10px;font-size:15px;background:rgba(2,5,10,.94)}
+#levelup .chip .tcgType{top:16px;padding:6px 16px 6px 20px;font-size:14px;letter-spacing:.16em}
+#levelup .chip .icon{top:62px;right:16px;width:56px;height:56px;border-radius:12px;background:rgba(2,5,10,.88)}
+/* painel inferior solido: nome -> efeito -> descricao -> etiquetas -> rodape */
+.tcgBody{margin-top:auto;padding:16px 20px 14px;gap:9px;
+ background:linear-gradient(180deg,rgba(3,6,12,.90),rgba(2,4,9,.985) 26%);
+ border-top:2px solid var(--fam,#19d7f2);
+ box-shadow:0 -18px 34px rgba(0,0,0,.55)}
+#levelup .chip h3{order:1;font-size:31px!important;line-height:1.04;letter-spacing:.035em!important;
+ text-shadow:0 2px 4px #000,0 0 16px color-mix(in srgb,var(--fam,#19d7f2) 45%,transparent)}
+.tcgBox{order:2;background:transparent;border:0;padding:0;clip-path:none}
+#levelup .chip .effect{display:block;padding:7px 11px;font-size:17.5px;line-height:1.15;
+ letter-spacing:.045em;margin:0 0 9px}
+#levelup .chip p{font-size:16.5px;line-height:1.5;font-weight:500;color:#f4fafc;text-shadow:none}
+.tcgSyn{margin-top:10px;padding:9px 11px;font-size:14px;line-height:1.45;color:#eefaff;
+ background:color-mix(in srgb,var(--fam,#19d7f2) 13%,rgba(2,5,10,.92));
+ border:1px dashed color-mix(in srgb,var(--fam,#19d7f2) 65%,transparent)}
+.tcgTags{order:3;gap:7px;margin-top:1px}
+.tcgTag{padding:4px 10px;font-size:12.5px;letter-spacing:.14em;background:rgba(2,5,10,.94)}
+.tcgFoot{order:4;font-size:12.5px;color:#d7edf5;padding-top:2px}
+.tcgFoot .num{padding:2px 8px}
+@media (max-height:820px){
+ #levelup .screenTitle{font-size:28px!important}
+ #levelup .screenSub{font-size:11px;margin-bottom:7px}
+ #chips{gap:26px;padding:4px 4px 10px}
+ #levelup .chip{width:min(calc(67vh*.525),29vw);height:67vh}
+ #levelup .chip .tcgSeal{top:11px;left:11px;width:52px;height:58px}
+ .tcgSeal b{font-size:25px}
+ #levelup .chip .tcgCost{top:74px;left:13px;font-size:13.5px}
+ #levelup .chip .tcgType{top:12px;font-size:12.5px;padding:5px 13px 5px 17px}
+ #levelup .chip .icon{top:54px;right:13px;width:48px;height:48px}
+ .tcgBody{padding:13px 16px 11px;gap:7px}
+ #levelup .chip h3{font-size:26px!important}
+ #levelup .chip .effect{font-size:15.5px;padding:6px 9px;margin-bottom:7px}
+ #levelup .chip p{font-size:14.5px;line-height:1.45}
+ .tcgSyn{font-size:12.5px;padding:7px 9px;margin-top:8px}
+ .tcgTag{font-size:11.5px;padding:3px 8px}
+ .tcgFoot{font-size:11.5px}}
+/* infectada: GLITCH digital sem tremer a carta (pedido do Alisson) */
+#levelup.enter .chip.infected{animation:tcgIn2 1s cubic-bezier(.16,1.38,.3,1) backwards,
+ infectPulse 1.15s ease-in-out 1.15s infinite alternate;
+ animation-delay:calc(var(--i,0)*.16s),1.15s}
+/* fatias da arte deslocando + canais de cor em pulsos curtos (so a arte, carta parada) */
+#levelup .chip.infected::before{animation:tcgGlitchArt 2.3s steps(1,end) 1.3s infinite}
+@keyframes tcgGlitchArt{
+ 0%,82%,100%{transform:none;clip-path:none;filter:saturate(1.14) contrast(1.06)}
+ 84%{transform:translateX(-7px);clip-path:inset(12% 0 58% 0);filter:hue-rotate(42deg) saturate(2)}
+ 86%{transform:translateX(6px);clip-path:inset(48% 0 22% 0);filter:hue-rotate(-36deg) saturate(1.9) brightness(1.25)}
+ 88%{transform:translateX(-4px);clip-path:inset(70% 0 6% 0);filter:saturate(2.2) brightness(1.4)}
+ 90%{transform:none;clip-path:none;filter:saturate(1.14) contrast(1.06)}
+ 94%{transform:translateX(5px);clip-path:inset(26% 0 44% 0);filter:hue-rotate(28deg) saturate(1.8)}
+ 96%{transform:none;clip-path:none;filter:saturate(1.14) contrast(1.06)}}
+/* ruido digital breve sobre arte/moldura (nao sobre a caixa de efeito) */
+#levelup .chip.infected .tcgFoil{opacity:0;inset:0 0 auto 0;height:58%;
+ background:repeating-linear-gradient(0deg,rgba(255,46,136,.20) 0 2px,transparent 2px 7px,rgba(0,229,255,.16) 7px 9px,transparent 9px 15px);
+ mix-blend-mode:screen;animation:tcgGlitchNoise 2.3s steps(1,end) 1.3s infinite}
+#levelup .chip.infected:hover .tcgFoil{animation:tcgGlitchNoise 2.3s steps(1,end) infinite}
+@keyframes tcgGlitchNoise{0%,82%,90%,100%{opacity:0}
+ 84%,88%{opacity:.85}86%{opacity:.35}94%,95%{opacity:.7}}
+/* split RGB no nome e na etiqueta, em pulsos curtos; descricao intacta */
+#levelup .chip.infected h3{animation:tcgGlitchName 2.3s steps(1,end) 1.3s infinite}
+@keyframes tcgGlitchName{
+ 0%,82%,90%,100%{text-shadow:0 2px 4px #000,0 0 16px rgba(255,46,136,.5)}
+ 84%{text-shadow:-4px 0 #ff2e5f,4px 0 #00e5ff,0 2px 4px #000}
+ 86%{text-shadow:4px 0 #ff2e5f,-4px 0 #00e5ff,0 2px 4px #000}
+ 88%{text-shadow:-2px 0 #ff2e5f,2px 0 #00e5ff,0 2px 4px #000}
+ 94%{text-shadow:3px 0 #ff2e5f,-3px 0 #00e5ff,0 2px 4px #000}}
+#levelup .chip.infected .tcgType{animation:tcgGlitchTag 2.3s steps(1,end) 1.3s infinite}
+@keyframes tcgGlitchTag{0%,82%,90%,100%{clip-path:polygon(12px 0,100% 0,100% 100%,0 100%)}
+ 84%{clip-path:polygon(12px 18%,100% 0,100% 82%,0 100%)}
+ 86%{clip-path:polygon(12px 0,100% 22%,100% 100%,0 78%)}
+ 94%{clip-path:polygon(12px 12%,100% 0,100% 88%,0 100%)}}
+@media (prefers-reduced-motion:reduce){
+ #levelup .chip.infected::before,#levelup .chip.infected .tcgFoil,
+ #levelup .chip.infected h3,#levelup .chip.infected .tcgType{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -6931,6 +7023,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 cartas-tcg-2</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 cartas-tcg-3</div>
 </body>
 </html>
