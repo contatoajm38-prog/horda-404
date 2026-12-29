@@ -1849,6 +1849,112 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
  #levelup .chip .icon{top:104px;width:46px;height:46px}}
 @media (prefers-reduced-motion:reduce){#levelup.enter .chip,#levelup .chip:hover .tcgFoil{animation:none!important}}
 
+
+/* ===== CARTAS TCG v2: menores + animacao pica ===== */
+#levelup{background:radial-gradient(ellipse at 50% 46%,rgba(24,14,64,.55),rgba(1,0,8,.93) 82%)!important;
+ overflow:hidden}
+#levelup.enter{animation:tcgBackdrop .8s ease-out both}
+@keyframes tcgBackdrop{from{filter:brightness(1.7) saturate(1.3)}to{filter:brightness(1) saturate(1)}}
+#levelup .screenTitle{font-size:clamp(26px,3.4vw,40px)!important;margin:0 0 2px;
+ text-shadow:0 0 26px rgba(252,238,10,.55),0 3px 14px #000}
+#levelup.enter .screenTitle{animation:tcgTitleIn .8s cubic-bezier(.16,1.45,.3,1) both}
+@keyframes tcgTitleIn{0%{opacity:0;transform:translateY(-34px) scale(1.35);letter-spacing:.7em;filter:blur(6px)}
+ 55%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none}}
+#levelup .screenSub{margin-bottom:18px}
+#chips{gap:30px;perspective:1600px;padding:10px 4px 26px}
+#levelup .chip{width:clamp(198px,20vw,234px);height:min(454px,60vh);border-radius:14px;
+ transition:box-shadow .3s ease,opacity .35s ease,filter .35s ease}
+#levelup .chip .tcgSeal{top:10px;left:10px;width:48px;height:54px}
+.tcgSeal b{font-size:23px}
+#levelup .chip .tcgCost{top:69px;left:12px;font-size:12.5px}
+#levelup .chip .tcgType{top:12px;padding:4px 12px 4px 16px;font-size:11.5px}
+#levelup .chip .icon{top:98px;right:12px;width:45px;height:45px;border-radius:10px}
+.tcgBody{padding:0 15px 12px;gap:6px}
+#levelup .chip h3{font-size:22.5px!important}
+.tcgTag{font-size:10.5px;padding:2px 8px}
+.tcgBox{padding:8px 10px 8px}
+#levelup .chip .effect{font-size:13px;margin:0 0 5px}
+#levelup .chip p{font-size:13px;line-height:1.4}
+.tcgSyn{font-size:11.5px;margin-top:6px;padding-top:6px}
+.tcgFoot{font-size:10.5px}
+/* foil holografico que segue a luz do mouse */
+.tcgFoil{inset:0;background:
+ radial-gradient(circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.34),transparent 42%),
+ linear-gradient(115deg,transparent 30%,rgba(255,0,229,.20) 44%,rgba(255,255,255,.30) 50%,rgba(0,229,255,.20) 56%,transparent 70%);
+ background-size:100% 100%,260% 100%;background-position:0 0,120% 0;mix-blend-mode:screen;
+ transition:opacity .3s ease}
+#levelup .chip:hover .tcgFoil{opacity:1;animation:tcgFoilHolo 1.1s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes tcgFoilHolo{to{background-position:0 0,-60% 0}}
+/* raio de luz pra rara/lendaria/cromatica */
+.tcgBeam{position:absolute;left:50%;bottom:96%;width:130%;height:340px;z-index:0;pointer-events:none;
+ transform:translateX(-50%) scaleY(0);transform-origin:bottom;opacity:0;
+ background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--rar,#ffd54f) 34%,transparent) 70%,transparent);
+ clip-path:polygon(42% 0,58% 0,88% 100%,12% 100%);filter:blur(3px)}
+#levelup.enter .chip.raro .tcgBeam,#levelup.enter .chip.lendario .tcgBeam,
+#levelup.enter .chip.cromatico .tcgBeam{animation:tcgBeamIn 1.5s cubic-bezier(.16,1,.3,1) both;
+ animation-delay:calc(var(--i,0)*.16s + .35s)}
+@keyframes tcgBeamIn{0%{opacity:0;transform:translateX(-50%) scaleY(0)}
+ 35%{opacity:1;transform:translateX(-50%) scaleY(1)}100%{opacity:.6;transform:translateX(-50%) scaleY(1)}}
+/* fagulhas na cor da familia */
+.tcgSparks{position:absolute;inset:0;z-index:3;pointer-events:none}
+.tcgSparks i{position:absolute;left:50%;top:58%;width:7px;height:7px;border-radius:50%;
+ background:var(--fam,#19d7f2);box-shadow:0 0 10px var(--fam,#19d7f2),0 0 22px var(--fam,#19d7f2);
+ opacity:0}
+#levelup.enter .tcgSparks i{animation:tcgSpark 1s cubic-bezier(.16,.84,.3,1) both;
+ animation-delay:calc(var(--i,0)*.16s + .5s)}
+.tcgSparks i:nth-child(1){--dx:-120px;--dy:-190px}.tcgSparks i:nth-child(2){--dx:-70px;--dy:-240px}
+.tcgSparks i:nth-child(3){--dx:-20px;--dy:-270px}.tcgSparks i:nth-child(4){--dx:35px;--dy:-255px}
+.tcgSparks i:nth-child(5){--dx:85px;--dy:-225px}.tcgSparks i:nth-child(6){--dx:130px;--dy:-170px}
+.tcgSparks i:nth-child(7){--dx:-150px;--dy:-90px}.tcgSparks i:nth-child(8){--dx:155px;--dy:-80px}
+.tcgSparks i:nth-child(9){--dx:-105px;--dy:-300px}.tcgSparks i:nth-child(10){--dx:110px;--dy:-295px}
+.tcgSparks i:nth-child(11){--dx:0px;--dy:-320px}.tcgSparks i:nth-child(12){--dx:-45px;--dy:-210px}
+@keyframes tcgSpark{0%{opacity:0;transform:translate(0,0) scale(1.4)}
+ 18%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.25)}}
+/* entrada cinematografica: trajetoria + flip + overshoot elastico */
+#levelup.enter .chip{animation:tcgIn2 1s cubic-bezier(.16,1.38,.3,1) backwards;
+ animation-delay:calc(var(--i,0)*.16s)}
+@keyframes tcgIn2{
+ 0%{opacity:0;transform:translateY(230px) translateX(calc((var(--i,0) - 1)*-90px)) rotateY(96deg) rotateZ(-7deg) scale(.78);filter:brightness(2.2)}
+ 42%{opacity:1;filter:brightness(1.35)}
+ 58%{transform:translateY(-26px) rotateY(-14deg) rotateZ(2deg) scale(1.045);filter:brightness(1.12)}
+ 76%{transform:translateY(7px) rotateY(6deg) rotateZ(-.6deg) scale(.995)}
+ 100%{opacity:1;transform:translateY(0) rotateY(0) rotateZ(0) scale(1);filter:brightness(1)}}
+#levelup.enter .chip.infected{animation:tcgIn2 1s cubic-bezier(.16,1.38,.3,1) backwards,
+ tcgInfectGlitch 1.15s steps(2,end) 1.15s infinite;animation-delay:calc(var(--i,0)*.16s),1.15s}
+@keyframes tcgInfectGlitch{
+ 0%,86%,100%{filter:none}
+ 88%{filter:hue-rotate(38deg) saturate(1.8);transform:translateX(-3px) skewX(-2deg)}
+ 92%{filter:hue-rotate(-30deg);transform:translateX(3px) skewX(2deg)}
+ 96%{filter:brightness(1.5);transform:translateX(-1px)}}
+#levelup .chip:hover{box-shadow:0 40px 84px rgba(0,0,0,.85),
+ 0 0 58px color-mix(in srgb,var(--fam,#19d7f2) 78%,transparent),
+ inset 0 0 0 1px rgba(255,255,255,.22)}
+/* escolha: explosao de brilho + voo pro HUD */
+.tcgBurst{position:absolute;inset:-6px;z-index:4;pointer-events:none;border-radius:18px;opacity:0;
+ border:3px solid var(--fam,#19d7f2);box-shadow:0 0 44px var(--fam,#19d7f2),inset 0 0 44px var(--fam,#19d7f2)}
+#chips.picking .chip.chosen .tcgBurst{animation:tcgBurstRing .75s cubic-bezier(.16,.84,.3,1) both}
+@keyframes tcgBurstRing{0%{opacity:1;transform:scale(.96)}100%{opacity:0;transform:scale(1.34)}}
+#chips.picking .chip.chosen .tcgSparks i{animation:tcgSpark 1s cubic-bezier(.16,.84,.3,1) both}
+#chips.picking .chip:not(.chosen){opacity:0;filter:blur(3px) brightness(.6);
+ transform:translateY(90px) rotateY(-52deg) rotateZ(4deg) scale(.86)!important;
+ transition:all .5s cubic-bezier(.55,0,.85,.36)}
+#chips.picking .chip.chosen{animation:tcgPick2 .85s cubic-bezier(.3,.7,.3,1) forwards;z-index:6}
+@keyframes tcgPick2{
+ 0%{transform:translateY(-16px) scale(1.05);filter:brightness(1.25)}
+ 34%{transform:translateY(-34px) scale(1.17) rotateY(-6deg);filter:brightness(1.75)}
+ 52%{transform:translateY(-26px) scale(1.12) rotateY(4deg);filter:brightness(1.45)}
+ 100%{transform:translate(-36vw,-30vh) scale(.14) rotateZ(-10deg);opacity:0;filter:brightness(2)}}
+@media (max-height:820px){#levelup .chip{height:min(420px,62vh);width:clamp(190px,21vw,222px)}
+ #levelup .chip h3{font-size:20px!important}#levelup .chip p{font-size:12.5px}
+ #levelup .chip .icon{top:92px;width:42px;height:42px}
+ #levelup .screenSub{margin-bottom:12px}}
+@media (prefers-reduced-motion:reduce){
+ #levelup.enter,#levelup.enter .screenTitle,#levelup.enter .chip,#levelup.enter .chip.infected,
+ #levelup.enter .tcgSparks i,#levelup .chip:hover .tcgFoil,.tcgBeam,
+ #chips.picking .chip.chosen,#chips.picking .chip.chosen .tcgBurst,
+ #chips.picking .chip.chosen .tcgSparks i{animation:none!important}
+ #chips.picking .chip:not(.chosen){transition:none}}
+
 </style>
 </head>
 <body>
@@ -4851,7 +4957,7 @@ function openLevelUp(announce=true,forcedOffers=null){
       <div class="tcgCost">☣ +${fmtBR(pv.cost,1)}%</div>
       <div class="tcgType">${infected?"☣ INFECTADA":"APRIMORAMENTO"}</div>
       <div class="icon">${aiIcon("chip_"+o.chip.id)}</div>
-      <div class="tcgFoil"></div>
+      <div class="tcgBeam"></div><div class="tcgFoil"></div><div class="tcgSparks">${"<i></i>".repeat(12)}</div><div class="tcgBurst"></div>
       <div class="tcgBody">
         <h3>${o.chip.name}</h3>
         <div class="tcgTags"><span class="tcgTag">${famInfo.icon} ${famInfo.name}</span>
@@ -4867,11 +4973,13 @@ function openLevelUp(announce=true,forcedOffers=null){
       </div>`;
     div.onmousemove=e=>{ if(box.classList.contains("picking"))return;
       const r=div.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-      div.style.transform=`translateY(-14px) scale(1.035) rotateY(${x*13}deg) rotateX(${-y*11}deg)`; };
+      div.style.setProperty("--mx",((x+.5)*100)+"%"); div.style.setProperty("--my",((y+.5)*100)+"%");
+      div.style.transform=`translateY(-19px) scale(1.06) rotateY(${x*17}deg) rotateX(${-y*14}deg)`; };
     div.onmouseleave=()=>{ div.style.transform=""; };
     div.onclick=e=>{ if(e.button!==0||box.classList.contains("picking"))return;
       box.classList.add("picking"); div.classList.add("chosen");
       AudioSys.init();AudioSys.sfx("chip");
+      if(o.rarity>=3||infected)setTimeout(()=>AudioSys.sfx("levelup"),240);
       setTimeout(()=>{ box.classList.remove("picking");
       const critBefore=p.crit;
       o.chip.apply(p,o.rarity);
@@ -4901,7 +5009,7 @@ function openLevelUp(announce=true,forcedOffers=null){
         if(G._critCapNotice){ G._critCapNotice=false;
           showBanner("✦ CRÍTICO 100% — DANO CRÍTICO DESBLOQUEADO!",3200);
           toast("Recompensa: cartas de DANO CRÍTICO entraram no pool; chance crítica saiu.",4200);
-          AudioSys.sfx("levelup"); } } },430); };
+          AudioSys.sfx("levelup"); } } },820); };
     box.appendChild(div); });
 }
 function openLevelUpForce(){ G.state="playing"; openLevelUp(false); } /* lote: sem repetir a fala */
@@ -6823,6 +6931,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 cartas-tcg</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 cartas-tcg-2</div>
 </body>
 </html>
