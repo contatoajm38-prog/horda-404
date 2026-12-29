@@ -2566,6 +2566,19 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
 #menuMonitorScreen .menuTop{left:7%!important;top:84%!important;width:86%!important}
 #menuMonitorScreen .menuPlaque{font-size:calc(var(--sw)*.0105)!important}
 @media (prefers-reduced-motion:reduce){#menuMonitorGlass{animation:none!important}}
+
+/* ===== MENU SEM EMENDA (2026-12-29) =====
+   Plano da tela do monitor funde com a imagem nas bordas:
+   sem faixa vertical de cor cortada dentro do monitor. */
+#menuMonitorScreen,#menuMonitorGlass{
+  -webkit-mask-image:
+    linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%),
+    linear-gradient(180deg,transparent 0,#000 5%,#000 95%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:
+    linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%),
+    linear-gradient(180deg,transparent 0,#000 5%,#000 95%,transparent 100%);
+  mask-composite:intersect}
 </style>
 </head>
 <body>
@@ -10046,6 +10059,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 proporcao-real</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 menu-sem-emenda</div>
 </body>
 </html>
