@@ -4552,139 +4552,191 @@ function drawBarrierRipples(){
 /* chão com identidade por distrito (modelos praca-404 / mercado-
    estacionamento / galpao): fonte e canteiros na praça, vagas desenhadas
    no estacionamento, pátio de carga nos galpões. Pintura discreta. */
+/* ===== CHAO UNICO (2026-12-29, print do Alisson: "a rua e um retalho
+   de coisas... esse azul embaixo da casa... virar 1 coisa so") =====
+   Um material so, desenhado em geometria: base da quarentena, asfalto,
+   calcada e lote na mesma familia neutra, desgaste sutil em coordenada
+   de mundo atravessando tudo sem emenda. Sem tile chao_a/b (era a placa
+   azul/roxa embaixo da casa), sem modulo de asfalto recortado (grade de
+   celula + faixa cortada na borda), sem placa de cruzamento. */
+const CHAO={base:"#282c33",asfalto:"#23262d",calcada:"#2e323a",
+  lote:"#2a2e35",guia:"rgba(196,206,220,.11)",
+  amarela:"rgba(216,172,30,.88)",branca:"rgba(222,230,240,.42)",
+  borda:"rgba(222,230,240,.18)"};
+function chaoClipQuarentena(){
+  const q=QUARANTINE;
+  const c=[[q.minX,q.minY],[q.maxX,q.minY],[q.maxX,q.maxY],[q.minX,q.maxY]]
+    .map(([x,y])=>w2s(x,y));
+  ctx.beginPath();ctx.moveTo(c[0][0],c[0][1]);
+  for(let i=1;i<4;i++)ctx.lineTo(c[i][0],c[i][1]);
+  ctx.closePath();ctx.clip(); }
 function drawDistrictGround(bx,by,x0,y0,bs){
   const distrito=cityBlockType(bx,by);
-  if(distrito==="P"){
+  if(distrito==="P"){ /* praca no mesmo material: pedra + canteiro mudo */
     for(const [cx,cy] of [[198,198],[402,198],[402,402],[198,402]]){
-      isoPoly(x0+cx-52,y0+cy-52,104,104,"rgba(24,44,34,.85)",
-        "rgba(120,160,140,.35)",0,1.4);
-      isoPoly(x0+cx-42,y0+cy-42,84,84,"rgba(34,64,46,.9)",null); }
-    isoPoly(x0+196,y0+196,208,208,"rgba(44,58,82,.95)",
-      "rgba(120,200,230,.5)",0,1.8);
-    isoPoly(x0+216,y0+216,168,168,"rgba(30,48,70,.95)",
-      "rgba(80,220,255,.55)",0,1.6);
-    isoPoly(x0+240,y0+240,120,120,"rgba(52,68,92,.95)",
-      "rgba(150,230,255,.6)",0,1.6);
-    { const [tcx,tcy]=w2s(x0+300,y0+300);
-      const tg=ctx.createRadialGradient(tcx,tcy,6,tcx,tcy,150);
-      tg.addColorStop(0,"rgba(80,220,255,.30)");
-      tg.addColorStop(1,"rgba(80,220,255,0)");
-      ctx.fillStyle=tg;ctx.beginPath();
-      ctx.ellipse(tcx,tcy,150,88,0,0,TAU);ctx.fill(); }
+      isoPoly(x0+cx-52,y0+cy-52,104,104,"rgba(36,48,40,.88)",
+        "rgba(150,175,160,.28)",0,1.4);
+      isoPoly(x0+cx-42,y0+cy-42,84,84,"rgba(44,60,48,.9)",null); }
+    isoPoly(x0+196,y0+196,208,208,"#2e333c","rgba(150,200,225,.35)",0,1.8);
+    isoPoly(x0+216,y0+216,168,168,"#2a2f37","rgba(120,220,255,.35)",0,1.6);
+    isoPoly(x0+240,y0+240,120,120,"#31363f","rgba(160,230,255,.4)",0,1.6);
+    const [tcx,tcy]=w2s(x0+300,y0+300);
+    const tg=ctx.createRadialGradient(tcx,tcy,6,tcx,tcy,150);
+    tg.addColorStop(0,"rgba(80,220,255,.22)");
+    tg.addColorStop(1,"rgba(80,220,255,0)");
+    ctx.fillStyle=tg;ctx.beginPath();
+    ctx.ellipse(tcx,tcy,150,88,0,0,TAU);ctx.fill();
+  } else if(distrito==="E"){ /* vagas no mesmo lote, sem placa azul */
+    ctx.strokeStyle="rgba(222,230,240,.30)";ctx.lineWidth=2.4;
+    for(const ry of [198,402]){
+      for(let i=0;i<=6;i++){ const lx=x0+165+i*45;
+        const [ax,ay]=w2s(lx,y0+ry-34),[bx2,by2]=w2s(lx,y0+ry+34);
+        ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx2,by2);ctx.stroke(); }
+      const back=ry<300?ry-34:ry+34;
+      const [ax,ay]=w2s(x0+165,y0+back),[bx2,by2]=w2s(x0+435,y0+back);
+      ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx2,by2);ctx.stroke(); }
   }
-  /* E/F/A/H/M: o desenho do uso mora no chao Blockbench do atlas
-     (vagas, gramado/linhas, canteiros, lotes, patio) */
 }
 function drawGround(){
   const vb=viewBoundsRaw(0);
   ctx.fillStyle="#0A0F1E";ctx.fillRect(vb.x0,vb.y0,vb.x1-vb.x0,vb.y1-vb.y0); /* fog fora da area */
-  const v=visibleCells(340);
+  const v=visibleCells(340), q=QUARANTINE;
+  ctx.save(); chaoClipQuarentena();
+  /* superficie unica da cidade inteira */
+  isoPoly(q.minX,q.minY,q.maxX-q.minX,q.maxY-q.minY,CHAO.base,null);
+  /* pistas: bandas continuas nos dois eixos, cruzamento e o mesmo
+     asfalto (sem placa de tom diferente) */
+  for(let bx=v.bx0;bx<=v.bx1+1;bx++)
+    isoPoly(bx*BLOCK-ROAD_HALF,q.minY,2*ROAD_HALF,q.maxY-q.minY,CHAO.asfalto,null);
+  for(let by=v.by0;by<=v.by1+1;by++)
+    isoPoly(q.minX,by*BLOCK-ROAD_HALF,q.maxX-q.minX,2*ROAD_HALF,CHAO.asfalto,null);
   for(let bx=v.bx0;bx<=v.bx1;bx++)for(let by=v.by0;by<=v.by1;by++){
-    /* fora da quarentena nao existe cidade: so fog (drawOutsideDim) */
     if(bx<-4||bx>7||by<-4||by>7)continue;
     const x0=bx*BLOCK,y0=by*BLOCK,bs=blockBuildings(bx,by);
-    if(mapAtlasReady){ /* chão Blockbench: módulo por quarteirão */
-      const distrito=cityBlockType(bx,by);
-      const gs=MAP_META[{P:"chao_praca",
-        E:"chao_estacionamento"}[distrito]||(((bx+by)&1)?"chao_b":"chao_a")];
-      const [ccx,ccy]=w2s(x0+300,y0+300), gk=(1200*IX)/gs[6];
-      /* chão em tamanho quase nativo do atlas: sem smoothing aqui
-         (bilinear no tile grande custava FPS; sprite/prédio seguem
-         com smoothing e nítidos) */
-      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
-      ctx.drawImage(mapAtlas,gs[0],gs[1],gs[2],gs[3],
-        ccx-gs[4]*gk,ccy-gs[5]*gk,gs[2]*gk,gs[3]*gk);
-      /* detalhe do chão por cima do tile: grão fino de asfalto nas
-         avenidas + juntas discretas da calçada + variação de tom do
-         quarteirão (determinístico por hash; sem placa, sem emenda) */
-      { const tom=hash2(bx,by,310);
-        if(tom<.5){ const [gx,gy]=w2s(x0+300,y0+300);
-          const gr=ctx.createRadialGradient(gx,gy,40,gx,gy,430);
-          gr.addColorStop(0,tom<.25?"rgba(70,90,130,.10)":"rgba(6,10,20,.16)");
-          gr.addColorStop(1,"rgba(0,0,0,0)"); ctx.fillStyle=gr;
-          ctx.beginPath();ctx.ellipse(gx,gy,430,265,0,0,TAU);ctx.fill(); }
-        ctx.fillStyle="rgba(190,210,235,.16)";
-        for(let i=0;i<46;i++){ const px=x0+hash2(bx,by,320+i)*BLOCK,
-            py=y0+hash2(bx,by,380+i)*BLOCK;
-          if(px>x0+140&&px<x0+460&&py>y0+140&&py<y0+460)continue;
-          const [sx2,sy2]=w2s(px,py); if(!inViewRaw(sx2,sy2,8))continue;
-          ctx.fillRect(sx2,sy2,1.6,1.1); }
-        ctx.fillStyle="rgba(8,12,22,.35)";
-        for(let i=0;i<26;i++){ const px=x0+hash2(bx,by,440+i)*BLOCK,
-            py=y0+hash2(bx,by,500+i)*BLOCK;
-          if(px>x0+140&&px<x0+460&&py>y0+140&&py<y0+460)continue;
-          const [sx2,sy2]=w2s(px,py); if(!inViewRaw(sx2,sy2,8))continue;
-          ctx.fillRect(sx2,sy2,2.2,1.4); }
-        /* sem juntas retangulares do miolo (terreno marcado fora) */
-        /* cortes transversais da calçada a cada ~75u */
-        ctx.strokeStyle="rgba(140,165,200,.10)";
-        for(let i=1;i<4;i++){ const t=ROAD_HALF+i*75;
-          for(const [ax,ay,bx2,by2] of [[x0+t,y0+ROAD_HALF,x0+t,y0+WALK_EDGE],
-              [x0+t,y0+BLOCK-WALK_EDGE,x0+t,y0+BLOCK-ROAD_HALF],
-              [x0+ROAD_HALF,y0+t,x0+WALK_EDGE,y0+t],
-              [x0+BLOCK-WALK_EDGE,y0+t,x0+BLOCK-ROAD_HALF,y0+t]]){
-            const [s1x,s1y]=w2s(ax,ay),[s2x,s2y]=w2s(bx2,by2);
-            ctx.beginPath();ctx.moveTo(s1x,s1y);ctx.lineTo(s2x,s2y);ctx.stroke(); } }
-      }
-      drawDistrictGround(bx,by,x0,y0,bs);
-      /* sombra projetada + contato continuam por prédio */
-      /* sombra dos prédios: elipse suave, nunca placa retangular */
-      for(const b of bs){
-        const [bcx,bcy]=w2s(b.x+b.w/2+16,b.y+b.d/2+11);
-        const rx=(b.w+b.d)*IX*.58, ry=rx*.42;
-        const g=ctx.createRadialGradient(bcx,bcy,4,bcx,bcy,rx);
-        g.addColorStop(0,"rgba(4,7,12,.34)"); g.addColorStop(.72,"rgba(4,7,12,.18)");
-        g.addColorStop(1,"rgba(4,7,12,0)");
-        ctx.fillStyle=g; ctx.beginPath();
-        ctx.ellipse(bcx,bcy,rx,ry,0,0,TAU); ctx.fill(); }
-    } else {
-    /* manchas de asfalto um tom acima, nas avenidas ao redor */
+    /* calcada (transicao fina) + lote no mesmo material: o que aparece
+       em volta da estrutura e chao da cidade, nunca placa azul */
+    isoPoly(x0+ROAD_HALF,y0+ROAD_HALF,BLOCK-2*ROAD_HALF,BLOCK-2*ROAD_HALF,CHAO.calcada,null);
+    isoPoly(x0+WALK_EDGE,y0+WALK_EDGE,BLOCK-2*WALK_EDGE,BLOCK-2*WALK_EDGE,CHAO.lote,null);
+    /* guia fina e continua no perimetro, esquinas fechadas */
+    const g0=ROAD_HALF-2,g1=BLOCK-ROAD_HALF-2,gl=BLOCK-2*ROAD_HALF+4;
+    isoPoly(x0+g0,y0+g0,gl,4,CHAO.guia,null);
+    isoPoly(x0+g0,y0+g1,gl,4,CHAO.guia,null);
+    isoPoly(x0+g0,y0+g0,4,gl,CHAO.guia,null);
+    isoPoly(x0+g1,y0+g0,4,gl,CHAO.guia,null);
+    /* juntas da calcada bem discretas */
+    ctx.strokeStyle="rgba(10,12,16,.16)";ctx.lineWidth=1;
+    for(let i=1;i<4;i++){ const t=ROAD_HALF+i*85;
+      for(const [ax,ay,cx,cy] of [[x0+t,y0+ROAD_HALF,x0+t,y0+WALK_EDGE],
+          [x0+t,y0+BLOCK-WALK_EDGE,x0+t,y0+BLOCK-ROAD_HALF],
+          [x0+ROAD_HALF,y0+t,x0+WALK_EDGE,y0+t],
+          [x0+BLOCK-WALK_EDGE,y0+t,x0+BLOCK-ROAD_HALF,y0+t]]){
+        const [s1x,s1y]=w2s(ax,ay),[s2x,s2y]=w2s(cx,cy);
+        ctx.beginPath();ctx.moveTo(s1x,s1y);ctx.lineTo(s2x,s2y);ctx.stroke(); } }
+    /* desgaste sutil em coordenada de mundo: manchas neutras e grao
+       atravessando rua/calcada/lote, sem emenda de tile */
     for(let i=0;i<2;i++){
-      const px=x0+(hash2(bx,by,20+i)-.5)*210, py=y0+hash2(bx,by,30+i)*BLOCK;
-      const [sx,sy]=w2s(px,py); if(!inViewRaw(sx,sy,60))continue;
-      ctx.fillStyle="rgba(18,22,30,.75)";ctx.beginPath();
-      ctx.ellipse(sx,sy,34+hash2(bx,by,40+i)*30,15+hash2(bx,by,50+i)*12,0,0,TAU);ctx.fill(); }
-    /* calçada elevada: lateral do meio-fio + topo */
-    isoPoly(x0+ROAD_HALF,y0+ROAD_HALF,BLOCK-2*ROAD_HALF,BLOCK-2*ROAD_HALF,
-      "#13171F",null,5);
-    isoPoly(x0+ROAD_HALF,y0+ROAD_HALF,BLOCK-2*ROAD_HALF,BLOCK-2*ROAD_HALF,
-      "#1C222D","#0D1016",0,2);
-    isoPoly(x0+ROAD_HALF+11,y0+ROAD_HALF+11,BLOCK-2*(ROAD_HALF+11),BLOCK-2*(ROAD_HALF+11),
-      null,"rgba(59,70,89,.5)");
-    /* piso do miolo (becos/praça) */
-    isoPoly(x0+WALK_EDGE-6,y0+WALK_EDGE-6,BLOCK-2*(WALK_EDGE-6),BLOCK-2*(WALK_EDGE-6),
-      bs.length?"#161C26":"#1A212E",null);
-    if(!bs.length){ /* praça: canteiro */
-      isoPoly(x0+252,y0+252,96,96,"#18241E","rgba(59,70,89,.6)"); }
-    /* sombra projetada diagonal + sombra de contato na base (peso) */
+      const px=x0+hash2(bx,by,610+i)*BLOCK, py=y0+hash2(bx,by,620+i)*BLOCK;
+      const [sx,sy]=w2s(px,py); if(!inViewRaw(sx,sy,220))continue;
+      const rx=(90+hash2(bx,by,630+i)*110)*IX, ry=rx*.62;
+      const gr=ctx.createRadialGradient(sx,sy,4,sx,sy,rx);
+      const tom=i?"rgba(255,255,255,.028)":"rgba(0,0,0,.07)";
+      gr.addColorStop(0,tom); gr.addColorStop(1,"rgba(0,0,0,0)");
+      ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(sx,sy,rx,ry,0,0,TAU);ctx.fill(); }
+    ctx.fillStyle="rgba(220,228,240,.07)";
+    for(let i=0;i<54;i++){ const px=x0+hash2(bx,by,640+i)*BLOCK,
+        py=y0+hash2(bx,by,720+i)*BLOCK;
+      const [sx,sy]=w2s(px,py); if(!inViewRaw(sx,sy,6))continue;
+      ctx.fillRect(sx,sy,1.5,1); }
+    ctx.fillStyle="rgba(0,0,0,.16)";
+    for(let i=0;i<34;i++){ const px=x0+hash2(bx,by,800+i)*BLOCK,
+        py=y0+hash2(bx,by,880+i)*BLOCK;
+      const [sx,sy]=w2s(px,py); if(!inViewRaw(sx,sy,6))continue;
+      ctx.fillRect(sx,sy,2,1.3); }
+    drawDistrictGround(bx,by,x0,y0,bs);
+    /* sombra de contato suave e neutra sob a estrutura */
     for(const b of bs){
-      const [bcx,bcy]=w2s(b.x+b.w/2+16,b.y+b.d/2+11);
-      const rx=(b.w+b.d)*IX*.58, ry=rx*.42;
+      if(b.tipo==="carro")continue;
+      const [bcx,bcy]=w2s(b.x+b.w/2+14,b.y+b.d/2+10);
+      const rx=(b.w+b.d)*IX*.52, ry=rx*.40;
       const g=ctx.createRadialGradient(bcx,bcy,4,bcx,bcy,rx);
-      g.addColorStop(0,"rgba(4,7,12,.34)"); g.addColorStop(.72,"rgba(4,7,12,.18)");
-      g.addColorStop(1,"rgba(4,7,12,0)");
+      g.addColorStop(0,"rgba(0,0,0,.26)"); g.addColorStop(.72,"rgba(0,0,0,.12)");
+      g.addColorStop(1,"rgba(0,0,0,0)");
       ctx.fillStyle=g; ctx.beginPath();
       ctx.ellipse(bcx,bcy,rx,ry,0,0,TAU); ctx.fill(); }
-    /* poça rara na avenida: escura, reflexo fosco discreto */
-    if(hash2(bx,by,60)<.4){
-      const px=x0+(hash2(bx,by,61)-.5)*180, py=y0+hash2(bx,by,62)*BLOCK;
-      const [sx,sy]=w2s(px,py);
-      if(inViewRaw(sx,sy,50)){
-        const rx=17+hash2(bx,by,63)*13;
-        const c=hash2(bx,by,64)<.6?"74,107,130":"122,99,64";
-        ctx.fillStyle="rgba(9,11,15,.72)";ctx.beginPath();
-        ctx.ellipse(sx,sy,rx,rx*.5,0,0,TAU);ctx.fill();
-        ctx.strokeStyle=`rgba(${c},.4)`;ctx.lineWidth=1.2;ctx.beginPath();
-        const a0=hash2(bx,by,65)*TAU;
-        ctx.ellipse(sx,sy,rx,rx*.5,0,a0,a0+1.7);ctx.stroke();
-        ctx.strokeStyle=`rgba(${c},.28)`;ctx.beginPath();
-        ctx.moveTo(sx-rx*.45,sy+1);ctx.lineTo(sx+rx*.35,sy+1);ctx.stroke(); } }
+  }
+  ctx.restore();
+  drawStreetMarkings(v);
+}
+function drawStreetMarkings(v){
+  /* Pintura sobre o chao unico: amarela dupla continua (avenida e
+     secundaria), interrompida so no cruzamento/zebra; zebra so nos
+     cruzamentos grandes; pare local x secundaria; bueiro raro. */
+  const quad=(x,y,w,d,fill)=>{ const [qx,qy]=w2s(x+w/2,y+d/2);
+    if(inViewRaw(qx,qy,340))isoPoly(x,y,w,d,fill,null); };
+  const grande=(bx,by)=>{ const cv=roadClassV(bx),ch=roadClassH(by);
+    return (cv==="avenida"&&ch!=="local")||(ch==="avenida"&&cv!=="local"); };
+  ctx.save(); chaoClipQuarentena();
+  /* trechos verticais */
+  for(let bx=v.bx0;bx<=v.bx1+1;bx++)for(let by=v.by0;by<=v.by1;by++){
+    const cv=roadClassV(bx),cx=bx*BLOCK,y0=by*BLOCK;
+    if(cv!=="local"){
+      const t0=grande(bx,by)?212:138;
+      const t1=BLOCK-(grande(bx,by+1)?212:138);
+      if(t1>t0){ quad(cx-11.5,y0+t0,5,t1-t0,CHAO.amarela);
+        quad(cx+6.5,y0+t0,5,t1-t0,CHAO.amarela);
+        if(cv==="avenida"){ quad(cx-114,y0+t0,4,t1-t0,CHAO.borda);
+          quad(cx+110,y0+t0,4,t1-t0,CHAO.borda); } }
+    }
+    /* bueiro raro, mesma regra de antes (26 no mapa) */
+    const [sx,sy]=w2s(cx+117,y0+382);
+    if(cv!=="avenida"&&(bx*7+by*11)%5===0
+       &&insideQuarantine(cx+117,y0+382,-60)
+       &&inViewRaw(sx,sy,50)){ ctx.fillStyle="rgba(8,10,14,.88)";
+      ctx.beginPath();ctx.ellipse(sx,sy,14,8.5,0,0,TAU);ctx.fill();
+      ctx.strokeStyle="rgba(175,188,205,.45)";ctx.lineWidth=1.8;
+      ctx.beginPath();ctx.ellipse(sx,sy,14,8.5,0,0,TAU);ctx.stroke();
+      ctx.strokeStyle="rgba(175,188,205,.34)";ctx.lineWidth=1.4;
+      for(let i=-2;i<=2;i++){ ctx.beginPath();
+        ctx.moveTo(sx+i*5-2.5,sy-3.4+Math.abs(i));
+        ctx.lineTo(sx+i*5+2.5,sy+3.4-Math.abs(i));ctx.stroke(); } }
+  }
+  /* trechos horizontais */
+  for(let by=v.by0;by<=v.by1+1;by++)for(let bx=v.bx0;bx<=v.bx1;bx++){
+    const ch=roadClassH(by),cy=by*BLOCK,x0=bx*BLOCK;
+    if(ch!=="local"){
+      const t0=grande(bx,by)?212:138;
+      const t1=BLOCK-(grande(bx+1,by)?212:138);
+      if(t1>t0){ quad(x0+t0,cy-11.5,t1-t0,5,CHAO.amarela);
+        quad(x0+t0,cy+6.5,t1-t0,5,CHAO.amarela);
+        if(ch==="avenida"){ quad(x0+t0,cy-114,t1-t0,4,CHAO.borda);
+          quad(x0+t0,cy+110,t1-t0,4,CHAO.borda); } }
     }
   }
-  drawStreetMarkings(v);
-  /* sem placas no chão e sem poça de luz solta (pedidos do Alisson):
-     o reflexo neon molhado mora embaixo de cada letreiro/vitrine
-     (drawBuilding), não em elipse colorida espalhada pela avenida */
+  /* cruzamentos: zebra 4 bracos so no grande; pare so local x secundaria */
+  for(let bx=v.bx0;bx<=v.bx1+1;bx++)for(let by=v.by0;by<=v.by1+1;by++){
+    const cx=bx*BLOCK,cy=by*BLOCK;
+    const [sx,sy]=w2s(cx,cy); if(!inViewRaw(sx,sy,480))continue;
+    if(grande(bx,by)){
+      for(let i=0;i<7;i++){ const off=-108+i*32;
+        quad(cx+off,cy+140,18,60,CHAO.branca);   /* braco sul */
+        quad(cx+off,cy-200,18,60,CHAO.branca);   /* braco norte */
+        quad(cx+140,cy+off,60,18,CHAO.branca);   /* braco leste */
+        quad(cx-200,cy+off,60,18,CHAO.branca); } /* braco oeste */
+      /* retencao fora da zebra */
+      quad(cx-112,cy+208,224,5,CHAO.branca);
+      quad(cx-112,cy-213,224,5,CHAO.branca);
+      quad(cx+208,cy-112,5,224,CHAO.branca);
+      quad(cx-213,cy-112,5,224,CHAO.branca);
+    }
+    const cv=roadClassV(bx),ch=roadClassH(by);
+    if(cv==="local"&&ch==="secundaria"){
+      quad(cx+8,cy+136,96,6,CHAO.branca);
+      quad(cx-104,cy-142,96,6,CHAO.branca); }
+    if(ch==="local"&&cv==="secundaria"){
+      quad(cx+136,cy-104,6,96,CHAO.branca);
+      quad(cx-142,cy+8,6,96,CHAO.branca); }
+  }
+  ctx.restore();
 }
 /* sem postes de luz (reprovados pelo Alisson em 2026-12-27 — não
    reintroduzir sem ele pedir): a luz da cidade vem de letreiros,
@@ -9432,6 +9484,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 rua-certa-cidade-cheia</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 chao-unico</div>
 </body>
 </html>
