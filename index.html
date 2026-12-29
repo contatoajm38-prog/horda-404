@@ -4146,7 +4146,8 @@ function blockBuildings(bx,by){
     /* PROPORCAO REAL (2026-12-29): nunca esticar o modelo aprovado
        p/ 320x320 (blocao deformado, parede lisa gigante). Predio no
        aspecto natural do .bbmodel; terreno completo COMPONDO com
-       quintal/patio/doca/beco murado (entidade "lote"). Frente sul
+       quintal murado (moradia) / patio-doca-beco aberto (comercio,
+       entidade "lote"). Frente sul
        = flip + troca w/d (aspecto 1/asp, sem deformar); frente
        leste = aspecto original. Altura compensa (w+d) p/ o sprite
        nao achatar na vertical (ky constante). */
@@ -4160,16 +4161,17 @@ function blockBuildings(bx,by){
       izakaya:"beco","torre-neon":"jardim"};
     const asp=ASP[tipo]||1;
     const hReal=(ww,dd,ref)=>Math.round(h+((ww+dd)-ref)*IY);
-    /* MURO DE CASA (2026-12-29): moradia murada nos 4 lados com um
-       portaozinho na frente; comercio sem muro na frente (vitrine
-       aberta), lote so com fechamento lateral. */
+    /* MURO SO DE CASA (2026-12-29): moradia murada nos 4 lados com
+       um portaozinho na frente (aprovado). Estabelecimento SEM
+       muro nenhum — frente, lateral e fundo abertos pra calcada;
+       patio/doca/beco/jardim e so chao/uso, sem fechamento e sem
+       colisao (nada de parede invisivel onde o muro estava). */
     const moradia=["casa","casa-quintal","terrea","sobrado"]
       .includes(tipo);
     const frenteSul=tipo==="sobrado"||H2(61)<.65;
     const lote=(dx,dy,ww,dd)=>mk("lote",dx,dy,ww,dd,22,
       {render:"lote",uso:USO_LOTE[tipo]||"quintal",semLOS:true,
-       flip:false,
-       muroLado:moradia?"nenhum":(frenteSul?"leste":"sul")});
+       semColisao:!moradia,flip:false,muroLado:"nenhum"});
     if(tipo==="sobrado"){
       /* 2 unidades reais 242x160 (frente sul) + quintal lateral */
       const hu=hReal(242,160,480);
@@ -7756,14 +7758,16 @@ function buildingCanvasProcedural(b){
   g.moveTo(P[1][0],P[1][1]);g.lineTo(P[1][0],P[1][1]-b.h);g.stroke();
   b._cv=cv; return cv;
 }
-/* lote composto (proporcao real): quintal/patio/doca/beco murado
-   preenchendo o terreno sem esticar o predio. Cache 1x por lote. */
+/* lote composto (proporcao real): quintal de moradia / patio, doca,
+   beco e jardim de comercio ABERTOS (sem muro, sem cerca, sem
+   fechamento — so chao/uso) preenchendo o terreno sem esticar o
+   predio. Cache 1x por lote. */
 function loteCanvas(b){
   if(b._cv)return b._cv;
   const P=[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.d],[b.x,b.y+b.d]]
     .map(([a,bb])=>proj(a,bb));
-  const SS=2, wallH=b.uso==="patio"?13:21;
-  const minX=P[3][0]-4,maxX=P[1][0]+4,minY=P[0][1]-wallH-8,maxY=P[2][1]+4;
+  const SS=2;
+  const minX=P[3][0]-4,maxX=P[1][0]+4,minY=P[0][1]-8,maxY=P[2][1]+4;
   const cv=document.createElement("canvas");
   cv.width=Math.ceil((maxX-minX)*SS); cv.height=Math.ceil((maxY-minY)*SS);
   const g=cv.getContext("2d"); g.scale(SS,SS); g.translate(-minX,-minY);
@@ -7837,24 +7841,8 @@ function loteCanvas(b){
     const up=(p)=>[p[0],p[1]-sz*.62];
     poly([D,C,up(C),up(D)],"#4a3d2c"); poly([C,B,up(B),up(C)],"#3a3023");
     poly([up(A),up(B),up(C),up(D)],"#5d4c36"); }
-  /* fechamento do lote: comercio so lateral (frente aberta);
-     moradia sem muro aqui — perimetro e a entidade "muro" */
-  const wall=(x1,y1,x2,y2,face)=>{
-    const a=pt(x1,y1),c=pt(x2,y2);
-    poly([a,c,[c[0],c[1]-wallH],[a[0],a[1]-wallH]],
-      face==="sul"?"#6b5f4c":"#574c3c");
-    g.strokeStyle="rgba(215,200,170,.65)"; g.lineWidth=2.4;
-    g.beginPath(); g.moveTo(a[0],a[1]-wallH); g.lineTo(c[0],c[1]-wallH);
-    g.stroke();
-    const len=Math.hypot(x2-x1,y2-y1), n=Math.max(1,Math.round(len/64));
-    for(let i=0;i<=n;i++){ const t=i/n;
-      const p=pt(x1+(x2-x1)*t,y1+(y2-y1)*t);
-      g.fillStyle=face==="sul"?"#7a6c56":"#655842";
-      g.fillRect(p[0]-3,p[1]-wallH-4,6,wallH+4);
-      g.fillStyle="#8a7a5f"; g.fillRect(p[0]-4,p[1]-wallH-7,8,4); } };
-  if(b.muroLado==="sul")wall(b.x,b.y+b.d,b.x+b.w,b.y+b.d,"sul");
-  else if(b.muroLado==="leste")
-    wall(b.x+b.w,b.y+b.d,b.x+b.w,b.y,"leste");
+  /* sem fechamento aqui: comercio aberto nos 4 lados (sem muro,
+     sem cerca); moradia o perimetro e a entidade "muro" */
   b._cv=cv; b._cvOX=minX-P[3][0]; b._cvOY=minY-P[0][1]; b._cvSS=SS;
   return cv; }
 /* muro perimetral da moradia (muro-casa.bbmodel): painel bege
@@ -10239,6 +10227,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 upar-no-no</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 comercio-sem-muro</div>
 </body>
 </html>
