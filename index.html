@@ -2527,6 +2527,45 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
   .evo-mini{padding-top:10px}.evo-mini .insp-row{padding:4px 2px;font-size:12px}}
 @media (prefers-reduced-motion:reduce){
   .evo-links path,.evo-tal.avail,.evo-sup.avail,.evo-seg i.next{animation:none!important}}
+
+/* ===== MENU DENTRO DO MONITOR (2026-12-29) =====
+   Plano unico mapeado por homografia pro quadrilatero da tela interna
+   do monitor principal do fundo (TL .0738/.0956 TR .4638/.2200
+   BR .4638/.5756 BL .0738/.6278 do palco 16:9). A caixa-base abaixo e
+   o retangulo envolvente; o JS aplica matrix3d exata em qualquer tela,
+   letterbox incluso. Vidro no mesmo plano, sem scanline. */
+#menuScreenGlow{display:none!important}
+.menuPlane{position:absolute!important;z-index:9!important;transform-origin:0 0!important;
+  left:calc(50% - var(--sw)/2 + var(--sw)*.07375)!important;
+  top:calc(50% - var(--sh)/2 + var(--sh)*.09556)!important;
+  width:calc(var(--sw)*.39000)!important;height:calc(var(--sh)*.53222)!important}
+#menuMonitorScreen{overflow:hidden!important;border-radius:4px!important;
+  background:
+    radial-gradient(ellipse at 38% 30%,rgba(90,200,240,.16),transparent 58%),
+    radial-gradient(ellipse at 88% 62%,rgba(255,42,122,.13),transparent 52%),
+    linear-gradient(168deg,rgba(10,24,38,.62),rgba(4,10,20,.46) 55%,rgba(8,18,32,.58))!important;
+  box-shadow:inset 0 0 0 1px rgba(140,220,255,.10),inset 0 0 70px rgba(0,6,16,.72),
+    inset 0 -26px 44px rgba(0,229,255,.07)!important}
+#menuMonitorGlass{z-index:10!important;pointer-events:none!important;border-radius:4px!important;
+  background:
+    linear-gradient(112deg,transparent 34%,rgba(210,245,255,.085) 44%,rgba(210,245,255,.02) 52%,transparent 62%),
+    radial-gradient(ellipse at 50% 42%,transparent 54%,rgba(0,4,12,.34) 100%),
+    linear-gradient(180deg,rgba(190,240,255,.05),transparent 18%,transparent 82%,rgba(0,0,0,.22))!important;
+  box-shadow:inset 0 0 46px rgba(0,8,20,.55)!important;
+  animation:menuFlicker 4.2s steps(1) infinite!important}
+#menuMonitorScreen .menuTitle{left:7%!important;top:5.5%!important;width:88%!important;
+  font-size:calc(var(--sw)*.0305)!important;letter-spacing:.035em!important;white-space:nowrap!important}
+#menuMonitorScreen .menuTitle .orn{display:none!important}
+#menuMonitorScreen .menuTitle .tline{width:92%!important;margin-top:calc(var(--sh)*.012)!important}
+#menuMonitorScreen .menuDock{left:7%!important;top:27%!important;width:84%!important}
+#menuMonitorScreen .menubtns{gap:calc(var(--sh)*.012)!important}
+#menuMonitorScreen .menubtn{min-height:calc(var(--sh)*.054)!important;height:calc(var(--sh)*.054)!important;
+  font-size:calc(var(--sw)*.0158)!important}
+#menuMonitorScreen .menubtn.main{min-height:calc(var(--sh)*.062)!important;height:calc(var(--sh)*.062)!important;
+  font-size:calc(var(--sw)*.0190)!important}
+#menuMonitorScreen .menuTop{left:7%!important;top:76.5%!important;width:86%!important}
+#menuMonitorScreen .menuPlaque{font-size:calc(var(--sw)*.0084)!important}
+@media (prefers-reduced-motion:reduce){#menuMonitorGlass{animation:none!important}}
 </style>
 </head>
 <body>
@@ -2569,6 +2608,7 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
     <div id="menuScreenGlow" aria-hidden="true"></div>
     <div id="robotEye" aria-hidden="true"></div>
     <canvas id="menuRain" aria-hidden="true"></canvas>
+    <div id="menuMonitorScreen" class="menuPlane">
     <div class="menuTitle" data-text="HORDA 404" aria-label="HORDA 404"><span class="orn"></span>HORDA <span class="n404">404</span><span class="orn r"></span><span class="tline"></span></div>
     <div class="menuTop">
       <div class="menuPlaque record" id="menuRecord">RECORDE —</div>
@@ -2588,6 +2628,8 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
         </div>
       </nav>
     </div>
+    </div>
+    <div id="menuMonitorGlass" class="menuPlane" aria-hidden="true"></div>
     <div id="record"></div>
   </div>
 
@@ -8833,6 +8875,30 @@ function setupMenuVideo(){
 $("tutnext").onclick=()=>{AudioSys.init();AudioSys.sfx("click");advanceTutorial()};
 $("tutskip").onclick=()=>{AudioSys.init();AudioSys.sfx("click");finishTutorial()};
 /* menu na tela do monitor: mouse + setas/Enter, olho do robo reage */
+/* menu dentro do monitor: homografia exata pro quadrilatero da tela */
+function fitMenuMonitor(){
+  const planes=document.querySelectorAll(".menuPlane"); if(!planes.length)return;
+  const sw=Math.max(innerWidth,innerHeight*16/9), sh=Math.max(innerHeight,innerWidth*9/16);
+  const base=[.07375,.09556], quad=[[.07375,.09556],[.46375,.22000],[.46375,.57556],[.07375,.62778]];
+  const w=planes[0].offsetWidth, h=planes[0].offsetHeight; if(!w||!h)return;
+  const src=[[0,0],[w,0],[w,h],[0,h]];
+  const dst=quad.map(p=>[(p[0]-base[0])*sw,(p[1]-base[1])*sh]);
+  const A=[],b=[];
+  for(let i=0;i<4;i++){const [x,y]=src[i],[u,v]=dst[i];
+    A.push([x,y,1,0,0,0,-u*x,-u*y]); b.push(u);
+    A.push([0,0,0,x,y,1,-v*x,-v*y]); b.push(v);}
+  for(let c=0;c<8;c++){let piv=c;
+    for(let r=c+1;r<8;r++) if(Math.abs(A[r][c])>Math.abs(A[piv][c])) piv=r;
+    [A[c],A[piv]]=[A[piv],A[c]]; [b[c],b[piv]]=[b[piv],b[c]];
+    const d=A[c][c]; for(let k=c;k<8;k++)A[c][k]/=d; b[c]/=d;
+    for(let r=0;r<8;r++){ if(r===c)continue; const f=A[r][c];
+      for(let k=c;k<8;k++)A[r][k]-=f*A[c][k]; b[r]-=f*b[c]; } }
+  const m=b;
+  const css=`matrix3d(${m[0]},${m[3]},0,${m[6]},${m[1]},${m[4]},0,${m[7]},0,0,1,0,${m[2]},${m[5]},0,1)`;
+  planes.forEach(p=>p.style.transform=css);
+}
+fitMenuMonitor();
+window.addEventListener("resize",fitMenuMonitor);
 const menuItems=[$("playbtn"),$("evobtn"),$("howbtn"),$("optbtn")];
 let menuSel=0;
 function setMenuSel(i){ menuSel=(i+menuItems.length)%menuItems.length;
@@ -8902,6 +8968,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 mapa-desenhado-v4-evolucao-xp</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 menu-no-monitor</div>
 </body>
 </html>
