@@ -1968,7 +1968,7 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
 #levelup .screenTitle{font-size:clamp(28px,3.2vw,38px)!important;margin:0 0 1px}
 #levelup .screenSub{font-size:12px;margin-bottom:12px;color:#bfefff!important}
 #chips{gap:34px;padding:6px 4px 14px;align-items:center}
-#levelup .chip{width:min(calc(67vh*.525),29vw);height:67vh;min-height:0;border-radius:16px}
+#levelup .chip{width:min(calc(52vh*.525),29vw);height:52vh;min-height:0;border-radius:16px}
 /* arte concentrada no topo; metade inferior calma pro painel de texto */
 #levelup .chip::before{background-size:auto 82%;background-position:center top;background-repeat:no-repeat;
  background-color:#05070d;filter:saturate(1.14) contrast(1.06)}
@@ -2004,7 +2004,7 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
  #levelup .screenTitle{font-size:28px!important}
  #levelup .screenSub{font-size:11px;margin-bottom:7px}
  #chips{gap:26px;padding:4px 4px 10px}
- #levelup .chip{width:min(calc(67vh*.525),29vw);height:67vh}
+ #levelup .chip{width:min(calc(52vh*.525),29vw);height:52vh}
  #levelup .chip .tcgSeal{top:11px;left:11px;width:52px;height:58px}
  .tcgSeal b{font-size:25px}
  #levelup .chip .tcgCost{top:74px;left:13px;font-size:13.5px}
@@ -2054,6 +2054,47 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
 @media (prefers-reduced-motion:reduce){
  #levelup .chip.infected::before,#levelup .chip.infected .tcgFoil,
  #levelup .chip.infected h3,#levelup .chip.infected .tcgType{animation:none!important}}
+
+
+/* ===== CARTAS TCG v4: 52vh (escolha do Alisson) + miolo proporcional ===== */
+#levelup .screenTitle{font-size:clamp(26px,3vw,36px)!important}
+#chips{gap:28px}
+#levelup .chip{border-radius:14px}
+/* arte um pouco mais alta pra nao apertar; painel inferior equilibrado */
+#levelup .chip::before{background-size:auto 86%}
+#levelup .chip::after{background:
+ linear-gradient(180deg,rgba(2,4,10,.30) 0%,transparent 22%,transparent 40%,rgba(2,4,10,.55) 54%,rgba(2,4,10,.97) 66%),
+ repeating-linear-gradient(90deg,transparent 0 44px,rgba(140,220,255,.045) 44px 45px)}
+/* selo/custo/tipo/icone proporcionais */
+#levelup .chip .tcgSeal{top:11px;left:11px;width:47px;height:52px}
+.tcgSeal b{font-size:23px}
+#levelup .chip .tcgCost{top:68px;left:13px;padding:3px 8px;font-size:13px}
+#levelup .chip .tcgType{top:13px;padding:5px 13px 5px 17px;font-size:12px}
+#levelup .chip .icon{top:50px;right:13px;width:45px;height:45px;border-radius:10px}
+/* miolo: nome numa linha, efeito/descricao legiveis no tamanho menor */
+.tcgBody{padding:12px 16px 11px;gap:7px}
+#levelup .chip h3{font-size:24px!important;line-height:1.05;letter-spacing:.02em!important;white-space:nowrap}
+#levelup .chip .effect{padding:6px 9px;font-size:14.5px;margin:0 0 7px}
+#levelup .chip p{font-size:14px;line-height:1.45}
+.tcgSyn{margin-top:8px;padding:7px 9px;font-size:12.5px;line-height:1.4}
+.tcgTags{gap:6px}
+.tcgTag{padding:3px 8px;font-size:11px}
+.tcgFoot{font-size:11px}
+@media (max-height:820px){
+ #levelup .screenTitle{font-size:25px!important}
+ #chips{gap:22px}
+ #levelup .chip .tcgSeal{top:9px;left:9px;width:41px;height:45px}
+ .tcgSeal b{font-size:20px}
+ #levelup .chip .tcgCost{top:59px;left:11px;font-size:11.5px;padding:2px 7px}
+ #levelup .chip .tcgType{top:10px;font-size:10.5px;padding:4px 10px 4px 14px}
+ #levelup .chip .icon{top:43px;right:10px;width:39px;height:39px}
+ .tcgBody{padding:9px 12px 8px;gap:5px}
+ #levelup .chip h3{font-size:19px!important}
+ #levelup .chip .effect{font-size:12.5px;padding:5px 7px;margin-bottom:5px}
+ #levelup .chip p{font-size:12px;line-height:1.4}
+ .tcgSyn{font-size:11px;padding:5px 7px;margin-top:6px}
+ .tcgTag{font-size:10px;padding:2px 6px}
+ .tcgFoot{font-size:10px}}
 
 </style>
 </head>
@@ -2221,7 +2262,7 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
 
   <div id="talents" class="overlay meta hidden"><div class="metawrap">
     <div class="metahead"><h2>⚡ TALENTOS — ESPECIALIZAÇÃO</h2><div class="metawallet" id="talentwallet"></div></div>
-    <div class="rolelabel">TALENTOS = ESPECIALIZAÇÃO PERMANENTE DA ARMA (CARGA) • CHIPS = ATRIBUTOS DA RUN • LOJA = ARMAS</div>
+    <div class="rolelabel">TALENTOS = ESPECIALIZAÇÃO PERMANENTE DA ARMA (CARGA) • TOMOS = ATRIBUTOS DA RUN • LOJA = ARMAS</div>
     <div class="weaponTabs" id="talenttabs"></div>
     <div class="talentGrid" id="talentgrid"></div>
     <div class="metadesc" id="talentdesc">Escolha um talento. A passiva suprema só libera com os outros 35 comprados.</div>
@@ -2230,7 +2271,7 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
   </div></div>
   <div id="shop" class="overlay meta hidden"><div class="metawrap">
     <div class="metahead"><h2>◆ LOJA — EVOLUÇÃO DAS ARMAS</h2><div class="metawallet" id="shopwallet"></div></div>
-    <div class="rolelabel">LOJA = EVOLUÇÃO PERMANENTE DAS ARMAS (DC) • CHIPS = ATRIBUTOS DA RUN • TALENTOS = ESPECIALIZAÇÃO</div>
+    <div class="rolelabel">LOJA = EVOLUÇÃO PERMANENTE DAS ARMAS (DC) • TOMOS = ATRIBUTOS DA RUN • TALENTOS = ESPECIALIZAÇÃO</div>
     <div class="shopGrid" id="shopgrid"></div>
     <div class="metadesc">Dados Corrompidos vêm de tempo sobrevivido, elites e boss. Aqui só evolui a arma e suas mecânicas — atributo básico é chip da run.</div>
     <div class="optfoot"><button id="shopreset" disabled>RESETAR PONTOS</button><button id="shopback"><span class="esckey">ESC</span>Voltar</button></div>
@@ -2243,7 +2284,7 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
 
   <div id="levelup" class="overlay hidden" style="background:rgba(3,2,16,.55)">
     <h2 class="screenTitle gold">NÍVEL <span id="newlvl">2</span> — ESCOLHA 1</h2>
-    <div class="screenSub">CHIPS = ATRIBUTOS TEMPORÁRIOS DA RUN</div>
+    <div class="screenSub">TOMOS = ATRIBUTOS TEMPORÁRIOS DA RUN</div>
     <div id="chips"></div>
   </div>
 
@@ -2827,16 +2868,20 @@ const RARITY=[
  {id:"raro",label:"RARO",chance:.08,color:"#d1b3ff"},
  {id:"lendario",label:"LENDÁRIO",chance:.015,color:"#ffd54f"},
  {id:"cromatico",label:"CROMÁTICO",chance:.005,color:"#ff5ff2"}];
-function rollRarity(){ let r=Math.random();
-  for(let i=0;i<RARITY.length;i++){ if(r<RARITY[i].chance)return i; r-=RARITY[i].chance; }
-  return RARITY.length-1; }
+function rollRarity(){ let r=Math.random(),tier=RARITY.length-1;
+  for(let i=0;i<RARITY.length;i++){ if(r<RARITY[i].chance){tier=i;break;} r-=RARITY[i].chance; }
+  const luck=(G.player&&G.player.luck)||0; /* Tomo da Sorte: sobe 1 tier */
+  if(luck>0&&tier<RARITY.length-1&&Math.random()<luck)tier++;
+  return tier; }
 /* CAPS obrigatórios (big update): nenhum atributo escala infinito.
    Crítico: cap 100%; dano crítico só entra no pool com crítico em 100%. */
 const STAT_CAPS={crit:1,critDmg:5,dmgMul:3,rateMul:{kai:1.8,nova:1.5,bucho:1.88,vex:1.7},
  tapRateMul:1.6,maxHp:650,speed:380,rangeMul:1.8,armor:.60,regen:6,xpMul:2.5,
  lifeSteal:.08,eliteMul:2.5,bossMul:2.5,dcMul:2.5,psyResist:.65,projSpeed:2200,
  shieldTime:6,ricochet:6,ricochetDmg:1,pierce:4,pellets:14,magSize:8,knockMul:4,
- reloadMulMin:.35,rajadaMag:70,tapPierceDmg:.95,dashCdMulMin:.45};
+ reloadMulMin:.35,rajadaMag:70,tapPierceDmg:.95,dashCdMulMin:.45,
+ evasion:.35,shieldHp:120,thorns:90,extraProj:.9,projSize:2.2,collectMul:3.5,
+ luck:.4,curse:1.8,cargaLuck:.6};
 function clampPlayerStats(p){ if(!p)return p;
   p.crit=clamp(p.crit,0,STAT_CAPS.crit); p.critDmg=clamp(p.critDmg,1,STAT_CAPS.critDmg);
   p.dmgMul=clamp(p.dmgMul,.1,STAT_CAPS.dmgMul);
@@ -2862,80 +2907,134 @@ function clampPlayerStats(p){ if(!p)return p;
   p.tapPierceDmg=clamp(p.tapPierceDmg||.5,0,STAT_CAPS.tapPierceDmg);
   p.dashCdMul=clamp(p.dashCdMul||1,STAT_CAPS.dashCdMulMin,1.5);
   if(p.doubleEvery)p.doubleEvery=Math.max(3,Math.round(p.doubleEvery));
+  p.evasion=clamp(p.evasion||0,0,STAT_CAPS.evasion);
+  p.shieldHpMax=clamp(p.shieldHpMax||0,0,STAT_CAPS.shieldHp);
+  p.shieldHp=clamp(p.shieldHp||0,0,p.shieldHpMax);
+  p.thorns=clamp(p.thorns||0,0,STAT_CAPS.thorns);
+  p.extraProj=clamp(p.extraProj||0,0,STAT_CAPS.extraProj);
+  p.projSize=clamp(p.projSize||1,.5,STAT_CAPS.projSize);
+  p.collectMul=clamp(p.collectMul||1,1,STAT_CAPS.collectMul);
+  p.luck=clamp(p.luck||0,0,STAT_CAPS.luck);
+  p.curseMul=clamp(p.curseMul||1,1,STAT_CAPS.curse);
+  p.cargaLuck=clamp(p.cargaLuck||0,0,STAT_CAPS.cargaLuck);
   return p; }
 function chipAvailable(p,chip){
   if(chip.attr==="crit")return p.crit<STAT_CAPS.crit-.0001;
   if(chip.attr==="critdmg")return p.crit>=STAT_CAPS.crit-.0001&&p.critDmg<STAT_CAPS.critDmg-.0001;
   const cur={hp:p.maxHp,speed:p.speed,dmg:p.dmgMul,rate:p.rateMul,armor:p.armor,
     range:p.rangeMul,regen:p.regen,xp:p.xpMul,life:p.lifeSteal,elite:p.eliteMul,
-    boss:p.bossMul,dc:p.dcMul,psy:p.psyResist,proj:p.projSpeed,dash:p.dashCdMul||1}[chip.attr];
+    boss:p.bossMul,dc:p.dcMul,psy:p.psyResist,proj:p.projSpeed,dash:p.dashCdMul||1,
+    evasion:p.evasion||0,shieldhp:p.shieldHpMax||0,thorns:p.thorns||0,extra:p.extraProj||0,
+    size:p.projSize||1,collect:p.collectMul||1,luck:p.luck||0,curse:p.curseMul||1,
+    carga:p.cargaLuck||0,chaos:0}[chip.attr];
   const cap={hp:STAT_CAPS.maxHp,speed:STAT_CAPS.speed,dmg:STAT_CAPS.dmgMul,
     rate:STAT_CAPS.rateMul[p.charId],armor:STAT_CAPS.armor,range:STAT_CAPS.rangeMul,
     regen:STAT_CAPS.regen,xp:STAT_CAPS.xpMul,life:STAT_CAPS.lifeSteal,
     elite:STAT_CAPS.eliteMul,boss:STAT_CAPS.bossMul,dc:STAT_CAPS.dcMul,
-    psy:STAT_CAPS.psyResist,proj:STAT_CAPS.projSpeed,dash:STAT_CAPS.dashCdMulMin}[chip.attr];
+    psy:STAT_CAPS.psyResist,proj:STAT_CAPS.projSpeed,dash:STAT_CAPS.dashCdMulMin,
+    evasion:STAT_CAPS.evasion,shieldhp:STAT_CAPS.shieldHp,thorns:STAT_CAPS.thorns,
+    extra:STAT_CAPS.extraProj,size:STAT_CAPS.projSize,collect:STAT_CAPS.collectMul,
+    luck:STAT_CAPS.luck,curse:STAT_CAPS.curse,carga:STAT_CAPS.cargaLuck,chaos:1}[chip.attr];
   if(cur===undefined||cap===undefined)return true;
   return chip.attr==="dash"?cur>cap+.0001:cur<cap-.0001; }
 function mkChip(c){ return {id:c.id,icon:c.icon,name:c.name,attr:c.attr,fam:c.fam||null,vals:c.v,
   stackable:c.stackable!==false,view:c.view||[],
   effect:r=>c.effect(c.v[r],r),desc:r=>c.desc(c.v[r],r),
-  apply:(p,r)=>{c.apply(p,c.v[r],r);clampPlayerStats(p);}}; }
+  apply:(p,r,preview)=>{c.apply(p,c.v[r],r,preview);clampPlayerStats(p);}}; }
 /* Level-up = SOMENTE status temporário da run (valores moderados).
    Evolução de arma mora na Loja + Talentos. */
+/* ===== TOMOS: lista do Alisson (ref. Megabonk), valores DO HORDA =====
+   Run 6min+boss, ~12 level-ups: comum modesto, escala por tier ate
+   cromatico ~3-4x o comum; tetos em STAT_CAPS seguram o empilhamento.
+   Familias: EXECUCAO=ofensivo, BLINDAGEM=defensivo, FLUXO=mobilidade,
+   SOBRECARGA=progressao (arte/sinergia infectada reaproveitadas). */
+function chaosApply(p,v,r,preview){ if(preview)return;
+  const pool=[
+    ["+dano",()=>p.dmgMul*=1+.03*v],["+cadência",()=>p.rateMul*=1+.03*v],
+    ["+vida máxima",()=>{p.maxHp*=1+.035*v;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.02*v);}],
+    ["+velocidade",()=>p.speed*=1+.025*v],["+crítico",()=>p.crit+=.02*v],
+    ["+XP",()=>p.xpMul*=1+.04*v],["+armadura",()=>p.armor+=.02*v],
+    ["+regen",()=>p.regen+=.15*v],["+coleta de XP",()=>p.collectMul*=1+.15*v]];
+  const [label,fn]=pool[irand(0,pool.length-1)]; fn();
+  p._chaosLast=label; if(G.player===p)floater(p.x,p.y-52,"CAOS: "+label,"#ff5ff2",true); }
 const STATUS_CHIPS=[
- mkChip({id:"coracao",icon:"♥",name:"Coração de Aço",attr:"hp",v:[5,7,9,12,16,22],view:["maxHp","hp"],
-  effect:v=>"+"+v+"% HP MÁXIMO",desc:v=>"+"+v+"% de vida máxima e cura "+Math.round(v/2)+"% agora.",
-  apply:(p,v)=>{p.maxHp*=1+v/100;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*v/200);}}),
- mkChip({id:"pernas",icon:"»",name:"Pernas Turbo",attr:"speed",v:[3,4,5,7,9,12],view:["speed"],
-  effect:v=>"+"+v+"% VELOCIDADE",desc:v=>"+"+v+"% de velocidade de movimento.",
-  apply:(p,v)=>p.speed*=1+v/100}),
- mkChip({id:"mira",icon:"◎",name:"Mira Afiada",attr:"dmg",v:[4,6,8,10,14,19],view:["damage","totalDamage"],
-  effect:v=>"+"+v+"% DANO",desc:v=>"+"+v+"% de dano durante esta run.",
+ /* ---- ofensivos (EXECUCAO) ---- */
+ mkChip({id:"tomo_dano",icon:"✦",name:"TOMO DE DANO",attr:"dmg",v:[3,4,5,7,9,13],view:["damage","totalDamage"],
+  effect:v=>"+"+v+"% DANO",desc:v=>"+"+v+"% de dano nesta run.",
   apply:(p,v)=>p.dmgMul*=1+v/100}),
- mkChip({id:"gatilho",icon:"⚡",name:"Gatilho Rápido",attr:"rate",v:[4,6,8,10,14,19],view:["rate"],
-  effect:v=>"+"+v+"% CADÊNCIA",desc:v=>"+"+v+"% de cadência (respeita o cap da arma).",
+ mkChip({id:"tomo_cooldown",icon:"⚡",name:"TOMO DE RECARGA",attr:"rate",v:[3,4,5,7,9,13],view:["rate"],
+  effect:v=>"+"+v+"% VELOCIDADE DE ATAQUE",desc:v=>"Ataca "+v+"% mais rápido (respeita o teto da arma).",
   apply:(p,v)=>p.rateMul*=1+v/100}),
- mkChip({id:"pele",icon:"▦",name:"Pele Dura",attr:"armor",v:[2,3,4,6,8,11],view:["armor"],
-  effect:v=>"-"+v+"% DANO RECEBIDO",desc:v=>"Reduz o dano recebido em +"+v+" pontos (cap 60%).",
-  apply:(p,v)=>p.armor=Math.min(.60,p.armor+v/100)}),
- mkChip({id:"alcance",icon:"➶",name:"Alcance Neon",attr:"range",v:[4,6,8,10,14,20],view:["range","rajadaRange"],
-  effect:v=>"+"+v+"% ALCANCE",desc:v=>"+"+v+"% sobre o alcance base da arma nesta run.",
-  apply:(p,v)=>p.rangeMul*=1+v/100}),
- mkChip({id:"sangue",icon:"✚",name:"Sangue Frio",attr:"regen",v:[.2,.3,.45,.6,.9,1.3],view:["regen","hp"],
-  effect:v=>"+"+String(v).replace(".",",")+" REGEN/S",
-  desc:v=>"Cura "+Math.round(v*16)+"% agora e +"+String(v).replace(".",",")+" de regeneração por segundo.",
-  apply:(p,v)=>{p.hp=Math.min(p.maxHp,p.hp+p.maxHp*v/6);p.regen+=v;}}),
- mkChip({id:"xp",icon:"◆",name:"Processador XP",attr:"xp",v:[6,9,12,16,22,30],view:["xpBonus"],
-  effect:v=>"+"+v+"% XP",desc:v=>"+"+v+"% de XP ganho ao derrotar inimigos.",
-  apply:(p,v)=>p.xpMul*=1+v/100}),
- mkChip({id:"crit",icon:"✦",name:"Olho Cibernético",attr:"crit",v:[2,3,4,6,8,11],view:["crit"],
-  effect:v=>"+"+v+"% CRÍTICO",desc:v=>"+"+v+" pontos de chance de crítico (cap 100%).",
+ mkChip({id:"tomo_precisao",icon:"◎",name:"TOMO DE PRECISÃO",attr:"crit",v:[2,3,4,5,7,10],view:["crit"],
+  effect:v=>"+"+v+"% CRÍTICO",desc:v=>"+"+v+" pontos de chance de crítico (teto 100%).",
   apply:(p,v)=>p.crit+=v/100}),
- mkChip({id:"lente",icon:"◉",name:"Lente Assassina",attr:"critdmg",v:[10,15,20,28,40,55],view:["critDmg"],
-  effect:v=>"CRÍTICO +"+v+"%",desc:v=>"Só aparece com crítico em 100%: dano crítico +"+v+" pontos (cap 5,00×).",
-  apply:(p,v)=>p.critDmg+=v/100}),
- mkChip({id:"vampiro",icon:"♱",name:"Circuito Vampírico",attr:"life",v:[.25,.4,.55,.75,1.1,1.6],view:["lifeSteal"],
-  effect:v=>"ROUBA "+String(v).replace(".",",")+"% DE VIDA",
-  desc:v=>"Rouba "+String(v).replace(".",",")+"% do dano causado como vida (cap 8%).",
-  apply:(p,v)=>p.lifeSteal+=v/100}),
- mkChip({id:"cacador",icon:"♞",name:"Caçador de Elites",attr:"elite",v:[6,9,12,16,22,30],view:["eliteBonus"],
-  effect:v=>"+"+v+"% DANO EM ELITES",desc:v=>"+"+v+"% de dano contra inimigos elite.",
-  apply:(p,v)=>p.eliteMul*=1+v/100}),
- mkChip({id:"quebracore",icon:"♜",name:"Quebra-Core",attr:"boss",v:[5,7,10,13,18,26],view:["bossBonus"],
-  effect:v=>"+"+v+"% DANO NO BOSS",desc:v=>"+"+v+"% de dano contra a MAMA-CORE.",
+ mkChip({id:"tomo_quantidade",icon:"✚",name:"TOMO DE QUANTIDADE",attr:"extra",v:[12,16,20,26,34,45],
+  effect:v=>"+"+v+"% PROJÉTIL EXTRA",desc:v=>"+"+v+" pontos de chance de disparar um projétil extra (70% do dano). Teto 90%.",
+  apply:(p,v)=>p.extraProj=(p.extraProj||0)+v/100}),
+ mkChip({id:"tomo_tamanho",icon:"⬢",name:"TOMO DE TAMANHO",attr:"size",v:[6,8,10,13,17,24],
+  effect:v=>"+"+v+"% TAMANHO DO TIRO",desc:v=>"Projéteis e feixe "+v+"% maiores — acertam mais fácil.",
+  apply:(p,v)=>p.projSize=(p.projSize||1)*(1+v/100)}),
+ mkChip({id:"tomo_repulsao",icon:"»",name:"TOMO DE REPULSÃO",attr:"knock",v:[8,11,14,18,24,32],view:["knockMul"],
+  effect:v=>"+"+v+"% REPULSÃO",desc:v=>"Empurrão dos tiros +"+v+"% — a horda fica longe.",
+  apply:(p,v)=>p.knockMul*=1+v/100}),
+ mkChip({id:"tomo_boss",icon:"♜",name:"TOMO QUEBRA-CORE",attr:"boss",v:[4,6,8,11,15,21],view:["bossBonus"],
+  effect:v=>"+"+v+"% DANO NO BOSS",desc:v=>"+"+v+"% de dano só contra boss (MAMA-CORE e bosses de mutador).",
   apply:(p,v)=>p.bossMul*=1+v/100}),
- mkChip({id:"minerador",icon:"⬢",name:"Minerador de Dados",attr:"dc",v:[6,9,12,16,22,30],view:["dcBonus"],
+ /* ---- defensivos (BLINDAGEM) ---- */
+ mkChip({id:"tomo_vida",icon:"♥",name:"TOMO DE VIDA",attr:"hp",v:[4,5,7,9,12,17],view:["maxHp","hp"],
+  effect:v=>"+"+v+"% VIDA MÁXIMA",desc:v=>"+"+v+"% de vida máxima e cura metade disso agora.",
+  apply:(p,v)=>{p.maxHp*=1+v/100;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*v/200);}}),
+ mkChip({id:"tomo_regen",icon:"✚",name:"TOMO DE REGENERAÇÃO",attr:"regen",v:[.15,.22,.3,.42,.6,.85],view:["regen","hp"],
+  effect:v=>"+"+String(v).replace(".",",")+" REGEN/S",desc:v=>"Regenera +"+String(v).replace(".",",")+" de vida por segundo.",
+  apply:(p,v)=>p.regen+=v}),
+ mkChip({id:"tomo_escudo",icon:"⛨",name:"TOMO DE ESCUDO",attr:"shieldhp",v:[10,14,18,24,32,44],
+  effect:v=>"+"+v+" DE ESCUDO",desc:v=>"Escudo de "+v+" que absorve dano e regenera após 5s sem apanhar (teto 120).",
+  apply:(p,v)=>{p.shieldHpMax=(p.shieldHpMax||0)+v;p.shieldHp=(p.shieldHp||0)+v;}}),
+ mkChip({id:"tomo_armadura",icon:"▦",name:"TOMO DE ARMADURA",attr:"armor",v:[2,3,4,5,7,10],view:["armor"],
+  effect:v=>"-"+v+"% DANO RECEBIDO",desc:v=>"Reduz o dano recebido em +"+v+" pontos (teto 60%).",
+  apply:(p,v)=>p.armor=Math.min(.60,p.armor+v/100)}),
+ mkChip({id:"tomo_esquiva",icon:"≋",name:"TOMO DE ESQUIVA",attr:"evasion",v:[2,3,4,5,7,10],
+  effect:v=>"+"+v+"% ESQUIVA",desc:v=>"+"+v+" pontos de chance de ignorar um golpe inteiro (teto 35%).",
+  apply:(p,v)=>p.evasion=(p.evasion||0)+v/100}),
+ mkChip({id:"tomo_sangue",icon:"♱",name:"TOMO SANGRENTO",attr:"life",v:[.2,.3,.45,.6,.85,1.2],view:["lifeSteal"],
+  effect:v=>"ROUBA "+String(v).replace(".",",")+"% DE VIDA",desc:v=>"Rouba "+String(v).replace(".",",")+"% do dano causado como vida (teto 8%).",
+  apply:(p,v)=>p.lifeSteal+=v/100}),
+ mkChip({id:"tomo_espinhos",icon:"✦",name:"TOMO DE ESPINHOS",attr:"thorns",v:[4,6,8,11,15,21],
+  effect:v=>"ESPINHOS "+v,desc:v=>"Ao sofrer dano, inimigos perto de você tomam "+v+" de dano.",
+  apply:(p,v)=>p.thorns=(p.thorns||0)+v}),
+ /* ---- mobilidade / coleta (FLUXO) ---- */
+ mkChip({id:"tomo_agilidade",icon:"»",name:"TOMO DE AGILIDADE",attr:"speed",v:[2.5,3.5,4.5,6,8,11],view:["speed"],
+  effect:v=>"+"+String(v).replace(".",",")+"% VELOCIDADE",desc:v=>"+"+String(v).replace(".",",")+"% de velocidade de movimento.",
+  apply:(p,v)=>p.speed*=1+v/100}),
+ mkChip({id:"tomo_atracao",icon:"◎",name:"TOMO DE ATRAÇÃO",attr:"collect",v:[18,24,32,42,56,75],
+  effect:v=>"+"+v+"% COLETA DE XP",desc:v=>"O ímã que puxa os cristais de XP do chão alcança +"+v+"% mais longe.",
+  apply:(p,v)=>p.collectMul=(p.collectMul||1)*(1+v/100)}),
+ mkChip({id:"tomo_dash",icon:"➤",name:"TOMO DO DASH",attr:"dash",v:[4,6,8,11,15,20],view:["dashCd"],
+  effect:v=>"DASH "+v+"% MAIS RÁPIDO",desc:v=>"Recarga do dash (Espaço) "+v+"% mais rápida, com teto.",
+  apply:(p,v)=>p.dashCdMul=(p.dashCdMul||1)*(1-v/100)}),
+ /* ---- progressao (SOBRECARGA) ---- */
+ mkChip({id:"tomo_xp",icon:"◆",name:"TOMO DE XP",attr:"xp",v:[5,7,9,12,16,22],view:["xpBonus"],
+  effect:v=>"+"+v+"% XP",desc:v=>"Cristais de XP valem +"+v+"% ao coletar.",
+  apply:(p,v)=>p.xpMul*=1+v/100}),
+ mkChip({id:"tomo_dourado",icon:"⬢",name:"TOMO DOURADO",attr:"dc",v:[5,7,9,12,16,22],view:["dcBonus"],
   effect:v=>"+"+v+"% DADOS CORROMPIDOS",desc:v=>"+"+v+"% de Dados Corrompidos ganhos na run.",
   apply:(p,v)=>p.dcMul*=1+v/100}),
- mkChip({id:"mente",icon:"⬡",name:"Mente Blindada",attr:"psy",v:[2,3,4,6,8,12],view:["psyResist"],
-  effect:v=>"-"+v+"% GANHO DE PSICOSE",desc:v=>"Reduz o ganho de Ciberpsicose em +"+v+" pontos (cap 65%).",
+ mkChip({id:"tomo_prata",icon:"⚡",name:"TOMO DE PRATA",attr:"carga",v:[6,8,11,15,20,28],
+  effect:v=>"+"+v+"% CHANCE DE CARGA",desc:v=>"+"+v+" pontos de chance de CARGA extra em objetivo e no bônus de tempo.",
+  apply:(p,v)=>p.cargaLuck=(p.cargaLuck||0)+v/100}),
+ mkChip({id:"tomo_sorte",icon:"✦",name:"TOMO DA SORTE",attr:"luck",v:[3,4,6,8,11,15],
+  effect:v=>"+"+v+"% SORTE",desc:v=>"Cada carta tem +"+v+" pontos de chance de subir um tier de raridade.",
+  apply:(p,v)=>p.luck=(p.luck||0)+v/100}),
+ mkChip({id:"tomo_maldito",icon:"☣",name:"TOMO AMALDIÇOADO",attr:"curse",v:[3,4,6,8,11,15],
+  effect:v=>"DIFICULDADE +"+v+"%",desc:v=>"Inimigos +"+v+"% de vida, dano e spawn — e XP/DC rendem metade disso a mais.",
+  apply:(p,v)=>p.curseMul=(p.curseMul||1)*(1+v/100)}),
+ mkChip({id:"tomo_caos",icon:"?",name:"TOMO DO CAOS",attr:"chaos",v:[1,1.3,1.6,2,2.6,3.4],
+  effect:v=>"ATRIBUTO ALEATÓRIO ×"+String(v).replace(".",","),
+  desc:v=>"Um atributo aleatório sobe na hora (dano, cadência, vida, velocidade, crítico, XP, armadura, regen ou coleta), força ×"+String(v).replace(".",",")+".",
+  apply:(p,v,r,preview)=>chaosApply(p,v,r,preview)}),
+ mkChip({id:"tomo_psicose",icon:"⬡",name:"TOMO DE CONTROLE",attr:"psy",v:[2,3,4,6,8,12],view:["psyResist"],
+  effect:v=>"-"+v+"% GANHO DE PSICOSE",desc:v=>"Ciberpsicose sobe "+v+" pontos mais devagar — sem anular os 3 estágios (teto 65%).",
   apply:(p,v)=>p.psyResist=Math.min(.65,p.psyResist+v/100)}),
- mkChip({id:"supersonico",icon:"➹",name:"Projétil Supersônico",attr:"proj",v:[6,9,12,16,22,30],view:["projSpeed"],
-  effect:v=>"+"+v+"% VELOCIDADE DO TIRO",desc:v=>"Projéteis voam "+v+"% mais rápido nesta run.",
-  apply:(p,v)=>p.projSpeed*=1+v/100}),
- mkChip({id:"folego",icon:"➤",name:"Fôlego Neon",attr:"dash",v:[4,6,8,11,15,20],view:["dashCd"],
-  effect:v=>"DASH RECARREGA "+v+"% MAIS RÁPIDO",desc:v=>"Recarga do dash "+v+"% mais rápida nesta run.",
-  apply:(p,v)=>p.dashCdMul=(p.dashCdMul||1)*(1-v/100)}),
 ];
 /* legado: chips de arma removidos do level-up (arma = loja/talentos) */
 const WEAPON_CHIPS={kai:[],nova:[],bucho:[],vex:[]};
@@ -2962,10 +3061,14 @@ const SYNERGIES={
  sobrecarga:{name:"SOBRECARGA",icon:"⬢",color:"#b388ff",
    bonus2:"+8% de XP e +8% de Dados Corrompidos",
    bonus4:"+6 pontos de resistência à psicose"}};
-const CHIP_FAMILY={mira:"execucao",crit:"execucao",lente:"execucao",cacador:"execucao",quebracore:"execucao",
- pernas:"fluxo",gatilho:"fluxo",alcance:"fluxo",supersonico:"fluxo",folego:"fluxo",
- coracao:"blindagem",pele:"blindagem",sangue:"blindagem",vampiro:"blindagem",
- xp:"sobrecarga",minerador:"sobrecarga",mente:"sobrecarga"};
+const CHIP_FAMILY={
+ tomo_dano:"execucao",tomo_cooldown:"execucao",tomo_precisao:"execucao",
+ tomo_quantidade:"execucao",tomo_tamanho:"execucao",tomo_repulsao:"execucao",tomo_boss:"execucao",
+ tomo_vida:"blindagem",tomo_regen:"blindagem",tomo_escudo:"blindagem",tomo_armadura:"blindagem",
+ tomo_esquiva:"blindagem",tomo_sangue:"blindagem",tomo_espinhos:"blindagem",
+ tomo_agilidade:"fluxo",tomo_atracao:"fluxo",tomo_dash:"fluxo",
+ tomo_xp:"sobrecarga",tomo_dourado:"sobrecarga",tomo_prata:"sobrecarga",tomo_sorte:"sobrecarga",
+ tomo_maldito:"sobrecarga",tomo_caos:"sobrecarga",tomo_psicose:"sobrecarga"};
 STATUS_CHIPS.forEach(c=>c.fam=CHIP_FAMILY[c.id]||null);
 function synergyCount(fam){ return G.chipInstalled.reduce((n,rec)=>
   n+(rec.chip.fam===fam?(rec.infected||0):0),0); }
@@ -3344,6 +3447,61 @@ function visibleCells(margin=260){
     bx0:Math.floor((minX-margin)/BLOCK),bx1:Math.floor((maxX+margin)/BLOCK),
     by0:Math.floor((minY-margin)/BLOCK),by1:Math.floor((maxY+margin)/BLOCK)};
 }
+
+/* ===== RUA COMPLETA (pedido do Alisson): guias, faixas, bueiro =====
+   Pintura de rua discreta e gasta sobre o asfalto aprovado — nao e
+   placa solta, sem reflexo neon, sem poste/LED. Eixos das ruas nas
+   bordas dos quarteiroes (multiplos de BLOCK), pista de +-130. */
+function drawStreetMarkings(v){
+  const worn="rgba(225,232,240,.34)", wornY="rgba(240,200,80,.36)";
+  const quad=(x,y,w,d,fill)=>isoPoly(x,y,w,d,fill,null);
+  for(let bx=v.bx0;bx<=v.bx1+1;bx++)for(let by=v.by0;by<=v.by1;by++){
+    const cx=bx*BLOCK, y0=by*BLOCK;
+    /* guia (meio-fio) dos dois lados da rua vertical + topo claro */
+    for(const gx of [cx-ROAD_HALF-7,cx+ROAD_HALF]){
+      quad(gx,y0,7,BLOCK,"rgba(150,168,195,.30)");
+      quad(gx+(gx<cx?5:0),y0,2,BLOCK,"rgba(200,216,238,.34)"); }
+    /* faixa de borda continua */
+    quad(cx-112,y0,4,BLOCK,worn); quad(cx+108,y0,4,BLOCK,worn);
+    /* tracejada central amarela gasta */
+    for(let t=0;t<BLOCK;t+=64){ if(hash2(bx,by,700+t/64)<.18)continue;
+      quad(cx-3,y0+t+8,6,34,wornY); }
+    /* bueiro perto da guia (deterministico, ~1 por quarteirao) */
+    if(hash2(bx,by,760)<.8){ const mx=cx+(hash2(bx,by,761)<.5?-96:96),
+        my=y0+80+hash2(bx,by,762)*(BLOCK-160);
+      const [sx,sy]=w2s(mx,my);
+      if(inViewRaw(sx,sy,50)){ ctx.fillStyle="rgba(10,14,22,.88)";
+        ctx.beginPath();ctx.ellipse(sx,sy,17,10,0,0,TAU);ctx.fill();
+        ctx.strokeStyle="rgba(165,185,212,.55)";ctx.lineWidth=2;
+        ctx.beginPath();ctx.ellipse(sx,sy,17,10,0,0,TAU);ctx.stroke();
+        ctx.strokeStyle="rgba(165,185,212,.40)";ctx.lineWidth=1.6;
+        for(let i=-2;i<=2;i++){ ctx.beginPath();
+          ctx.moveTo(sx+i*6-3,sy-4+Math.abs(i)*1.2);
+          ctx.lineTo(sx+i*6+3,sy+4-Math.abs(i)*1.2);ctx.stroke(); } } }
+  }
+  for(let by=v.by0;by<=v.by1+1;by++)for(let bx=v.bx0;bx<=v.bx1;bx++){
+    const cy=by*BLOCK, x0=bx*BLOCK;
+    for(const gy of [cy-ROAD_HALF-7,cy+ROAD_HALF]){
+      quad(x0,gy,BLOCK,7,"rgba(150,168,195,.30)");
+      quad(x0,gy+(gy<cy?5:0),BLOCK,2,"rgba(200,216,238,.34)"); }
+    quad(x0,cy-112,BLOCK,4,worn); quad(x0,cy+108,BLOCK,4,worn);
+    for(let t=0;t<BLOCK;t+=64){ if(hash2(bx,by,800+t/64)<.18)continue;
+      quad(x0+t+8,cy-3,34,6,wornY); }
+  }
+  /* faixa de pedestre nos cruzamentos (4 bracos, pintura gasta) */
+  for(let bx=v.bx0;bx<=v.bx1+1;bx++)for(let by=v.by0;by<=v.by1+1;by++){
+    const cx=bx*BLOCK, cy=by*BLOCK;
+    const [sx,sy]=w2s(cx,cy); if(!inViewRaw(sx,sy,420))continue;
+    for(const sgn of [-1,1]){
+      for(let i=0;i<6;i++){ const off=-100+i*40;
+        quad(cx+off,cy+sgn*150+(sgn<0?-46:0),24,46,"rgba(225,232,240,.30)");
+        quad(cx+sgn*150+(sgn<0?-46:0),cy+off,46,24,"rgba(225,232,240,.30)"); }
+      /* linha de pare antes da faixa */
+      quad(cx-104,cy+sgn*212-(sgn<0?5:0),208,5,"rgba(225,232,240,.26)");
+      quad(cx+sgn*212-(sgn<0?5:0),cy-104,5,208,"rgba(225,232,240,.26)"); }
+  }
+}
+
 function drawGround(){
   const vb=viewBoundsRaw(0);
   ctx.fillStyle="#182335";ctx.fillRect(vb.x0,vb.y0,vb.x1-vb.x0,vb.y1-vb.y0); /* asfalto azul vivo */
@@ -3455,6 +3613,7 @@ function drawGround(){
         ctx.moveTo(sx-rx*.45,sy+1);ctx.lineTo(sx+rx*.35,sy+1);ctx.stroke(); } }
     }
   }
+  drawStreetMarkings(v);
   /* sem placas no chão e sem poça de luz solta (pedidos do Alisson):
      o reflexo neon molhado mora embaixo de cada letreiro/vitrine
      (drawBuilding), não em elipse colorida espalhada pela avenida */
@@ -3537,7 +3696,7 @@ function psychoStageOf(v){ return v>=95?3:v>=75?2:v>=50?1:0; }
 function addPsycho(amount){ const p=G.player; if(!p)return;
   G.psycho=clamp(G.psycho+amount*(1-(p.psyResist||0)),0,100); }
 function gainDC(amount){ const p=G.player;
-  const v=amount*(p?p.dcMul:1)*(G.mutator?1.25:1); SAVE.dc+=v; G.dcRun+=v; persistSave(false); }
+  const v=amount*(p?p.dcMul:1)*(G.mutator?1.25:1)*(p?1+((p.curseMul||1)-1)/2:1); SAVE.dc+=v; G.dcRun+=v; persistSave(false); }
 for(let i=0;i<60;i++)G.rain.push({x:Math.random()*W,y:Math.random()*H,s:rand(140,260)});
 const mouse={x:W/2,y:H/2,wx:ORIGIN,wy:ORIGIN,right:false};
 let keys={};
@@ -3556,7 +3715,9 @@ function newPlayer(charId){
     explosivePellets:false,reloadShield:false,shield:0,dashCdMul:1,dashChargeBonus:0,dashIframeBonus:0,level:1,xp:0,
     xpNext:26,hurtCd:0,flash:0,muzzle:0,dead:false,recoil:0,
     dashCharges:DASH_CFG[charId].charges,dashRecharge:0,dashT:0,dashDur:0,dashDx:1,dashDy:0,iframeT:0,shootAnimT:0,
-    synergyShield:false,synergyShieldT:20};
+    synergyShield:false,synergyShieldT:20,
+    evasion:0,shieldHp:0,shieldHpMax:0,shieldRegenT:0,thorns:0,extraProj:0,
+    projSize:1,collectMul:1,luck:0,curseMul:1,cargaLuck:0};
 }
 function xpForLevel(l){return Math.round(26+20*(l-1)+2.2*(l-1)*(l-1))} /* ~nível 12-13 no boss */
 
@@ -3571,7 +3732,7 @@ function startRun(charId){
   G.synergyLevels={execucao:0,fluxo:0,blindagem:0,sobrecarga:0};G._synergyNotice=null;
   G.cargaGranted=0;G.dcRun=0;G.cargaRun=0;G.deathCause="";G.spasmT=0;G.invertT=0;G.freezeT=0;
   G.mutator=null;G.lastMutator=null;G.acidPools.length=0;G.acidTimer=2;G.pityCards=0;G.hurtFlash=0;G.dashTrail.length=0;
-  G.objectives=[];G.objTimer=50;G.objSeq=0;G.cargaObjPhase=0;G.cargaObjRun=0;G.minimapBlindT=0;G.bossMarks=[];
+  G.xpOrbs=[];G.objectives=[];G.objTimer=50;G.objSeq=0;G.cargaObjPhase=0;G.cargaObjRun=0;G.minimapBlindT=0;G.bossMarks=[];
   G.critCapAnnounced=false;G._critCapNotice=false;
   SAVE.records.runs++; persistSave(true); AudioSys.setPsycho(0);
   const [px,py]=proj(G.player.x,G.player.y); G.cam.x=px;G.cam.y=py;
@@ -3763,9 +3924,10 @@ function enemiesNear(x,y,r){ const out=[]; const c=Math.ceil(r/CELL);
 function hordeT(){ return clamp((HORDE_TIME-G.phaseTime)/HORDE_TIME,0,1); }
 function phaseMinute(){ return clamp(Math.floor((HORDE_TIME-G.phaseTime)/60),0,5); }
 function diffScale(){ const m=phaseMinute(),p=G.phaseNum;
-  return {m,hp:(1+.03*m)*Math.pow(1.10,p-1),dmg:(1+.03*m)*Math.pow(1.07,p-1),
-    speed:Math.min(1.26,(1+.004*m)*(1+.01*(p-1))),spawn:(1+.02*m)*(1+.05*(p-1)),
-    cap:1+.04*(p-1),elite:Math.min(.28,.004*m+.013*(p-1))}; }
+  const curse=(G.player&&G.player.curseMul)||1; /* Tomo Amaldiçoado */
+  return {m,hp:(1+.03*m)*Math.pow(1.10,p-1)*curse,dmg:(1+.03*m)*Math.pow(1.07,p-1)*curse,
+    speed:Math.min(1.26,(1+.004*m)*(1+.01*(p-1))),spawn:(1+.02*m)*(1+.05*(p-1))*curse,
+    cap:(1+.04*(p-1))*(1+(curse-1)*.5),elite:Math.min(.28,.004*m+.013*(p-1))}; }
 /* ponto no anel fora da tela; se o jogador está correndo, a maioria nasce
    à frente dele — fugir pra sempre não esvazia a horda (Qwen) */
 /* distância (unidades de mundo) até sair da tela na direção dada */
@@ -3949,6 +4111,8 @@ function playerFire(dt){
   p.shotCount++;
   const shots=(p.doubleEvery&&p.shotCount%p.doubleEvery===0)?2:1;
   for(let sI=0;sI<shots;sI++)shootOnce(wp,sI*.07);
+  /* Tomo de Quantidade: chance de projétil extra com 70% do dano */
+  if(p.extraProj>0&&Math.random()<p.extraProj)shootOnce(wp,rand(-.09,.09),.7);
   if(p.charId==="bucho"){ p.ammo--;
     if(p.ammo<=0){ p.reloading=p.reloadTime*p.reloadMul; AudioSys.sfx("reload"); } }
   else if(p.charId==="nova"&&p.supreme&&p.novaMode==="rajada"){ p.rajadaAmmo--;
@@ -3959,12 +4123,12 @@ function playerFire(dt){
 /* VEX: feixe instantâneo perfurante saindo da palma do braço mecânico.
    Prédio bloqueia (só a sniper vara prédio); atravessa a fileira com
    falloff após o 1º alvo. Suprema: 5º feixe largo com 200%. */
-function fireBeam(wp,angleOff=0){
+function fireBeam(wp,angleOff=0,dmgF=1){
   const p=G.player;
   const a=Math.atan2(p.aimY??p.faceY,p.aimX??p.faceX)+angleOff;
   const dx=Math.cos(a),dy=Math.sin(a);
   const over=p.supreme&&p.shotCount%5===0;
-  const range=wp.range*p.rangeMul, halfW=(wp.beamW||10)*(over?3:1);
+  const range=wp.range*p.rangeMul, halfW=(wp.beamW||10)*(p.projSize||1)*(over?3:1);
   const ox=p.x+dx*22,oy=p.y+dy*22;
   let ex=ox+dx*range,ey=oy+dy*range,wallHit=null;
   const wall=losHit(ox,oy,ex,ey);
@@ -3985,7 +4149,7 @@ function fireBeam(wp,angleOff=0){
     const crit=Math.random()<p.crit;
     const mult=(hits>0?wp.falloff:1)*(crit?p.critDmg:1)*(over?2:1);
     const kb=e.isBoss?0:(wp.knock||50)*p.knockMul*(e.elite?.35:1)/Math.max(1,e.r/16);
-    damageEnemy(e,wp.dmg*p.dmgMul*mult,crit,dx*kb,dy*kb,wp.color,wp.thick||3);
+    damageEnemy(e,wp.dmg*p.dmgMul*mult*dmgF,crit,dx*kb,dy*kb,wp.color,(wp.thick||3)*(p.projSize||1));
     hits++; }
   if(wallHit)wallImpact(wallHit.x,wallHit.y,wp.color,wp.thick||3);
   (G.beams=G.beams||[]).push({x1:ox,y1:oy,x2:ex,y2:ey,t:.14,max:.14,
@@ -3997,20 +4161,20 @@ function fireBeam(wp,angleOff=0){
   AudioSys.sfx(over?"beamOver":"beam");
   spawnParticles(p.x+dx*30,p.y+dy*30,over?8:3,wp.color,110,.16,2.2);
 }
-function shootOnce(wp,angleOff=0){
+function shootOnce(wp,angleOff=0,dmgF=1){
   const p=G.player;
-  if(wp.beam){ fireBeam(wp,angleOff); return; }
+  if(wp.beam){ fireBeam(wp,angleOff,dmgF); return; }
   const baseA=Math.atan2(p.aimY??p.faceY,p.aimX??p.faceX)+angleOff;
   for(let i=0;i<wp.pellets;i++){
     const a=baseA+rand(-wp.spread,wp.spread)+(wp.pellets>1?(i/(wp.pellets-1)-.5)*wp.spread*1.6:0);
     G.bullets.push({x:p.x+p.faceX*22,y:p.y+p.faceY*22,
       vx:Math.cos(a)*wp.projSpeed,vy:Math.sin(a)*wp.projSpeed,
-      dmg:wp.dmg*p.dmgMul*((p.charId==="kai"&&p.supreme&&p.shotCount%3===0)?3:1),
+      dmg:wp.dmg*p.dmgMul*dmgF*((p.charId==="kai"&&p.supreme&&p.shotCount%3===0)?3:1),
       range:wp.range*p.rangeMul,travel:0,
       ricochet:p.charId==="kai"?p.ricochet:0,pierce:wp.pierce,falloff:wp.falloff,
       throughWall:!!wp.throughWall,knock:wp.knock||70,
       hits:0,hitSet:null,explosive:p.explosivePellets,color:wp.color,
-      thick:wp.thick||3,charId:p.charId,spriteKind:wp.spriteKind||p.charId});
+      thick:(wp.thick||3)*(p.projSize||1),size:p.projSize||1,charId:p.charId,spriteKind:wp.spriteKind||p.charId});
   }
   p.muzzle=1; p.shootAnimT=.28; p.recoil=p.charId==="nova"&&p.novaMode==="tap"?.16:p.charId==="bucho"?.14:.05;
   G.shake=Math.min(G.shake+(p.charId==="bucho"?.85:p.charId==="nova"&&p.novaMode==="tap"?.55:.12),3);
@@ -4072,7 +4236,7 @@ function killEnemy(e){
   spawnParticles(e.x,e.y,10,"#00e5ff",160,.5,2);
   AudioSys.sfx("kill");
   if(e.type==="exploder")explodeAt(e.x,e.y,95,e.dmg,false);
-  if(!e.noReward)gainXP(e.xp);
+  if(!e.noReward)spawnXPOrbs(e.x,e.y,e.xp,e.isBoss?"boss":e.elite?"elite":"comum");
   if(e.isBoss&&e.kind==="overclock"){
     G.telegraphs.push({kind:"fry",x:e.x,y:e.y,r:210,t:1.2,max:1.2,dmg:34*e.dmg});
     toast("⚠ FRITOU A PLACA — sai de perto do Overclock!",2200); }
@@ -4094,14 +4258,71 @@ function hurtPlayer(dmg){
   const p=G.player; if(p.dead||G.state!=="playing")return;
   if(p.iframeT>0||(p.hurtCd||0)>0)return; p.hurtCd=.35;
   if(p.shield>0){ floater(p.x,p.y-34,"BLOQUEADO","#7df9ff"); return; }
-  const real=dmg*(1-p.armor)*psychoBonus().taken; p.hp-=real; p.flash=1; G.hurtFlash=1;hurtAberration(); G.shake=Math.min(G.shake+1.6,4);
+  if(p.evasion>0&&Math.random()<p.evasion){ floater(p.x,p.y-34,"ESQUIVA!","#69f0ae",true);
+    spawnParticles(p.x,p.y,8,"#69f0ae",150,.3,2); return; }
+  let real=dmg*(1-p.armor)*psychoBonus().taken;
+  p.shieldRegenT=5;
+  if(p.shieldHp>0){ const abs=Math.min(p.shieldHp,real); p.shieldHp-=abs; real-=abs;
+    floater(p.x,p.y-34,"ESCUDO -"+Math.round(abs),"#7df9ff"); updateHUD();
+    if(real<=0)return; }
+  p.hp-=real;
+  if(p.thorns>0)for(const e of [...G.enemies]){ if(e.dead)continue;
+    if(dist2(e.x,e.y,p.x,p.y)<95*95)damageEnemy(e,p.thorns,false,(e.x-p.x)*1.2,(e.y-p.y)*1.2,"#69f0ae",3); } p.flash=1; G.hurtFlash=1;hurtAberration(); G.shake=Math.min(G.shake+1.6,4);
   floater(p.x,p.y-34,"-"+Math.round(real),"#ff5252",true);
   spawnParticles(p.x,p.y,8,"#ff1744",170,.4,2);
   AudioSys.sfx("hurt"); updateHUD();
   if(p.hp<=0){ p.hp=0; playerDie(); }
 }
+
+/* ===== XP NO CHAO: cristal Blockbench (itens/xp-cristal.bbmodel) =====
+   Inimigo morto dropa cristal; coleta com ima (Tomo de Atracao aumenta).
+   Mesmo total de XP de antes — so muda o caminho. Expira em 90s
+   piscando nos ultimos 10s. Teto com fusao pra horda grande. */
+const XP_ORB_SRC="data:image/webp;base64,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";
+const xpOrbImg=new Image(); xpOrbImg.src=XP_ORB_SRC;
+function spawnXPOrbs(x,y,amount,kind){
+  if(!(amount>0))return;
+  G.xpOrbs=G.xpOrbs||[];
+  const n=kind==="boss"?8:kind==="elite"?3:1;
+  for(let i=0;i<n;i++){ const a=Math.random()*TAU,d=kind==="boss"?rand(20,110):rand(0,26);
+    G.xpOrbs.push({x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,vx:0,vy:0,
+      val:amount/n,kind:kind||"comum",life:90,fly:false,seed:Math.random()*9}); }
+  /* fusao: acima de 140 cristais, os menores fundem no vizinho */
+  while(G.xpOrbs.length>140){ let bi=0,bv=Infinity;
+    for(let i=0;i<G.xpOrbs.length;i++)if(G.xpOrbs[i].val<bv){bv=G.xpOrbs[i].val;bi=i;}
+    const [small]=G.xpOrbs.splice(bi,1); let ni=0,nd=Infinity;
+    for(let i=0;i<G.xpOrbs.length;i++){ const d=dist2(small.x,small.y,G.xpOrbs[i].x,G.xpOrbs[i].y);
+      if(d<nd){nd=d;ni=i;} }
+    if(G.xpOrbs[ni]){ G.xpOrbs[ni].val+=small.val;
+      if(small.kind==="boss")G.xpOrbs[ni].kind="boss";
+      else if(small.kind==="elite"&&G.xpOrbs[ni].kind==="comum")G.xpOrbs[ni].kind="elite"; } }
+}
+function updateXPOrbs(dt){ const p=G.player; if(!p||!G.xpOrbs)return;
+  const magnet=110*(p.collectMul||1);
+  for(let i=G.xpOrbs.length-1;i>=0;i--){ const o=G.xpOrbs[i];
+    o.life-=dt; if(o.life<=0){ G.xpOrbs.splice(i,1); continue; }
+    const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy)||1;
+    if(d<magnet)o.fly=true;
+    if(o.fly){ const sp=clamp(900-d*1.6,320,900);
+      o.vx=dx/d*sp; o.vy=dy/d*sp; o.x+=o.vx*dt; o.y+=o.vy*dt;
+      if(d<36){ gainXP(o.val); G.xpOrbs.splice(i,1);
+        spawnParticles(p.x,p.y-10,5,"#00e5ff",120,.3,2);
+        if(!G._xpSfxT||G.time-G._xpSfxT>.12){ G._xpSfxT=G.time; AudioSys.sfx("drop"); }
+        continue; } }
+  }
+}
+function drawXPOrbs(){ if(!G.xpOrbs||!xpOrbImg.complete)return;
+  for(const o of G.xpOrbs){ const [sx,sy]=w2s(o.x,o.y);
+    if(!inViewRaw(sx,sy,60))continue;
+    if(o.life<10&&Math.sin(G.time*10+o.seed)>0.2)continue; /* aviso de expiracao */
+    const vi=o.kind==="boss"?2:o.kind==="elite"?1:0;
+    const frame=Math.floor(G.time*6+o.seed)%4;
+    const size=o.kind==="boss"?58:o.kind==="elite"?44:32;
+    ctx.drawImage(xpOrbImg,(vi*4+frame)*96,0,96,96,sx-size/2,sy-size+6,size,size); }
+}
+
 function gainXP(amount){
-  const p=G.player; p.xp+=amount*p.xpMul*(G.mutator&&G.mutator.id==="nevoa"?1.3:1);
+  const p=G.player; p.xp+=amount*p.xpMul*(G.mutator&&G.mutator.id==="nevoa"?1.3:1)*(1+((p.curseMul||1)-1)/2);
   while(p.xp>=p.xpNext){ p.xp-=p.xpNext; p.level++; p.xpNext=xpForLevel(p.level);
     G.pendingLevels++; }
   if(G.pendingLevels>0&&G.state==="playing")G._levelUpQueued=true;
@@ -4146,6 +4367,9 @@ function updatePlayer(dt){
       p.shield=Math.max(p.shield,2);
       spawnParticles(p.x,p.y,14,"#69f0ae",150,.45,2.2); } }
   if(p.regen>0&&p.hp>0)p.hp=Math.min(p.maxHp,p.hp+p.regen*dt);
+  if(p.shieldHpMax>0){ p.shieldRegenT=Math.max(0,(p.shieldRegenT||0)-dt);
+    if(p.shieldRegenT<=0&&p.shieldHp<p.shieldHpMax){
+      p.shieldHp=Math.min(p.shieldHpMax,p.shieldHp+4*dt); updateHUD(); } }
   playerFire(dt);
 }
 function setMoveTargetSilent(){ if(G.state!=="playing")return;
@@ -4232,11 +4456,11 @@ function updateBullets(dt){
       if(t!==null&&t<wallT&&t<=maxT)cands.push({e:G.boss,t}); }
     for(const e of enemiesNear((ox+b.x)/2,(oy+b.y)/2,step/2+34)){
       if(e.dead||(b.hitSet&&b.hitSet.has(e)))continue;
-      const t=segmentCircleT(ox,oy,b.x,b.y,e.x,e.y,e.r+5);
+      const t=segmentCircleT(ox,oy,b.x,b.y,e.x,e.y,e.r+5*(b.size||1));
       if(t!==null&&t<wallT&&t<=maxT)cands.push({e,t}); }
     for(const e of G.hallucinations){
       if(e.dead||(b.hitSet&&b.hitSet.has(e)))continue;
-      const t=segmentCircleT(ox,oy,b.x,b.y,e.x,e.y,e.r+5);
+      const t=segmentCircleT(ox,oy,b.x,b.y,e.x,e.y,e.r+5*(b.size||1));
       if(t!==null&&t<wallT&&t<=maxT)cands.push({e,t}); }
     cands.sort((a,b2)=>a.t-b2.t);
     let dead=false;
@@ -4699,9 +4923,9 @@ function completeObjective(o){ const cfg=OBJECTIVE_CFG[o.type],p=G.player;
     toast("Cache de Dados: escolha 1 de 3 cartas (psicose só a normal do chip)",3600);
     updateHUD(); return; }
   const rw=objectiveReward(o.type);
-  gainDC(rw.dc); gainXP(rw.xp);
+  gainDC(rw.dc); spawnXPOrbs(o.x,o.y,rw.xp,"elite");
   let cargaTxt="";
-  if((o.type==="captura"||o.type==="terminal")&&Math.random()<.2&&
+  if((o.type==="captura"||o.type==="terminal")&&Math.random()<.2+((p.cargaLuck)||0)&&
      G.cargaObjPhase<1&&G.cargaObjRun<3){
     G.cargaObjPhase++; G.cargaObjRun++; SAVE.carga++; G.cargaRun++;
     persistSave(true); cargaTxt=" • ⚡ +1 CARGA extra"; }
@@ -4942,7 +5166,7 @@ const STAT_VIEW={
 };
 function chipPreview(o,p=G.player){
   const after={...p,ranges:p.ranges?{...p.ranges}:null};
-  o.chip.apply(after,o.rarity);
+  o.chip.apply(after,o.rarity,true);
   const syn=synergyInfo(o.chip,!!o.infected);
   if(syn&&syn.activates)applySynergyBonus(after,syn.fam,syn.level+1);
   const b=effectiveStats(p),a=effectiveStats(after),lines=[];
@@ -5025,7 +5249,7 @@ function updateChipBar(){ const bar=$("chipbar"); if(!bar)return;
     const syn=rec.chip.fam?SYNERGIES[rec.chip.fam]:null;
     const title=`${rec.chip.name} — ${rec.weapon?"ARMA":"STATUS"} • ${rar} • instalado ×${rec.total}`+
       (rec.infected?` • ☣ infectado ${syn.icon} ${syn.name} ×${rec.infected}`:"");
-    return `<span class="chipmini ${rec.weapon?"weapon":"status"}${rec.rarities[5]?" cromatico":""}${rec.infected?" infected":""}"${rec.infected?` style="--fam:${syn.color}"`:""} title="${title}">${aiIcon("chip_"+rec.chip.id)}<b>×${rec.total}</b>${rec.infected?"☣":""}</span>`;
+    return `<span class="chipmini ${rec.weapon?"weapon":"status"}${rec.rarities[5]?" cromatico":""}${rec.infected?" infected":""}"${rec.infected?` style="--fam:${syn.color}"`:""} title="${title}">${aiIcon((typeof ICONE_TOMO!=="undefined"&&ICONE_TOMO[rec.chip.id])||"chip_xp")}<b>×${rec.total}</b>${rec.infected?"☣":""}</span>`;
   }).join("");
   bar.classList.toggle("hidden",!G.chipInstalled.length); }
   const sbar=$("synergybar"); if(!sbar)return;
@@ -5095,10 +5319,10 @@ function buildPauseBuild(){ const p=G.player,box=$("pausebuild"); if(!p||!box)re
     const rar=rec.rarities.map((n,i)=>n?RARITY[i].label+" ×"+n:"").filter(Boolean).join(" • ");
     const best=rec.rarities.reduce((m,n,i)=>n?i:m,0);
     const desc=rec.chip.desc(best);
-    return `<div class="buildchip ${rec.weapon?"weapon":"status"}${rec.rarities[5]?" cromatico":""}" title="${desc}"><div class="bicon">${aiIcon("chip_"+rec.chip.id)}</div>
+    return `<div class="buildchip ${rec.weapon?"weapon":"status"}${rec.rarities[5]?" cromatico":""}" title="${desc}"><div class="bicon">${aiIcon((typeof ICONE_TOMO!=="undefined"&&ICONE_TOMO[rec.chip.id])||"chip_xp")}</div>
       <div><div class="bname">${rec.chip.name} ×${rec.total}</div>
       <div class="bmeta">${rec.infected?`☣ INFECTADO ${SYNERGIES[rec.chip.fam].icon} ${SYNERGIES[rec.chip.fam].name} ×${rec.infected} • `:""}${rar}</div></div></div>`;
-  }).join(""):`<div class="buildempty">Nenhum chip instalado ainda nesta run.<br>
+  }).join(""):`<div class="buildempty">Nenhum tomo instalado ainda nesta run.<br>
     Suba de nível para escolher o primeiro — cada chip custa +${fmtBR(chipPsychoCost(p),1)}% de ciberpsicose.</div>`;
   const synRows=Object.keys(SYNERGIES).map(f=>{ const syn=SYNERGIES[f],
       count=synergyCount(f),lvl=synergyLevelOf(count);
@@ -5113,7 +5337,7 @@ function buildPauseBuild(){ const p=G.player,box=$("pausebuild"); if(!p||!box)re
   box.innerHTML=`<div class="heroRow">${heroHtml}</div>
   <div class="pauseGrid">
     <div class="buildbox"><h3>STATUS ATUAIS</h3><div class="buildstats">${restHtml}</div></div>
-    <div class="buildbox"><h3>CHIPS INSTALADOS (${G.chipInstalled.reduce((n,x)=>n+x.total,0)})</h3><div class="chipList">${chips}</div></div>
+    <div class="buildbox"><h3>TOMOS INSTALADOS (${G.chipInstalled.reduce((n,x)=>n+x.total,0)})</h3><div class="chipList">${chips}</div></div>
   </div>
   <div class="buildbox synBox"><h3>SINERGIAS DE FAMÍLIA — SÓ INFECTADAS (15%/carta)</h3><div class="synGrid">${synRows}</div></div>`;
 }
@@ -5139,6 +5363,14 @@ function openLevelUp(announce=true,forcedOffers=null){
     div.dataset.rarity=o.rarity;
     const famInfo=SYNERGIES[o.chip.fam]||{name:"STATUS",icon:"◆",color:"#19d7f2"};
     const artVar="var(--tcg-"+(o.chip.fam||"fluxo")+")";
+    const ICONE_TOMO={tomo_dano:"chip_mira",tomo_cooldown:"chip_gatilho",tomo_precisao:"chip_crit",
+     tomo_quantidade:"chip_supersonico",tomo_tamanho:"chip_alcance",tomo_repulsao:"chip_pernas",
+     tomo_boss:"chip_quebracore",tomo_vida:"chip_coracao",tomo_regen:"chip_sangue",
+     tomo_escudo:"chip_pele",tomo_armadura:"chip_pele",tomo_esquiva:"chip_pernas",
+     tomo_sangue:"chip_vampiro",tomo_espinhos:"chip_cacador",tomo_agilidade:"chip_pernas",
+     tomo_atracao:"chip_alcance",tomo_dash:"chip_folego",tomo_xp:"chip_xp",
+     tomo_dourado:"chip_minerador",tomo_prata:"chip_minerador",tomo_sorte:"chip_lente",
+     tomo_maldito:"chip_mente",tomo_caos:"chip_lente",tomo_psicose:"chip_mente"};
     div.style.setProperty("--fam",infected?"#ff2e88":famInfo.color);
     div.style.setProperty("--rar",RARITY[o.rarity].color);
     div.style.setProperty("--art",artVar);
@@ -5146,7 +5378,7 @@ function openLevelUp(announce=true,forcedOffers=null){
     div.innerHTML=`<div class="tcgSeal"><b>0${o.rarity+1}</b></div>
       <div class="tcgCost">☣ +${fmtBR(pv.cost,1)}%</div>
       <div class="tcgType">${infected?"☣ INFECTADA":"APRIMORAMENTO"}</div>
-      <div class="icon">${aiIcon("chip_"+o.chip.id)}</div>
+      <div class="icon">${aiIcon(ICONE_TOMO[o.chip.id]||"chip_xp")}</div>
       <div class="tcgBeam"></div><div class="tcgFoil"></div><div class="tcgSparks">${"<i></i>".repeat(12)}</div><div class="tcgBurst"></div>
       <div class="tcgBody">
         <h3>${o.chip.name}</h3>
@@ -5159,7 +5391,7 @@ function openLevelUp(announce=true,forcedOffers=null){
           ${o.rarity===5?`<div class="tcgSyn"><b>CROMÁTICO</b> +1 ⚡ CARGA</div>`:""}
         </div>
         <div class="tcgFoot"><span>${pv.stacks?"INSTALADO ×"+pv.stacks:(o.chip.stackable?"NOVO NESTA RUN":"ÚNICO • NOVO")}</span>
-        <span class="num">H404-${collNo}/17</span></div>
+        <span class="num">H404-${collNo}/24</span></div>
       </div>`;
     div.onmousemove=e=>{ if(box.classList.contains("picking"))return;
       const r=div.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
@@ -5182,7 +5414,7 @@ function openLevelUp(announce=true,forcedOffers=null){
       spawnParticles(p.x,p.y,26,RARITY[o.rarity].color,180,.8,2.4);
       if(o.rarity===5)for(const c of ["#ff004c","#ffee00","#00e676","#00b0ff","#7c4dff"])
         spawnParticles(p.x,p.y,10,c,220,.9,2.6);
-      toast("Chip instalado: "+o.chip.name+" ("+RARITY[o.rarity].label+")"+
+      toast("Tomo instalado: "+o.chip.name+" ("+RARITY[o.rarity].label+")"+
         (o.rarity===5?" • +1 ⚡ CARGA":"")+
         (o.infected&&pv.synergy&&!synActivated?" • ☣ INFECTADA "+pv.synergy.syn.name+" "+
           Math.min(synergyCount(pv.synergy.fam),4)+"/4":"")+
@@ -6128,6 +6360,7 @@ function render(){
   /* zoom proporcional: TUDO encolhe junto (personagem/prédio/rua) */
   ctx.translate(W/2,H/2);ctx.scale(ZOOM,ZOOM);ctx.translate(-W/2,-H/2);
   drawGround(); /* cidade procedural infinita, só o visível */
+  drawXPOrbs();
   for(const d of decals){ const [sx,sy]=w2s(d.x,d.y);
     if(!inViewRaw(sx,sy,40))continue;
     ctx.fillStyle=d.color;ctx.globalAlpha=d.alpha;ctx.beginPath();
@@ -6293,7 +6526,8 @@ function updateHUD(){
   const hpFrac=clamp(p.hp/p.maxHp,0,1);
   $("hpfill").style.width=(hpFrac*100)+"%";
   $("hpfill").classList.toggle("low",hpFrac<.3);
-  $("hptext").textContent=`HP ${Math.ceil(p.hp)} / ${Math.round(p.maxHp)}`;
+  $("hptext").textContent=`HP ${Math.ceil(p.hp)} / ${Math.round(p.maxHp)}`+
+    (p.shieldHpMax>0?`  ⛨ ${Math.ceil(p.shieldHp)}/${Math.round(p.shieldHpMax)}`:"");
   $("lvltext").textContent="NÍVEL "+p.level;
   $("xpfill").style.width=clamp(p.xp/p.xpNext*100,0,100)+"%";
   const corrupt=G.psychoStage>=2&&Math.random()<.25;
@@ -6357,6 +6591,7 @@ function frame(now){
     if(G.state==="options"&&optTab==="jogo")drawShotPreview(G.time);
     updateFx(dt); render(); return;
   }
+  if(G.state==="playing")updateXPOrbs(dt);
   if(G.state!=="playing"){ render(); return; }
   const realDt=dt;
   if(G.hitstop>0){ G.hitstop-=dt; dt*=.12; } /* hitstop só no combate */
@@ -6370,7 +6605,8 @@ function frame(now){
   /* economia: DC por tempo + CARGA a cada 4 min */
   gainDC(Math.min(84,32*(1+.14*(G.phaseNum-1)))/60*realDt);
   const cargaDue=Math.floor(G.runTime/180);
-  if(cargaDue>G.cargaGranted){ const gain=cargaDue-G.cargaGranted;
+  if(cargaDue>G.cargaGranted){ let gain=cargaDue-G.cargaGranted;
+    if(G.player&&Math.random()<(G.player.cargaLuck||0))gain+=1; /* Tomo de Prata */
     G.cargaGranted=cargaDue; SAVE.carga+=gain; G.cargaRun+=gain;
     persistSave(true); toast("⚡ +"+gain+" CARGA — gaste em TALENTOS no menu",2200);
     AudioSys.sfx("drop"); }
@@ -7147,6 +7383,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 vex-laser</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-29 vex-tomos-52</div>
 </body>
 </html>
