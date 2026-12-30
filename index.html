@@ -5201,8 +5201,12 @@ function propsInView(){
          ja tinha saido na rodada anterior. */
       for(const [dx,dy] of [[402,198],[402,402],[198,402]])
         add(dx,dy,"arvore");
-      for(const [dx,dy] of [[205,260],[205,340],[395,260],[395,340],
-                            [260,205],[340,205],[260,395],[340,395]])
+      /* sem os 2 bollards mais altos na tela (205,260)/(260,205):
+         atras da torre no mundo, mas desenhados sobre o corpo dela
+         na tela iso (pedido do Alisson 2026-12-30); os outros 6
+         ao redor da base ficam */
+      for(const [dx,dy] of [[205,340],[395,260],[395,340],
+                            [340,205],[260,395],[340,395]])
         add(dx,dy,"bollard");
     } else if(distrito==="E"){
       add(168,300,"bollard"); add(432,300,"bollard");
@@ -11341,6 +11345,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,s
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-30 praca-livre</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-30 domo-sem-pilar</div>
 </body>
 </html>
