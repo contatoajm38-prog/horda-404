@@ -6799,7 +6799,7 @@ function drawMamaFrame(anim,frame,x,y,flip,height,bob=0,alpha=1,dir="down",flash
   ctx.restore(); return true; }
 
 /* ---------- arena: ela quebra o mapa e abre a luta ---------- */
-const MAMA_ARENA_R=600;
+const MAMA_ARENA_R=720;
 function setupMamaArena(p){
   /* centro no jogador (clampado p/ arena caber na quarentena);
      ela cai a ~370u dele, dentro da arena */
@@ -6808,14 +6808,14 @@ function setupMamaArena(p){
   const cy=clamp(p.y,q.minY+R+40,q.maxY-R-40);
   G.arena={x:cx,y:cy,r:R,active:false,seed:Math.floor(Math.random()*99999)+1,
     broken:0,cracks:[]};
-  for(let i=0;i<14;i++){ const a=i/14*TAU+hash2(G.arena.seed,i,3)*.4;
+  for(let i=0;i<6;i++){ const a=i/6*TAU+hash2(G.arena.seed,i,3)*.4;
     const pts=[]; let rr=60;
     while(rr<R-30){ pts.push([cx+Math.cos(a+ (hash2(G.arena.seed,i,rr)-.5)*.22)*rr,
       cy+Math.sin(a+(hash2(G.arena.seed,i,rr+7)-.5)*.22)*rr]);
       rr+=70+hash2(G.arena.seed,i,rr+13)*90; }
     G.arena.cracks.push(pts); }
   const a=Math.random()*TAU;
-  return [cx+Math.cos(a)*370,cy+Math.sin(a)*370]; }
+  return [cx+Math.cos(a)*430,cy+Math.sin(a)*430]; }
 function breakMamaArena(b){
   const ar=G.arena; if(!ar||ar.active)return;
   ar.active=true;
@@ -6827,19 +6827,19 @@ function breakMamaArena(b){
     for(const bd of blockBuildings(bx,by)){
       if(bd.arenaBroken)continue;
       const nx=clamp(ar.x,bd.x,bd.x+bd.w),ny=clamp(ar.y,bd.y,bd.y+bd.d);
-      if(Math.hypot(ar.x-nx,ar.y-ny)>ar.r+190)continue;
+      if(Math.hypot(ar.x-nx,ar.y-ny)>ar.r+140)continue;
       bd.arenaBroken=true; bd._rubbleCv=null; broken++;
       if(bd.tipo==="latao"){ bd.dead=true; bd.carcacaT=0; }
       const cx=bd.x+bd.w/2,cy=bd.y+bd.d/2;
-      spawnParticles(cx,cy,16,"#c9b18c",230,.9,3);
-      spawnParticles(cx,cy,10,"#8d7fb8",190,.8,2.6);
-      spawnParticles(cx,cy,6,"#37e6ff",150,.5,2.2); } }
+      spawnParticles(cx,cy,6,"#c9b18c",200,.8,2.6);
+      spawnParticles(cx,cy,3,"#8d7fb8",170,.7,2.2);
+      spawnParticles(cx,cy,2,"#37e6ff",140,.45,2); } }
   ar.broken=broken;
   G.shake=Math.max(G.shake,13);
   AudioSys.sfx("boss");
-  spawnParticles(b.x,b.y,90,"#c9b18c",380,1.1,3.4);
-  spawnParticles(b.x,b.y,50,"#7c3aed",300,.9,3);
-  spawnParticles(b.x,b.y,30,"#ff1e2d",240,.7,2.6);
+  spawnParticles(b.x,b.y,45,"#c9b18c",340,1,3);
+  spawnParticles(b.x,b.y,24,"#7c3aed",270,.8,2.6);
+  spawnParticles(b.x,b.y,14,"#ff1e2d",220,.6,2.2);
   showBanner("🕷 A MAMA-CORE QUEBROU O QUARTEIRÃO — ARENA ABERTA!",2800);
   toast("Barreira de entulho fechou a arena — lute dentro dela!",3200); }
 function clampArena(e,feedback=false){
@@ -6866,20 +6866,20 @@ function drawArenaGround(){
   const rx=ar.r*IX*1.414,ry=ar.r*IY*1.414;
   ctx.save();
   ctx.beginPath();ctx.ellipse(sx,sy,rx,ry,0,0,TAU);
-  ctx.fillStyle=ar.active?"rgba(24,18,26,.42)":"rgba(255,42,42,.07)";
+  ctx.fillStyle=ar.active?"rgba(24,18,26,.20)":"rgba(255,42,42,.07)";
   ctx.fill();
   ctx.strokeStyle=ar.active?"rgba(255,42,122,.75)":"rgba(255,42,42,.9)";
   ctx.lineWidth=ar.active?3:2.4;ctx.stroke();
   if(ar.active){
-    ctx.strokeStyle="rgba(8,6,10,.8)";ctx.lineWidth=2.4;ctx.lineCap="round";
+    ctx.strokeStyle="rgba(8,6,10,.45)";ctx.lineWidth=1.6;ctx.lineCap="round";
     for(const pts of ar.cracks){ ctx.beginPath();
       pts.forEach(([x,y],i)=>{ const q=w2s(x,y);
         i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]); }); ctx.stroke(); }
-    for(let i=0;i<40;i++){
-      const a=i/40*TAU, rr=ar.r+((i*37)%29)-14;
+    for(let i=0;i<18;i++){
+      const a=i/18*TAU, rr=ar.r+((i*37)%29)-14;
       const q=w2s(ar.x+Math.cos(a)*rr,ar.y+Math.sin(a)*rr);
       if(!inViewRaw(q[0],q[1],90))continue;
-      const sz=6+hash2(ar.seed,i,41)*11, hh=5+hash2(ar.seed,i,42)*14;
+      const sz=5+hash2(ar.seed,i,41)*7, hh=4+hash2(ar.seed,i,42)*8;
       const cols=["#5f5240","#4a3d63","#38324a","#6f604c","#2e2940"];
       ctx.fillStyle=cols[i%cols.length];
       ctx.beginPath();
@@ -6899,7 +6899,7 @@ function rubbleCanvas(b){
   if(b._rubbleCv)return b._rubbleCv;
   const P=[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.d],[b.x,b.y+b.d]]
     .map(([a,bb])=>proj(a,bb));
-  const SS=1, stub=40;
+  const SS=1, stub=30;
   const minX=P[3][0]-8,maxX=P[1][0]+8,minY=P[0][1]-stub,maxY=P[2][1]+8;
   const cv=document.createElement("canvas");
   cv.width=Math.ceil((maxX-minX)*SS); cv.height=Math.ceil((maxY-minY)*SS);
@@ -6909,23 +6909,23 @@ function rubbleCanvas(b){
     g.closePath();g.fillStyle=fill;g.fill(); };
   const pt=(x,y,hh=0)=>{ const p=proj(x,y); return [p[0],p[1]-hh]; };
   const moradia=["casa","casa-quintal","terrea","sobrado"].includes(b.tipo);
-  const baseCol=b.tipo==="carro"?"#2c2f36":moradia?"#332c26":"#2b2733";
+  const baseCol=b.tipo==="carro"?"rgba(44,47,54,.6)":moradia?"rgba(51,44,38,.5)":"rgba(43,39,51,.5)";
   poly(P,baseCol);
   /* rachaduras no lote */
-  g.strokeStyle="rgba(5,4,8,.8)";g.lineWidth=2;g.lineCap="round";
-  for(let i=0;i<7;i++){ let x=b.x+hash2(b.seed,i,51)*b.w,
+  g.strokeStyle="rgba(5,4,8,.4)";g.lineWidth=1.6;g.lineCap="round";
+  for(let i=0;i<2;i++){ let x=b.x+hash2(b.seed,i,51)*b.w,
       y=b.y+hash2(b.seed,i,52)*b.d; g.beginPath();
     let p=pt(x,y); g.moveTo(p[0],p[1]);
-    for(let k=0;k<4;k++){ x+=(hash2(b.seed,i*9+k,53)-.3)*b.w*.3;
+    for(let k=0;k<3;k++){ x+=(hash2(b.seed,i*9+k,53)-.3)*b.w*.3;
       y+=(hash2(b.seed,i*9+k,54)-.3)*b.d*.3;
       p=pt(clamp(x,b.x,b.x+b.w),clamp(y,b.y,b.y+b.d));
       g.lineTo(p[0],p[1]); } g.stroke(); }
   /* tocos de parede quebrados (fundo norte/oeste) com janela morta */
   const wallCol=moradia?"#8f7d63":"#7d6c55", wallDark=moradia?"#66563f":"#574a3a";
   const stubWall=(x1,y1,x2,y2,hMax,col)=>{
-    const segs=6;
+    const segs=4;
     for(let i=0;i<segs;i++){
-      if(hash2(b.seed,i,91)<.3)continue; /* vao: parede caiu ali */
+      if(hash2(b.seed,i,91)<.45)continue; /* vao: parede caiu ali */
       const t0=i/segs,t1=(i+.92)/segs;
       const h0=hMax*(.45+.55*hash2(b.seed,i,92));
       const h1=hMax*(.45+.55*hash2(b.seed,i,93));
@@ -6942,34 +6942,35 @@ function rubbleCanvas(b){
      &&b.tipo!=="lixeira"&&b.tipo!=="latao"){
     stubWall(b.x,b.y,b.x+b.w,b.y,Math.min(stub,b.h*.24),wallDark);
     stubWall(b.x,b.y,b.x,b.y+b.d,Math.min(stub*.8,b.h*.2),wallCol);
-    /* placa neon quebrada pendurada no toco */
+    /* placa neon quebrada pendurada no toco (metade dos lotes) */
+    if(hash2(b.seed,7,95)<.5){
     const sp=pt(b.x+b.w*.72,b.y,Math.min(stub,b.h*.24)*.8);
     g.save();g.translate(sp[0],sp[1]);g.rotate(.5);
     g.fillStyle="rgba(16,12,26,.92)";g.fillRect(-5,-19,10,25);
     g.strokeStyle=b.neon||"#f472b6";g.lineWidth=1.6;
     g.strokeRect(-5,-19,10,25);
     g.fillStyle=b.neon||"#f472b6";g.globalAlpha=.8;
-    g.fillRect(-2,-14,4,3);g.fillRect(-2,-8,4,3);g.restore(); }
+    g.fillRect(-2,-14,4,3);g.fillRect(-2,-8,4,3);g.restore(); } }
   /* pilhas de entulho: concreto, telha, prata/roxo da MAMA, neon */
-  const cols=["#6f604c","#4a3d63","#8d94a6","#3d344c","#5f3a30",
-    "#2e2940","#7d6c55","#38156e"];
-  const n=b.tipo==="carro"?8:24;
+  const cols=["#6f604c","#57506b","#8d94a6","#4a4238","#5f4a3a",
+    "#3d3a4a","#7d6c55","#4a3d63"];
+  const n=b.tipo==="carro"?3:8;
   for(let i=0;i<n;i++){
     const fx=hash2(b.seed,i,61),fy=hash2(b.seed,i,62);
     const cx=b.x+10+fx*(b.w-20),cy=b.y+10+fy*(b.d-20);
-    const s=5+fx*14,hh=3+fy*11;
+    const s=6+fx*10,hh=3+fy*7;
     const A=pt(cx-s,cy),B=pt(cx,cy-s*.6),C=pt(cx+s,cy),D=pt(cx,cy+s*.6);
     const T=pt(cx+(fx-.5)*8,cy,hh);
     poly([A,D,T],cols[i%cols.length]);
     poly([D,C,T],cols[(i+3)%cols.length]); }
   /* vergalhao torto */
   g.strokeStyle="rgba(160,165,180,.8)";g.lineWidth=1.6;
-  for(let i=0;i<6;i++){ const fx=hash2(b.seed,i,71),fy=hash2(b.seed,i,72);
+  for(let i=0;i<2;i++){ const fx=hash2(b.seed,i,71),fy=hash2(b.seed,i,72);
     const p=pt(b.x+fx*b.w,b.y+fy*b.d,6+fy*16);
     g.beginPath();g.moveTo(p[0],p[1]+12);
     g.quadraticCurveTo(p[0]+4,p[1]-8,p[0]+12,p[1]-13);g.stroke(); }
   /* poeira assentada */
-  g.fillStyle="rgba(160,140,110,.09)";
+  g.fillStyle="rgba(160,140,110,.04)";
   g.beginPath();g.ellipse((P[3][0]+P[1][0])/2,(P[0][1]+P[2][1])/2,
     (maxX-minX)*.34,(maxY-minY)*.2,0,0,TAU);g.fill();
   b._rubbleCv=cv; b._rubbleOX=minX-P[3][0]; b._rubbleOY=minY-P[0][1];
@@ -10965,6 +10966,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-30 mama-gigante-2</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-30 arena-maior-limpa</div>
 </body>
 </html>
