@@ -6503,7 +6503,7 @@ function updateBullets(dt){
    LOS/prédio vale pra todos; exceção de spawn só DDoS do BOTNET
    (teto 6 elites vivos, reforços sem XP/Dados). */
 const BOSS_DEFS={
- mama:{kind:"mama",name:"MAMA-CORE",hpMul:1,speed:96,r:62,row:-1,color:"#ff007f",height:205},
+ mama:{kind:"mama",name:"MAMA-CORE",hpMul:1,speed:96,r:70,row:-1,color:"#ff007f",height:300},
  bsod:{kind:"bsod",name:"BSOD",hpMul:.82,speed:175,r:42,row:0,color:"#448aff",height:108},
  firewall:{kind:"firewall",name:"FIREWALL GRÁTIS",hpMul:1.15,speed:62,r:52,row:1,color:"#ff9100",height:118},
  overclock:{kind:"overclock",name:"OVERCLOCK",hpMul:.72,speed:118,r:40,row:2,color:"#ff5722",height:104},
@@ -6774,7 +6774,7 @@ function updateTelegraphs(dt){ const p=G.player;
    Modelo aprovado pelo Alisson ("Agora sim, integra no jogo"):
    aranha mecanica roxa/prata 2000 cubos, nucleo 5x5 vermelho com
    centro branco. Atlas proprio 320x220 (idle4/walk10/attack6 x
-   down/up/side), desenhada a 205px — gigante vs heroi 76px sem
+   down/up/side), desenhada a 300px — gigante vs heroi 76px sem
    upscale borrado. Ao aparecer ela CAI quebrando o quarteirao e
    abre uma ARENA circular de entulho (raio 600): estruturas dentro
    viram escombro no padrao da cidade, chao rachado, barreira de
@@ -6847,7 +6847,7 @@ function breakMamaArena(b){
     for(const bd of blockBuildings(bx,by)){
       if(bd.arenaBroken)continue;
       const nx=clamp(ar.x,bd.x,bd.x+bd.w),ny=clamp(ar.y,bd.y,bd.y+bd.d);
-      if(Math.hypot(ar.x-nx,ar.y-ny)>ar.r+70)continue;
+      if(Math.hypot(ar.x-nx,ar.y-ny)>ar.r+190)continue;
       bd.arenaBroken=true; bd._rubbleCv=null; broken++;
       if(bd.tipo==="latao"){ bd.dead=true; bd.carcacaT=0; }
       const cx=bd.x+bd.w/2,cy=bd.y+bd.d/2;
@@ -7054,6 +7054,11 @@ function mamaStartSkill(b,skill,phase,ux,uy,d){
       b.teleX=ar.x+Math.cos(a)*(ar.r-170);
       b.teleY=ar.y+Math.sin(a)*(ar.r-170); }
     else { b.teleX=b.x-ux*380; b.teleY=b.y-uy*380; }
+    [b.teleX,b.teleY]=resolveMoveTarget(b.teleX,b.teleY,95);
+    if(ar){ const adx=b.teleX-ar.x,ady=b.teleY-ar.y,
+      ad=Math.hypot(adx,ady),alim=ar.r-130;
+      if(ad>alim){ b.teleX=ar.x+adx/ad*alim;
+        b.teleY=ar.y+ady/ad*alim; } }
     [b.teleX,b.teleY]=clampQuarantinePoint(b.teleX,b.teleY,80);
     tele("leap",{r:130});
     toast("🕸 ELA SUBIU — reposicionando!",1200); AudioSys.sfx("laser"); }
@@ -7183,7 +7188,7 @@ function updateMamaSpider(dt,b,phase,ux,uy,d){
     return; }
   if(b.state==="bite"){
     b.bobH=10; b.moving=true;
-    b.x+=b.chargeX*780*dt; b.y+=b.chargeY*780*dt;
+    moveCollide(b,b.chargeX*780*dt,b.chargeY*780*dt);
     spawnParticles(b.x,b.y,3,"#ff1e2d",130,.35,2.6);
     if(!b.chargeHit&&Math.hypot(p.x-b.x,p.y-b.y)<b.r+p.r+10){
       b.chargeHit=true; hurtPlayer(32*b.dmg*dmgMul); p.tx=null; }
@@ -8957,15 +8962,19 @@ const ENEMY_MARK={melee:"#c94f7c",runner:"#c9b458",shooter:"#4f9db3",exploder:"#
 function drawEnemy(e){
   if(e.isSpiderling){ const [sx,sy]=w2s(e.x,e.y);
     ctx.fillStyle="rgba(0,0,0,.45)";ctx.beginPath();
-    ctx.ellipse(sx,sy+2,24,8,0,0,TAU);ctx.fill();
+    ctx.ellipse(sx,sy+2,20,7,0,0,TAU);ctx.fill();
+    ctx.strokeStyle="rgba(244,114,182,.85)";ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.ellipse(sx,sy+2,20,7,0,0,TAU);ctx.stroke();
     const _df=sprDirFlip(e.faceX??1,e.faceY??0);
-    if(!drawMamaFrame(e.moving?"walk":"idle",
-        Math.floor(e.walk*3)%10,e.x,e.y,_df.flip,54,0,1,_df.dir,e.flash))
-      drawSprite(SPR.runner,e.x,e.y,1.4,_df.flip,0,e.flash);
+    ctx.save();ctx.filter="hue-rotate(58deg) saturate(1.5) brightness(1.18)";
+    const _ok=drawMamaFrame(e.moving?"walk":"idle",
+        Math.floor(e.walk*3)%10,e.x,e.y,_df.flip,46,0,1,_df.dir,e.flash);
+    ctx.restore();
+    if(!_ok)drawSprite(SPR.runner,e.x,e.y,1.4,_df.flip,0,e.flash);
     if(e.hp<e.maxHp){ ctx.fillStyle="rgba(5,5,16,.8)";
-      ctx.fillRect(sx-16,sy-62,32,4);
-      ctx.fillStyle="#c084fc";
-      ctx.fillRect(sx-15,sy-61,30*clamp(e.hp/e.maxHp,0,1),2); }
+      ctx.fillRect(sx-16,sy-54,32,4);
+      ctx.fillStyle="#f472b6";
+      ctx.fillRect(sx-15,sy-53,30*clamp(e.hp/e.maxHp,0,1),2); }
     return; }
   if(e.isDrone||e.isCopy){ const [sx,sy]=w2s(e.x,e.y);
     if(e.isCopy){ drawBossSprite("ping999",e.moving?"walk":"idle",e.x,e.y,sprDirFlip(e.faceX??1,e.faceY??0).flip,.45,96,sprDirFlip(e.faceX??1,e.faceY??0).dir);
@@ -9088,20 +9097,20 @@ function drawBoss(b){
   /* sombra no chao marca onde ela esta/ vai cair */
   const shScale=clamp(1-bobH/900,.35,1);
   ctx.fillStyle=`rgba(0,0,0,${.5*shScale})`;ctx.beginPath();
-  ctx.ellipse(sx,sy+4,132*shScale,40*shScale,0,0,TAU);ctx.fill();
+  ctx.ellipse(sx,sy+4,198*shScale,58*shScale,0,0,TAU);ctx.fill();
   if(b.state==="falling"){ ctx.strokeStyle="rgba(255,42,42,.95)";
     ctx.lineWidth=3;ctx.beginPath();
-    ctx.ellipse(sx,sy,156*IX*1.414,156*IY*1.414,0,0,TAU);ctx.stroke();
+    ctx.ellipse(sx,sy,205*IX*1.414,205*IY*1.414,0,0,TAU);ctx.stroke();
     ctx.fillStyle="rgba(255,42,42,.16)";ctx.fill(); }
   if(b.enraged){ ctx.strokeStyle="rgba(255,23,68,.85)";ctx.lineWidth=2.6;
-    ctx.beginPath();ctx.ellipse(sx,sy+3,104,32,0,0,TAU);ctx.stroke(); }
+    ctx.beginPath();ctx.ellipse(sx,sy+3,152,45,0,0,TAU);ctx.stroke(); }
   const drawnBoss=drawMamaFrame(bst.anim,bst.frame,b.x,b.y,_bdf.flip,
-    205,bobH,1,_bdf.dir,b.flash);
+    300,bobH,1,_bdf.dir,b.flash);
   if(!drawnBoss)
     drawSprite(SPR.boss,b.x,b.y,3.5,(b.faceX??1)<0,bobH,b.flash);
-  drawEnemyDamageIndicator(b,196,bobH,true);
+  drawEnemyDamageIndicator(b,292,bobH,true);
   if(b.shield>0){ ctx.strokeStyle="rgba(0,240,255,.85)";ctx.lineWidth=2;
-    ctx.beginPath();ctx.ellipse(sx,sy-92,112,104,0,0,TAU);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(sx,sy-138,168,156,0,0,TAU);ctx.stroke();
     ctx.fillStyle="rgba(0,240,255,.10)";ctx.fill(); }
   if(Math.random()<.3)spawnParticles(b.x+rand(-70,70),b.y+rand(-30,16),1,
     "#c084fc",70,.3,1.8);
@@ -9508,7 +9517,7 @@ function render(){
       ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=1.6;
       ctx.beginPath();ctx.ellipse(sx,sy+2,r,r*.38,0,0,TAU);ctx.stroke();
       ctx.fillStyle="rgba(125,249,255,.95)";
-      const cy=sy-(tgt.isBoss?118:58)-Math.abs(Math.sin(G.time*6))*3;
+      const cy=sy-(tgt.isBoss?176:58)-Math.abs(Math.sin(G.time*6))*3;
       ctx.beginPath();ctx.moveTo(sx-5,cy);ctx.lineTo(sx+5,cy);ctx.lineTo(sx,cy+7);
       ctx.closePath();ctx.fill(); }
     const blk=G.player.blockedTarget;
@@ -10965,6 +10974,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-30 mama-core-2000-arena</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-30 mama-gigante</div>
 </body>
 </html>
