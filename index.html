@@ -5194,11 +5194,12 @@ function propsInView(){
     const add=(dx,dy,kind)=>out.push({x:x0+dx,y:y0+dy,kind,
       seed:Math.floor(hash2(bx,by,83+dx)*9999)});
     if(distrito==="P"){
-      /* sem a arvore do canto noroeste (198,198): atras da torre
-         no mundo, mas no centro da tela tampando ela (pedido do
-         Alisson 2026-12-30); as outras 7 ficam */
-      for(const [dx,dy] of [[402,198],[402,402],[198,402],
-                            [198,300],[402,300],[300,198],[300,402]])
+      /* Praca livre (pedido do Alisson 2026-12-30): fora as 4
+         arvores internas dos meios dos lados, encostadas na torre
+         e tampando a base dela; ficam so as 3 externas dos cantos
+         (direita, esquerda e baixo-centro). A do canto noroeste
+         ja tinha saido na rodada anterior. */
+      for(const [dx,dy] of [[402,198],[402,402],[198,402]])
         add(dx,dy,"arvore");
       for(const [dx,dy] of [[205,260],[205,340],[395,260],[395,340],
                             [260,205],[340,205],[260,395],[340,395]])
@@ -11340,6 +11341,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,s
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-30 praca-sem-arvore</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-30 praca-livre</div>
 </body>
 </html>
