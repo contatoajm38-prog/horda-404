@@ -7133,11 +7133,6 @@ function drawCollapsingBuilding(b){
         Math.cos(G.time*83+(b.seed||0))*j*.5);
       ctx.globalAlpha=.85*(1-c.t/.16); drawOriginal(); ctx.restore(); }
     drawLegoPieces(c,1-clamp((p-.84)/.16,0,1));
-    ctx.save();
-    ctx.fillStyle=`rgba(196,170,134,${.18*Math.sin(Math.PI*p)})`;
-    ctx.beginPath();
-    ctx.ellipse(baseX,baseY-4,b.w*.44,b.w*.15,0,0,TAU);ctx.fill();
-    ctx.restore();
     return; }
   /* prop/lote/muro: afunda/tomba e vira entulho (como aprovado) */
   const ease=p*p*(3-2*p);
@@ -7162,11 +7157,7 @@ function drawCollapsingBuilding(b){
       ctx.lineTo(fx+randSeed(b.seed,i+17)*10,baseY-4);
       ctx.stroke(); }
     ctx.restore(); }
-  ctx.save();
-  ctx.fillStyle=`rgba(196,170,134,${.20*Math.sin(Math.PI*p)})`;
-  ctx.beginPath();
-  ctx.ellipse(baseX,baseY-4,b.w*.52,b.w*.20,0,0,TAU);ctx.fill();
-  ctx.restore(); }
+  }
 function randSeed(seed,i){ return hash2(seed||1,i,47)-.5; }
 function clampArena(e,feedback=false){
   const ar=G.arena; if(!ar)return false;
@@ -7313,10 +7304,6 @@ function rubbleCanvas(b){
     const p=pt(b.x+fx*b.w,b.y+fy*b.d,6+fy*16);
     g.beginPath();g.moveTo(p[0],p[1]+12);
     g.quadraticCurveTo(p[0]+4,p[1]-8,p[0]+12,p[1]-13);g.stroke(); }
-  /* poeira assentada */
-  g.fillStyle="rgba(160,140,110,.04)";
-  g.beginPath();g.ellipse((P[3][0]+P[1][0])/2,(P[0][1]+P[2][1])/2,
-    (maxX-minX)*.34,(maxY-minY)*.2,0,0,TAU);g.fill();
   b._rubbleCv=cv; b._rubbleOX=minX-P[3][0]; b._rubbleOY=minY-P[0][1];
   b._rubbleSS=SS; return cv; }
 function drawRubble(b){
@@ -11342,6 +11329,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,s
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-30 mais-fumaca</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-30 chao-limpo</div>
 </body>
 </html>
