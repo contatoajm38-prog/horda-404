@@ -3166,6 +3166,9 @@ const AudioSys={
       case "bomb":   this.noise(.7,.55,420); this.tone(120,30,.65,"sine",.4); break;
       case "trash":  this.noise(.18,.22,600); this.tone(140,60,.15,"square",.08); break;
       case "boss":   [98,98,147,98].forEach((f,i)=>this.tone(f,f*.94,.5,"sawtooth",.2,i*.34)); this.noise(1.2,.14,300); break;
+      case "mamaFall": this.tone(880,72,1.35,"sawtooth",.11); this.noise(1.35,.16,520); this.tone(440,54,1.35,"triangle",.08,.05); break;
+      case "mamaImpact": this.noise(.95,.72,300); this.tone(96,27,.95,"sine",.58); this.noise(.38,.42,900,.02); this.tone(56,29,1.15,"triangle",.42,.05); break;
+      case "collapse": this.noise(.55,.30,430); this.tone(118,44,.5,"triangle",.20); this.noise(.3,.18,760,.06); break;
       case "laser":  this.tone(1400,300,.5,"sawtooth",.07); break;
       case "beam":   this.tone(2200,240,.16,"sawtooth",.08); this.tone(3300,480,.12,"square",.04); this.noise(.08,.05,5200); break;
       case "beamOver": this.tone(1600,120,.34,"sawtooth",.13); this.tone(2400,240,.28,"square",.07); this.noise(.22,.12,3800); break;
@@ -6676,8 +6679,9 @@ function spawnBoss(forceKind){
     telaCd:5,fatalCd:9,restartCd:14,updateCd:18,immuneT:0,orbitA:0,
     bubbleHp:0,bubbleMax:0,bubbleNoDmgT:9,ringCd:5,ventCd:11,ventT:0,
     ddosCd:8,markCd:7,lagCd:5,copyCd:10,teleX:0,teleY:0};
-  if(kind==="mama"){ G.boss.state="falling"; G.boss.stateT=1.15;
-    G.boss.skillCd=1.5; G.boss.lastSkill=null; G.boss.bobH=560;
+  if(kind==="mama"){ G.boss.state="falling"; G.boss.stateT=1.45;
+    G.boss.fallMax=1.45;
+    G.boss.skillCd=1.5; G.boss.lastSkill=null; G.boss.bobH=760;
     G.boss.orbitDir=1; G.boss.orbitT=3; G.boss.broodCd=6;
     G.boss.climbCd=8;
     toast("🕷 A MAMA-CORE ESTÁ CAINDO — sai da sombra!",2400); }
@@ -6694,11 +6698,11 @@ function spawnBoss(forceKind){
   if(kind==="firewall")for(let i=0;i<3;i++)spawnBossDrone(G.boss,i);
   $("bosswrap").classList.remove("hidden");
   $("bossname").textContent=def.name;
-  showBanner("⚠ "+def.name+" — FASE "+G.phaseNum+" ⚠",3000);
-  toast("Derrote em 4:00 ou entra em FÚRIA!");
-  G.shake=5; AudioSys.sfx("boss");
+  if(kind!=="mama"){ showBanner("⚠ "+def.name+" — FASE "+G.phaseNum+" ⚠",3000);
+    toast("Derrote em 4:00 ou entra em FÚRIA!"); }
+  G.shake=5; AudioSys.sfx(kind==="mama"?"mamaFall":"boss");
   AudioSys.voice(kind==="mama"?"boss":"boss_"+kind); AudioSys.music("boss");
-  spawnParticles(G.boss.x,G.boss.y,60,def.color,320,1,3);
+  if(kind!=="mama")spawnParticles(G.boss.x,G.boss.y,60,def.color,320,1,3);
 }
 function bossPhase(b){ const f=b.hp/b.maxHp; return f>.66?1:f>.33?2:3; }
 function updateBoss(dt){
@@ -6807,7 +6811,8 @@ function setupMamaArena(p){
   const cx=clamp(p.x,q.minX+R+40,q.maxX-R-40);
   const cy=clamp(p.y,q.minY+R+40,q.maxY-R-40);
   G.arena={x:cx,y:cy,r:R,active:false,seed:Math.floor(Math.random()*99999)+1,
-    broken:0,cracks:[]};
+    broken:0,cracks:[],collapse:[],dust:[],shockT:-1,shockR:0,
+    groundA:0,bannerT:-1,bannerShown:false,impactX:cx,impactY:cy};
   for(let i=0;i<6;i++){ const a=i/6*TAU+hash2(G.arena.seed,i,3)*.4;
     const pts=[]; let rr=60;
     while(rr<R-30){ pts.push([cx+Math.cos(a+ (hash2(G.arena.seed,i,rr)-.5)*.22)*rr,
@@ -6816,10 +6821,37 @@ function setupMamaArena(p){
     G.arena.cracks.push(pts); }
   const a=Math.random()*TAU;
   return [cx+Math.cos(a)*430,cy+Math.sin(a)*430]; }
+function spawnMamaDebris(x,y,n,speed,baseAngle=null){
+  const cols=["#c9b18c","#8d94a6","#57506b","#7d6c55","#c084fc","#37e6ff"];
+  for(let i=0;i<n;i++){ if(G.particles.length>540)break;
+    const a=baseAngle===null?Math.random()*TAU
+      :baseAngle+rand(-.75,.75);
+    const s=rand(.35,1.15)*speed;
+    G.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,
+      z:rand(0,36),vz:rand(90,240),life:rand(.5,1.05),maxLife:1.05,
+      color:cols[i%cols.length],size:rand(2.4,5.4),grav:1}); } }
+function spawnMamaDust(x,y,n,spread,fromX,fromY){
+  const ar=G.arena; if(!ar)return;
+  ar.dust=ar.dust||[];
+  for(let i=0;i<n;i++){
+    const px=x+rand(-spread,spread),py=y+rand(-spread,spread)*.7;
+    const dx=px-fromX,dy=py-fromY,d=Math.hypot(dx,dy)||1;
+    const sp=rand(45,130);
+    ar.dust.push({x:px,y:py,vx:dx/d*sp,vy:dy/d*sp,
+      r:rand(14,30),vr:rand(24,58),
+      life:rand(.75,1.45),max:1.45}); }
+  if(ar.dust.length>90)ar.dust.splice(0,ar.dust.length-90); }
 function breakMamaArena(b){
   const ar=G.arena; if(!ar||ar.active)return;
   ar.active=true;
-  let broken=0;
+  ar.impactX=b.x; ar.impactY=b.y;
+  ar.shockT=0; ar.groundA=0;
+  ar.bannerT=.55; ar.bannerShown=false;
+  ar.collapse=[]; ar.dust=ar.dust||[];
+  /* coleta tudo que vai quebrar e agenda a onda a partir do pouso:
+     perto desaba na hora, longe racha e cai depois — o jogador VE
+     a destruicao atravessar o quarteirao, nao nasce tudo destruido */
+  const targets=[];
   const bx0=Math.floor((ar.x-ar.r)/BLOCK),bx1=Math.floor((ar.x+ar.r)/BLOCK);
   const by0=Math.floor((ar.y-ar.r)/BLOCK),by1=Math.floor((ar.y+ar.r)/BLOCK);
   for(let bx=bx0;bx<=bx1;bx++)for(let by=by0;by<=by1;by++){
@@ -6828,20 +6860,131 @@ function breakMamaArena(b){
       if(bd.arenaBroken)continue;
       const nx=clamp(ar.x,bd.x,bd.x+bd.w),ny=clamp(ar.y,bd.y,bd.y+bd.d);
       if(Math.hypot(ar.x-nx,ar.y-ny)>ar.r+140)continue;
-      bd.arenaBroken=true; bd._rubbleCv=null; broken++;
-      if(bd.tipo==="latao"){ bd.dead=true; bd.carcacaT=0; }
-      const cx=bd.x+bd.w/2,cy=bd.y+bd.d/2;
-      spawnParticles(cx,cy,6,"#c9b18c",200,.8,2.6);
-      spawnParticles(cx,cy,3,"#8d7fb8",170,.7,2.2);
-      spawnParticles(cx,cy,2,"#37e6ff",140,.45,2); } }
+      targets.push(bd); } }
+  let broken=0;
+  for(const bd of targets){
+    const cx=bd.x+bd.w/2,cy=bd.y+bd.d/2;
+    const dist=Math.hypot(cx-b.x,cy-b.y);
+    const delay=clamp((dist-110)/1050,0,.78)
+      +hash2(bd.seed||1,7,17)*.05;
+    const dur=(bd.render==="prop"?.45:.55)
+      +clamp((bd.h||60)/300,0,.32);
+    bd.arenaBroken=true; bd._rubbleCv=null; broken++;
+    if(bd.tipo==="latao"){ bd.dead=true; bd.carcacaT=0; }
+    bd._collapse={t:-delay,dur,delay,started:false,mid:false,
+      dirx:(cx-b.x)/(dist||1),diry:(cy-b.y)/(dist||1)};
+    ar.collapse.push(bd); }
   ar.broken=broken;
-  G.shake=Math.max(G.shake,13);
-  AudioSys.sfx("boss");
-  spawnParticles(b.x,b.y,45,"#c9b18c",340,1,3);
-  spawnParticles(b.x,b.y,24,"#7c3aed",270,.8,2.6);
-  spawnParticles(b.x,b.y,14,"#ff1e2d",220,.6,2.2);
-  showBanner("🕷 A MAMA-CORE QUEBROU O QUARTEIRÃO — ARENA ABERTA!",2800);
-  toast("Barreira de entulho fechou a arena — lute dentro dela!",3200); }
+  /* impacto com peso: hitstop, flash, punch, shake, onda, poeira */
+  G.shake=Math.max(G.shake,16);
+  G.hitstop=Math.max(G.hitstop||0,.16);
+  G.camPunch=1; G.impactFlash=1;
+  AudioSys.sfx("mamaImpact");
+  spawnMamaDebris(b.x,b.y,80,560);
+  spawnMamaDust(b.x,b.y,30,150,b.x,b.y);
+  spawnParticles(b.x,b.y,34,"#c9b18c",330,.95,3);
+  spawnParticles(b.x,b.y,18,"#7c3aed",260,.8,2.6);
+  spawnParticles(b.x,b.y,10,"#ff1e2d",210,.6,2.2);
+  G.telegraphs.push({kind:"boom",x:b.x,y:b.y,r:280,t:.5,max:.5});
+  /* banner/toast so depois do impacto (updateMamaArenaFx) */ }
+function updateMamaArenaFx(dt){
+  const ar=G.arena; if(!ar)return;
+  if(ar.active)ar.groundA=Math.min(1,(ar.groundA||0)+dt*1.5);
+  if(ar.shockT>=0){ ar.shockT+=dt;
+    ar.shockR=Math.min(ar.r+150,110+ar.shockT*1050);
+    if(ar.shockT>1.25)ar.shockT=-1; }
+  if(ar.dust&&ar.dust.length){
+    for(const d of ar.dust){ d.life-=dt; d.x+=d.vx*dt; d.y+=d.vy*dt;
+      d.vx*=.94; d.vy*=.94; d.r+=d.vr*dt; }
+    ar.dust=ar.dust.filter(d=>d.life>0); }
+  if(ar.collapse&&ar.collapse.length){
+    ar._collapseSfxT=Math.max(0,(ar._collapseSfxT||0)-dt);
+    for(let i=ar.collapse.length-1;i>=0;i--){
+      const bd=ar.collapse[i],c=bd._collapse;
+      if(!c){ ar.collapse.splice(i,1); continue; }
+      c.t+=dt;
+      const cx=bd.x+bd.w/2,cy=bd.y+bd.d/2;
+      if(!c.started&&c.t>=0){ c.started=true;
+        /* a onda chegou: racha, poeira na base, escombro pra fora */
+        spawnMamaDebris(cx,cy,10,300,Math.atan2(c.diry,c.dirx));
+        spawnMamaDust(cx,cy,3,Math.max(bd.w,bd.d)*.32,
+          ar.impactX,ar.impactY);
+        spawnParticles(cx,cy,6,"#c9b18c",200,.8,2.6);
+        spawnParticles(cx,cy,2,"#37e6ff",140,.45,2);
+        if(ar._collapseSfxT<=0){ ar._collapseSfxT=.09;
+          AudioSys.sfx("collapse"); }
+        const pd=G.player?Math.hypot(cx-G.player.x,cy-G.player.y):9999;
+        if(pd<760)G.shake=Math.max(G.shake,4.6*(1-pd/980)); }
+      if(c.started&&!c.mid&&c.t>c.dur*.45){ c.mid=true;
+        spawnMamaDebris(cx,cy,7,240,Math.atan2(c.diry,c.dirx));
+        spawnMamaDust(cx,cy,2,Math.max(bd.w,bd.d)*.28,
+          ar.impactX,ar.impactY); }
+      if(c.t>=c.dur){ bd._collapse=null; ar.collapse.splice(i,1); } } }
+  if(ar.active&&!ar.bannerShown&&ar.bannerT>0){
+    ar.bannerT-=dt;
+    if(ar.bannerT<=0){ ar.bannerShown=true;
+      showBanner("🕷 A MAMA-CORE QUEBROU O QUARTEIRÃO — ARENA ABERTA!",2800);
+      toast("Barreira de entulho fechou a arena — lute dentro dela!",3200); } } }
+function drawMamaDust(){
+  const ar=G.arena; if(!ar||!ar.dust||!ar.dust.length)return;
+  ctx.save();
+  for(const d of ar.dust){ const [sx,sy]=w2s(d.x,d.y);
+    if(!inViewRaw(sx,sy,180))continue;
+    const a=clamp(d.life/d.max,0,1);
+    ctx.fillStyle=`rgba(196,170,134,${.13*a})`;
+    ctx.beginPath();ctx.ellipse(sx,sy-8,d.r,d.r*.42,0,0,TAU);ctx.fill();
+    ctx.fillStyle=`rgba(150,128,104,${.07*a})`;
+    ctx.beginPath();ctx.ellipse(sx,sy-16,d.r*.62,d.r*.30,0,0,TAU);ctx.fill(); }
+  ctx.restore(); }
+/* estrutura desabando diante do jogador: treme quando a onda se
+   aproxima, racha, afunda/tomba pra fora do impacto e vira o
+   entulho limpo aprovado (crossfade) */
+function drawCollapsingBuilding(b){
+  const c=b._collapse;
+  if(!c){ drawRubble(b); return; }
+  const drawOriginal=()=>{
+    const was=b.arenaBroken; b.arenaBroken=false;
+    try{ if(b.tipo==="torre-praca")drawPracaTower(b);
+      else drawBuilding(b); }
+    finally{ b.arenaBroken=was; } };
+  const cx=b.x+b.w/2;
+  const [baseX,baseY]=w2s(cx,b.y+b.d);
+  if(c.t<0){ /* onda a caminho: tremor crescente antes de cair */
+    const k=clamp(1+c.t/.24,0,1);
+    const off=k>0?Math.sin(G.time*74+(b.seed||0))*2.4*k:0;
+    ctx.save();ctx.translate(off,off*.4);drawOriginal();ctx.restore();
+    return; }
+  const p=clamp(c.t/c.dur,0,1);
+  const ease=p*p*(3-2*p);
+  ctx.save();ctx.globalAlpha=ease;drawRubble(b);ctx.restore();
+  const tilt=clamp((c.dirx-c.diry),-1,1)*.065*ease;
+  const scaleY=1-.70*p*p, scaleX=1+.05*p;
+  const alpha=1-.6*clamp((p-.55)/.45,0,1);
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  ctx.translate(baseX,baseY);ctx.rotate(tilt);
+  ctx.scale(scaleX,scaleY);ctx.translate(-baseX,-baseY);
+  drawOriginal();
+  ctx.restore();
+  /* rachaduras abrindo na fachada enquanto cai */
+  if(p<.85){ const hgt=(b.h||80)*scaleY;
+    ctx.save();ctx.strokeStyle=`rgba(8,6,10,${.55*(1-p)})`;
+    ctx.lineWidth=2;ctx.lineCap="round";
+    for(let i=0;i<3;i++){
+      const fx=baseX+(hash2(b.seed||1,i,31)-.5)*b.w*.72;
+      ctx.beginPath();ctx.moveTo(fx,baseY-hgt);
+      ctx.lineTo(fx+randSeed(b.seed,i)*16,baseY-hgt*.62);
+      ctx.lineTo(fx-randSeed(b.seed,i+9)*13,baseY-hgt*.30);
+      ctx.lineTo(fx+randSeed(b.seed,i+17)*10,baseY-4);
+      ctx.stroke(); }
+    ctx.restore(); }
+  /* poeira na base do desabamento */
+  ctx.save();
+  ctx.fillStyle=`rgba(196,170,134,${.20*Math.sin(Math.PI*p)})`;
+  ctx.beginPath();
+  ctx.ellipse(baseX,baseY-4,b.w*.52,b.w*.20,0,0,TAU);ctx.fill();
+  ctx.restore(); }
+function randSeed(seed,i){ return hash2(seed||1,i,47)-.5; }
 function clampArena(e,feedback=false){
   const ar=G.arena; if(!ar)return false;
   const dx=e.x-ar.x,dy=e.y-ar.y,d=Math.hypot(dx,dy),lim=ar.r-(e.r||16);
@@ -6857,7 +7000,7 @@ function resetMamaArena(){
   G.arena=null;
   for(const arr of _blockCache.values())
     for(const b of arr)if(b.arenaBroken){ b.arenaBroken=false;
-      b._rubbleCv=null;
+      b._rubbleCv=null; b._collapse=null;
       if(b.tipo==="latao"){ b.dead=false;b.hp=b.maxHp=LATAO_HP;
         b.carcacaT=0; } } }
 function drawArenaGround(){
@@ -6866,15 +7009,32 @@ function drawArenaGround(){
   const rx=ar.r*IX*1.414,ry=ar.r*IY*1.414;
   ctx.save();
   ctx.beginPath();ctx.ellipse(sx,sy,rx,ry,0,0,TAU);
-  ctx.fillStyle=ar.active?"rgba(24,18,26,.20)":"rgba(255,42,42,.07)";
+  ctx.fillStyle=ar.active?`rgba(24,18,26,${.20*(ar.groundA??1)})`
+    :"rgba(255,42,42,.07)";
   ctx.fill();
   ctx.strokeStyle=ar.active?"rgba(255,42,122,.75)":"rgba(255,42,42,.9)";
   ctx.lineWidth=ar.active?3:2.4;ctx.stroke();
   if(ar.active){
     ctx.strokeStyle="rgba(8,6,10,.45)";ctx.lineWidth=1.6;ctx.lineCap="round";
-    for(const pts of ar.cracks){ ctx.beginPath();
-      pts.forEach(([x,y],i)=>{ const q=w2s(x,y);
-        i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]); }); ctx.stroke(); }
+    const crackR=ar.shockT>=0?(ar.shockR||0):1e9;
+    for(const pts of ar.cracks){ ctx.beginPath(); let started=false;
+      for(const [x,y] of pts){
+        if(Math.hypot(x-ar.impactX,y-ar.impactY)>crackR)break;
+        const q=w2s(x,y);
+        started?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);
+        started=true; }
+      if(started)ctx.stroke(); }
+    /* onda de choque do impacto atravessando o quarteirao */
+    if(ar.shockT>=0){ const sp=clamp(ar.shockT/1.1,0,1);
+      const sr=ar.shockR||0;
+      ctx.strokeStyle=`rgba(255,214,170,${.75*(1-sp)})`;
+      ctx.lineWidth=7*(1-sp)+2;
+      ctx.beginPath();
+      ctx.ellipse(sx,sy,sr*IX*1.414,sr*IY*1.414,0,0,TAU);ctx.stroke();
+      ctx.strokeStyle=`rgba(255,42,122,${.55*(1-sp)})`;ctx.lineWidth=3;
+      const sr2=Math.max(0,sr-90);
+      ctx.beginPath();
+      ctx.ellipse(sx,sy,sr2*IX*1.414,sr2*IY*1.414,0,0,TAU);ctx.stroke(); }
     for(let i=0;i<18;i++){
       const a=i/18*TAU, rr=ar.r+((i*37)%29)-14;
       const q=w2s(ar.x+Math.cos(a)*rr,ar.y+Math.sin(a)*rr);
@@ -7086,14 +7246,26 @@ function updateMamaSpider(dt,b,phase,ux,uy,d){
   b.broodCd=Math.max(0,(b.broodCd||0)-dt);
   b.climbCd=Math.max(0,(b.climbCd||0)-dt);
   b.contactCd=Math.max(0,(b.contactCd||0)-dt);
-  if(b.state!=="falling"&&b.state!=="leap"&&b.state!=="climb"
+  if(b.state!=="falling"&&b.state!=="landing"&&b.state!=="leap"
+     &&b.state!=="climb"
      &&d<b.r+p.r+4&&b.contactCd<=0){
     b.contactCd=1.15; hurtPlayer(24*b.dmg*dmgMul); p.tx=null; }
   if(b.state==="falling"){
-    b.bobH=560*Math.pow(clamp(b.stateT/1.15,0,1),1.6);
+    const T=b.fallMax||1.45, prog=1-clamp(b.stateT/T,0,1);
+    b.bobH=760*(1-prog*prog); /* despenca acelerando, com peso */
+    b.moving=false;
+    if(prog>.55)G.shake=Math.max(G.shake,(prog-.55)*7);
+    if(Math.random()<dt*42)
+      spawnParticles(b.x+rand(-95,95),b.y+rand(-32,32),1,
+        "#c084fc",46,.35,2.2);
     if(b.stateT<=0){ b.bobH=0; breakMamaArena(b);
-      mamaLandImpact(b,190,0);
-      b.state="chase"; b.skillCd=1.5; }
+      b.state="landing"; b.stateT=1.15; b.moving=false; }
+    return; }
+  if(b.state==="landing"){
+    const prog=1-clamp(b.stateT/1.15,0,1);
+    b.bobH=30*Math.sin(Math.PI*clamp(prog,0,1));
+    b.moving=false;
+    if(b.stateT<=0){ b.bobH=0; b.state="chase"; b.skillCd=1.15; }
     return; }
   if(b.state==="chase"){
     b.bobH=0; b.moving=true;
@@ -8547,7 +8719,8 @@ function muroCanvas(b){
   b._cv=cv; b._cvOX=minX-P[3][0]; b._cvOY=minY-P[0][1]; b._cvSS=SS;
   return cv; }
 function drawBuilding(b){
-  if(b.arenaBroken){ drawRubble(b); return; }
+  if(b.arenaBroken){ if(b._collapse)drawCollapsingBuilding(b);
+    else drawRubble(b); return; }
   if(b.render==="lote"||b.render==="muro"){
     const cv=b.render==="muro"?muroCanvas(b):loteCanvas(b);
     const SS=b._cvSS||2;
@@ -9009,7 +9182,9 @@ function drawEnemy(e){
     ctx.fillStyle="rgba(255,42,42,.14)";ctx.fill(); }
 }
 function bossAnimState(b){
-  if(b.state==="falling")return {anim:"idle",frame:Math.floor(G.time*2)%4};
+  if(b.state==="falling")return {anim:"attack",frame:2};
+  if(b.state==="landing")return {anim:"attack",
+    frame:Math.min(5,Math.floor((1-clamp(b.stateT/1.15,0,1))*6))};
   if(b.state==="tele"){ const prog=1-clamp(b.stateT/(b.teleMax||1),0,1);
     return {anim:"attack",frame:Math.min(5,Math.floor(prog*6))}; }
   if(b.state==="leap")return {anim:"attack",frame:4};
@@ -9082,13 +9257,22 @@ function drawBoss(b){
   const _bdf=sprDirFlip(b.faceX??1,b.faceY??0);
   const bobH=b.bobH||0;
   /* sombra no chao marca onde ela esta/ vai cair */
-  const shScale=clamp(1-bobH/900,.35,1);
-  ctx.fillStyle=`rgba(0,0,0,${.5*shScale})`;ctx.beginPath();
+  const fallProg=b.state==="falling"
+    ?1-clamp(b.stateT/(b.fallMax||1.45),0,1):1;
+  const shScale=b.state==="falling"?.38+.62*fallProg
+    :clamp(1-bobH/900,.35,1);
+  ctx.fillStyle=`rgba(0,0,0,${b.state==="falling"
+    ?.30+.42*fallProg:.5*shScale})`;ctx.beginPath();
   ctx.ellipse(sx,sy+4,198*shScale,58*shScale,0,0,TAU);ctx.fill();
-  if(b.state==="falling"){ ctx.strokeStyle="rgba(255,42,42,.95)";
-    ctx.lineWidth=3;ctx.beginPath();
-    ctx.ellipse(sx,sy,205*IX*1.414,205*IY*1.414,0,0,TAU);ctx.stroke();
-    ctx.fillStyle="rgba(255,42,42,.16)";ctx.fill(); }
+  if(b.state==="falling"){ const ringR=268-62*fallProg;
+    ctx.strokeStyle="rgba(255,42,42,.95)";
+    ctx.lineWidth=3+2*fallProg;ctx.beginPath();
+    ctx.ellipse(sx,sy,ringR*IX*1.414,ringR*IY*1.414,0,0,TAU);ctx.stroke();
+    ctx.fillStyle=`rgba(255,42,42,${.07+.20*fallProg})`;ctx.fill();
+    ctx.strokeStyle=`rgba(255,255,255,${.25+.55*fallProg})`;
+    ctx.lineWidth=2;ctx.beginPath();
+    ctx.ellipse(sx,sy,(ringR-34)*IX*1.414,(ringR-34)*IY*1.414,0,0,TAU);
+    ctx.stroke(); }
   if(b.enraged){ ctx.strokeStyle="rgba(255,23,68,.85)";ctx.lineWidth=2.6;
     ctx.beginPath();ctx.ellipse(sx,sy+3,152,45,0,0,TAU);ctx.stroke(); }
   const drawnBoss=drawMamaFrame(bst.anim,bst.frame,b.x,b.y,_bdf.flip,
@@ -9440,7 +9624,9 @@ function render(){
   ctx.save();
   if(G.shake>0)ctx.translate(rand(-G.shake,G.shake),rand(-G.shake,G.shake)*.6);
   /* zoom proporcional: TUDO encolhe junto (personagem/prédio/rua) */
-  ctx.translate(W/2,H/2);ctx.scale(ZOOM,ZOOM);ctx.translate(-W/2,-H/2);
+  const _punch=G.camPunch||0;
+  const _zoom=ZOOM*(1+.085*_punch*_punch);
+  ctx.translate(W/2,H/2);ctx.scale(_zoom,_zoom);ctx.translate(-W/2,-H/2);
   drawGround(); /* 1 mapa cidade (quarentena 12x12), so o visivel */
   drawArenaGround();
   drawXPOrbs(); drawDrops();
@@ -9481,7 +9667,7 @@ function render(){
           const layer=b.render==="lote"||
             (b.render==="muro"&&b.parte==="fundo")?0
             :b.render==="muro"?3:2;
-          drawables.push({layer:b.arenaBroken?0:layer,d:b.arenaBroken?b.x+b.y:b.sortD??(b.x+b.w+b.y+b.d),f:()=>b.arenaBroken?drawRubble(b):b.tipo==="torre-praca"?drawPracaTower(b):drawBuilding(b)}); } } } }
+          drawables.push({layer:b._collapse?(layer===0?0:2):b.arenaBroken?0:layer,d:b._collapse?(b.sortD??(b.x+b.w+b.y+b.d)):b.arenaBroken?b.x+b.y:b.sortD??(b.x+b.w+b.y+b.d),f:()=>b._collapse?drawCollapsingBuilding(b):b.arenaBroken?drawRubble(b):b.tipo==="torre-praca"?drawPracaTower(b):drawBuilding(b)}); } } } }
   { const occDt=_buildingOcclusionLastT===null?1/60:
       clamp(G.time-_buildingOcclusionLastT,0,.05);
     _buildingOcclusionLastT=G.time;
@@ -9499,6 +9685,7 @@ function render(){
   drawOutsideDim(); /* fog ATRAS da barreira/jogador: desenhado depois
      ele cobria a parede do domo na esquina (cunha escura do print) */
   for(const d of drawables)d.f();
+  drawMamaDust();
   drawBarrierRipples();
   drawObjectiveMarkers();
   /* feedback de combate: alvo atual sutil / alvo sem visão (prédio) */
@@ -9593,6 +9780,9 @@ function render(){
   ctx.stroke();
   if(G.state==="playing"&&G.mutator&&G.mutator.id==="blackout"){
     ctx.fillStyle="rgba(1,2,12,.42)";ctx.fillRect(0,0,W,H); }
+  if(G.state==="playing"&&(G.impactFlash||0)>0){
+    ctx.fillStyle=`rgba(255,241,220,${.34*G.impactFlash})`;
+    ctx.fillRect(0,0,W,H); }
   if(G.state==="playing"&&G.hurtFlash>0){
     const a=.28*G.hurtFlash;
     const gr=ctx.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.72);
@@ -9718,6 +9908,8 @@ function frame(now){
         if(b.dead)b.carcacaT=Math.max(0,(b.carcacaT||0)-dt); } }
   if(G.state!=="playing"){ render(); return; }
   const realDt=dt;
+  G.camPunch=Math.max(0,(G.camPunch||0)-realDt*2.4);
+  G.impactFlash=Math.max(0,(G.impactFlash||0)-realDt*3.2);
   if(G.hitstop>0){ G.hitstop-=dt; dt*=.12; } /* hitstop só no combate */
   G.runTime+=realDt; G.shake=Math.max(0,G.shake-dt*7);
   if(G.phase==="victory"){ G.victoryT=(G.victoryT||0)-realDt;
@@ -9768,6 +9960,7 @@ function frame(now){
 }
 function spawnBossEndless(){ spawnBoss(); }
 function updateFx(dt){
+  updateMamaArenaFx(dt);
   if(G.barrierRipples){ for(const r of G.barrierRipples)r.t+=dt;
     G.barrierRipples=G.barrierRipples.filter(r=>r.t<.55); }
   for(let i=G.particles.length-1;i>=0;i--){ const pt=G.particles[i];
@@ -10954,7 +11147,7 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
   persistSave,applyPermanent,addPsycho,gainDC,psychoStageOf,diffScale,buildTalents,buildShop,buildEvolucao,playerAnimState,atlasFrameIndex,get playerAtlasReady(){return playerAtlasReady},get enemyAtlasReady(){return enemyAtlasReady},enemyAnimState,drawEnemyFrame,SPR_META,SPR_COMP,composedCanvas,drawComposedFrame,bossAnimState,get enemyAtlas(){return enemyAtlas},
   STATUS_CHIPS,WEAPON_CHIPS,SYNERGIES,CHIP_FAMILY,SYNERGY_INFECT_CHANCE,synergyCount,synergyLevelOf,synergyInfo,applySynergyBonus,STAT_CAPS,clampPlayerStats,chipAvailable,RARITY,rollRarity,rollChipOffers,MUTATORS,rollMutator,tryDash,DASH_CFG,updateAcidPools,chipPoolEntries,openLevelUp,chipPreview,chipPsychoCost,effectiveStats,buildPauseBuild,updateChipBar,registerChip,
   damageEnemy,PSYCHO_CFG,tryPsychosis,psychoReady,psychoHealTotal,QUARANTINE,insideQuarantine,clampQuarantine,barrierHitT,PRACA_TOWER,drawPracaTower,endRun,BOSS_DEFS,MUTATOR_BOSS,bossKindForPhase,pingAcquireRange,botnetSummon,spawnPingCopy,spawnBossDrone,updateMutBoss,OBJECTIVE_CFG,objectiveReward,objectiveMax,spawnObjective,updateObjectives,completeObjective,expireObjective,drawMinimap,TUTORIAL_STEPS,startTutorial,advanceTutorial,finishTutorial,grantMilestone,blockedTarget,ENEMY_MARK,
-  get mama2000Ready(){return mama2000Ready},drawMamaFrame,setupMamaArena,breakMamaArena,clampArena,drawArenaGround,mamaSkillPool,mamaStartSkill,updateMamaSpider,
+  get mama2000Ready(){return mama2000Ready},drawMamaFrame,setupMamaArena,breakMamaArena,updateMamaArenaFx,drawCollapsingBuilding,clampArena,drawArenaGround,mamaSkillPool,mamaStartSkill,updateMamaSpider,
   camera:()=>({height:"medio",zoom:ZOOM,radius:Math.round(worstRadius(ZOOM))}),
   proportion:()=>{ const playerH=SPR.kai.height*CHARS.kai.scale*ZOOM;
     const buildingW=(150+150)*IX*ZOOM;
@@ -10966,6 +11159,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-30 arena-maior-limpa</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-30 queda-quebra</div>
 </body>
 </html>
