@@ -6812,6 +6812,7 @@ function setupMamaArena(p){
   const cy=clamp(p.y,q.minY+R+40,q.maxY-R-40);
   G.arena={x:cx,y:cy,r:R,active:false,seed:Math.floor(Math.random()*99999)+1,
     broken:0,cracks:[],collapse:[],dust:[],shockT:-1,shockR:0,
+    legoMax:0,explosionLog:[],maxDelay:0,
     groundA:0,bannerT:-1,bannerShown:false,impactX:cx,impactY:cy};
   for(let i=0;i<6;i++){ const a=i/6*TAU+hash2(G.arena.seed,i,3)*.4;
     const pts=[]; let rr=60;
@@ -6830,27 +6831,32 @@ function spawnMamaDebris(x,y,n,speed,baseAngle=null){
     G.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,
       z:rand(0,36),vz:rand(90,240),life:rand(.5,1.05),maxLife:1.05,
       color:cols[i%cols.length],size:rand(2.4,5.4),grav:1}); } }
-function spawnMamaDust(x,y,n,spread,fromX,fromY){
-  const ar=G.arena; if(!ar)return;
+function spawnMamaDust(x,y,n,spread,fromX,fromY,boost=1){
+  const ar=G.arena; if(!ar)return 0;
   ar.dust=ar.dust||[];
+  let spawned=0;
   for(let i=0;i<n;i++){
     const px=x+rand(-spread,spread),py=y+rand(-spread,spread)*.7;
     const dx=px-fromX,dy=py-fromY,d=Math.hypot(dx,dy)||1;
-    const sp=rand(45,130);
+    const sp=rand(55,175)*boost;
     ar.dust.push({x:px,y:py,vx:dx/d*sp,vy:dy/d*sp,
-      r:rand(14,30),vr:rand(24,58),
-      life:rand(.75,1.45),max:1.45}); }
-  if(ar.dust.length>90)ar.dust.splice(0,ar.dust.length-90); }
+      z:rand(0,58),vz:rand(30,86)*boost,
+      r:rand(12,24),vr:rand(18,42),
+      a:rand(.75,1.15),
+      life:rand(.7,1.25),max:1.25}); spawned++; }
+  if(ar.dust.length>110)ar.dust.splice(0,ar.dust.length-110);
+  return spawned; }
 function breakMamaArena(b){
   const ar=G.arena; if(!ar||ar.active)return;
   ar.active=true;
   ar.impactX=b.x; ar.impactY=b.y;
-  ar.shockT=0; ar.groundA=0;
+  ar.shockT=0; ar.shockR=MAMA_SHOCK_R0; ar.groundA=0;
   ar.bannerT=.55; ar.bannerShown=false;
   ar.collapse=[]; ar.dust=ar.dust||[];
-  /* coleta tudo que vai quebrar e agenda a onda a partir do pouso:
-     perto desaba na hora, longe racha e cai depois — o jogador VE
-     a destruicao atravessar o quarteirao, nao nasce tudo destruido */
+  ar.legoMax=0; ar.explosionLog=[]; ar.maxDelay=0;
+  /* TIMING EXATO: a onda sai do pouso com raio 110+1050t e cada
+     estrutura explode no frame em que a onda encosta na borda mais
+     proxima dela — sem jitter, sem teto, nem antes nem depois */
   const targets=[];
   const bx0=Math.floor((ar.x-ar.r)/BLOCK),bx1=Math.floor((ar.x+ar.r)/BLOCK);
   const by0=Math.floor((ar.y-ar.r)/BLOCK),by1=Math.floor((ar.y+ar.r)/BLOCK);
@@ -6865,13 +6871,14 @@ function breakMamaArena(b){
   for(const bd of targets){
     const cx=bd.x+bd.w/2,cy=bd.y+bd.d/2;
     const dist=Math.hypot(cx-b.x,cy-b.y);
-    const delay=clamp((dist-110)/1050,0,.78)
-      +hash2(bd.seed||1,7,17)*.05;
-    const dur=(bd.render==="prop"?.45:.55)
-      +clamp((bd.h||60)/300,0,.32);
+    const edgeDist=mamaEdgeDist(bd,b.x,b.y);
+    const delay=Math.max(0,(edgeDist-MAMA_SHOCK_R0)/MAMA_SHOCK_SPEED);
+    ar.maxDelay=Math.max(ar.maxDelay,delay);
+    const dur=mamaIsStructure(bd)?1.78:bd.render==="prop"?.55:.7;
     bd.arenaBroken=true; bd._rubbleCv=null; broken++;
     if(bd.tipo==="latao"){ bd.dead=true; bd.carcacaT=0; }
-    bd._collapse={t:-delay,dur,delay,started:false,mid:false,
+    bd._collapse={t:-delay,dur,delay,edgeDist,started:false,mid:false,
+      explodedAtShockR:null,dustAtShockR:null,dustSpawned:0,pieces:[],
       dirx:(cx-b.x)/(dist||1),diry:(cy-b.y)/(dist||1)};
     ar.collapse.push(bd); }
   ar.broken=broken;
@@ -6881,7 +6888,7 @@ function breakMamaArena(b){
   G.camPunch=1; G.impactFlash=1;
   AudioSys.sfx("mamaImpact");
   spawnMamaDebris(b.x,b.y,80,560);
-  spawnMamaDust(b.x,b.y,30,150,b.x,b.y);
+  spawnMamaDust(b.x,b.y,18,140,b.x,b.y,1.05);
   spawnParticles(b.x,b.y,34,"#c9b18c",330,.95,3);
   spawnParticles(b.x,b.y,18,"#7c3aed",260,.8,2.6);
   spawnParticles(b.x,b.y,10,"#ff1e2d",210,.6,2.2);
@@ -6891,24 +6898,53 @@ function updateMamaArenaFx(dt){
   const ar=G.arena; if(!ar)return;
   if(ar.active)ar.groundA=Math.min(1,(ar.groundA||0)+dt*1.5);
   if(ar.shockT>=0){ ar.shockT+=dt;
-    ar.shockR=Math.min(ar.r+150,110+ar.shockT*1050);
-    if(ar.shockT>1.25)ar.shockT=-1; }
+    ar.shockR=mamaShockRadius(ar.shockT);
+    if(ar.shockT>Math.max(1.3,(ar.maxDelay||0)+.3))ar.shockT=-1; }
   if(ar.dust&&ar.dust.length){
+    const damp=Math.pow(.94,dt*60);
     for(const d of ar.dust){ d.life-=dt; d.x+=d.vx*dt; d.y+=d.vy*dt;
-      d.vx*=.94; d.vy*=.94; d.r+=d.vr*dt; }
+      d.vx*=damp; d.vy*=damp; d.r+=d.vr*dt;
+      d.z=Math.max(0,(d.z||0)+(d.vz||0)*dt); d.vz=(d.vz||0)-58*dt; }
     ar.dust=ar.dust.filter(d=>d.life>0); }
   if(ar.collapse&&ar.collapse.length){
     ar._collapseSfxT=Math.max(0,(ar._collapseSfxT||0)-dt);
+    let legoNow=0;
+    for(const bd of ar.collapse)
+      if(bd._collapse)legoNow+=bd._collapse.pieces.length;
+    ar.legoMax=Math.max(ar.legoMax||0,legoNow);
     for(let i=ar.collapse.length-1;i>=0;i--){
       const bd=ar.collapse[i],c=bd._collapse;
       if(!c){ ar.collapse.splice(i,1); continue; }
       c.t+=dt;
       const cx=bd.x+bd.w/2,cy=bd.y+bd.d/2;
-      if(!c.started&&c.t>=0){ c.started=true;
-        /* a onda chegou: racha, poeira na base, escombro pra fora */
+      /* blocos ja voando (os que nascem neste frame so andam no proximo) */
+      if(c.started)updateLegoPieces(c,dt);
+      if(!c.started&&(ar.shockR||0)>=c.edgeDist){
+        /* A ONDA ENCOSTOU neste frame: o momento exato do cruzamento e
+           shockR=max(borda,110) (borda<110 explode no impacto); blocos
+           e po nascem ja envelhecidos pelo tempo desde o cruzamento,
+           entao a posicao deles bate com o anel desenhado */
+        c.started=true;
+        c.explodedAtShockR=Math.max(c.edgeDist,MAMA_SHOCK_R0);
+        const age=Math.min(Math.max(0,ar.shockT||0),
+          Math.max(0,(ar.shockR-c.edgeDist)/MAMA_SHOCK_SPEED));
+        c.t=age;
+        const dustN=mamaIsStructure(bd)
+          ?clamp(Math.round(Math.max(bd.w,bd.d)/48),5,8):2;
+        c.dustSpawned=spawnMamaDust(cx,cy,dustN,
+          Math.max(bd.w,bd.d)*.36,ar.impactX,ar.impactY,1.15);
+        for(let k=1;k<=c.dustSpawned;k++){
+          const d=ar.dust[ar.dust.length-k]; if(!d)break;
+          d.life-=age; d.x+=d.vx*age; d.y+=d.vy*age;
+          d.z=Math.max(0,d.z+d.vz*age); d.r+=d.vr*age; }
+        c.dustAtShockR=c.explodedAtShockR;
+        if(mamaIsStructure(bd)){ spawnLegoExplosion(bd,c);
+          if(age>0)updateLegoPieces(c,age); }
+        ar.explosionLog.push({tipo:bd.tipo,structure:mamaIsStructure(bd),
+          edgeDist:c.edgeDist,delay:c.delay,shockR:c.explodedAtShockR,
+          frameShockR:ar.shockR,age,
+          dust:c.dustSpawned,pieces:c.pieces.length});
         spawnMamaDebris(cx,cy,10,300,Math.atan2(c.diry,c.dirx));
-        spawnMamaDust(cx,cy,3,Math.max(bd.w,bd.d)*.32,
-          ar.impactX,ar.impactY);
         spawnParticles(cx,cy,6,"#c9b18c",200,.8,2.6);
         spawnParticles(cx,cy,2,"#37e6ff",140,.45,2);
         if(ar._collapseSfxT<=0){ ar._collapseSfxT=.09;
@@ -6918,8 +6954,12 @@ function updateMamaArenaFx(dt){
       if(c.started&&!c.mid&&c.t>c.dur*.45){ c.mid=true;
         spawnMamaDebris(cx,cy,7,240,Math.atan2(c.diry,c.dirx));
         spawnMamaDust(cx,cy,2,Math.max(bd.w,bd.d)*.28,
-          ar.impactX,ar.impactY); }
-      if(c.t>=c.dur){ bd._collapse=null; ar.collapse.splice(i,1); } } }
+          ar.impactX,ar.impactY,.8); }
+      if(c.t>=c.dur){ bd._collapse=null; ar.collapse.splice(i,1); } }
+    legoNow=0;
+    for(const bd of ar.collapse)
+      if(bd._collapse)legoNow+=bd._collapse.pieces.length;
+    ar.legoMax=Math.max(ar.legoMax||0,legoNow); }
   if(ar.active&&!ar.bannerShown&&ar.bannerT>0){
     ar.bannerT-=dt;
     if(ar.bannerT<=0){ ar.bannerShown=true;
@@ -6929,16 +6969,112 @@ function drawMamaDust(){
   const ar=G.arena; if(!ar||!ar.dust||!ar.dust.length)return;
   ctx.save();
   for(const d of ar.dust){ const [sx,sy]=w2s(d.x,d.y);
-    if(!inViewRaw(sx,sy,180))continue;
-    const a=clamp(d.life/d.max,0,1);
-    ctx.fillStyle=`rgba(196,170,134,${.13*a})`;
-    ctx.beginPath();ctx.ellipse(sx,sy-8,d.r,d.r*.42,0,0,TAU);ctx.fill();
-    ctx.fillStyle=`rgba(150,128,104,${.07*a})`;
-    ctx.beginPath();ctx.ellipse(sx,sy-16,d.r*.62,d.r*.30,0,0,TAU);ctx.fill(); }
+    if(!inViewRaw(sx,sy,220))continue;
+    const lifeK=clamp(d.life/d.max,0,1);
+    const a=Math.sin(Math.PI*clamp(1-lifeK,0,1))*.85+lifeK*.15;
+    const amp=(d.a||1)*a;
+    const yy=sy-8-(d.z||0);
+    /* fumacinha macia: gradiente radial sem borda dura, alpha baixo */
+    ctx.save();ctx.translate(sx,yy);ctx.scale(1,.46);
+    const gr=ctx.createRadialGradient(0,0,0,0,0,d.r*1.7);
+    gr.addColorStop(0,`rgba(201,177,140,${.16*amp})`);
+    gr.addColorStop(.55,`rgba(170,148,118,${.09*amp})`);
+    gr.addColorStop(1,"rgba(150,128,104,0)");
+    ctx.fillStyle=gr;
+    ctx.beginPath();ctx.arc(0,0,d.r*1.7,0,TAU);ctx.fill();
+    ctx.restore(); }
   ctx.restore(); }
 /* estrutura desabando diante do jogador: treme quando a onda se
    aproxima, racha, afunda/tomba pra fora do impacto e vira o
    entulho limpo aprovado (crossfade) */
+/* ---------- explosao LEGO (opcao D aprovada) ----------
+   Blocos grandes com pino girando pra fora da onda, quicando e
+   assentando na borda da arena. Cap global simultaneo p/ performance. */
+const MAMA_SHOCK_R0=110,MAMA_SHOCK_SPEED=1050,MAMA_LEGO_CAP=460;
+function mamaShockRadius(t){
+  return MAMA_SHOCK_R0+MAMA_SHOCK_SPEED*Math.max(0,t); }
+function mamaEdgeDist(b,x,y){
+  const nx=clamp(x,b.x,b.x+b.w),ny=clamp(y,b.y,b.y+b.d);
+  return Math.hypot(x-nx,y-ny); }
+function mamaIsStructure(b){
+  return b.render!=="prop"&&b.render!=="lote"&&b.render!=="muro"; }
+function mamaShade(hex,f){
+  const n=parseInt(hex.slice(1),16);
+  const r=clamp(Math.round(((n>>16)&255)*f),0,255);
+  const g=clamp(Math.round(((n>>8)&255)*f),0,255);
+  const bl=clamp(Math.round((n&255)*f),0,255);
+  return `rgb(${r},${g},${bl})`; }
+function mamaLegoPalette(b){
+  const t=b.tipo||"";
+  if(["casa","casa-quintal","terrea","sobrado"].includes(t))
+    return ["#c9b18c","#a98a64","#8f6f4f","#b5654d","#7d6c55","#e0cda6"];
+  if(t==="galpao"||t==="oficina")
+    return ["#8d94a6","#6b7280","#57506b","#7d8aa0","#4a4238","#a8b0c0"];
+  if(t==="torre-praca"||t==="torre-neon")
+    return ["#8d94a6","#6d5aa8","#57506b","#a8b0c0","#37e6ff","#c084fc"];
+  return ["#c9b18c","#a98a64","#7d6c55","#5f7d7a","#b5654d","#e0cda6"]; }
+function spawnLegoExplosion(b,c){
+  const ar=G.arena; if(!ar)return;
+  let active=0;
+  for(const bd of ar.collapse)
+    if(bd._collapse)active+=bd._collapse.pieces.length;
+  const area=clamp((b.w*b.d)/(300*260),.55,1.25);
+  const desired=Math.round(17*area);
+  const n=Math.max(0,Math.min(desired,MAMA_LEGO_CAP-active));
+  const pal=mamaLegoPalette(b);
+  const outA=Math.atan2(c.diry,c.dirx);
+  for(let i=0;i<n;i++){
+    const fx=hash2((b.seed||1)+i*131,1,77),
+      fy=hash2((b.seed||1)+i*131,2,77),
+      fz=hash2((b.seed||1)+i*131,3,77);
+    const a=outA+(hash2((b.seed||1)+i*131,8,77)-.5)*1.1;
+    const speed=250+hash2((b.seed||1)+i*131,5,77)*290;
+    c.pieces.push({
+      x:b.x+18+fx*Math.max(10,b.w-36),
+      y:b.y+18+fy*Math.max(10,b.d-36),
+      z:8+fz*Math.max(24,(b.h||80)*.92),
+      vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
+      vz:230+hash2((b.seed||1)+i*131,6,77)*210,
+      size:23+hash2((b.seed||1)+i*131,7,77)*17,
+      rot:(hash2((b.seed||1)+i*131,9,77)-.5)*.5,
+      vr:(hash2((b.seed||1)+i*131,10,77)-.5)*11,
+      col:(i%9===4&&b.neon&&/^#[0-9a-f]{6}$/i.test(b.neon))
+        ?b.neon:pal[i%pal.length],
+      settled:false,bounces:0}); }
+  ar.legoMax=Math.max(ar.legoMax||0,active+n); }
+function updateLegoPieces(c,dt){
+  for(const p of c.pieces){
+    if(p.settled)continue;
+    p.x+=p.vx*dt; p.y+=p.vy*dt; p.vz-=640*dt; p.z+=p.vz*dt;
+    p.rot+=p.vr*dt;
+    if(p.z<=0){ p.z=0;
+      if(Math.abs(p.vz)>105&&p.bounces<2){
+        p.vz=-p.vz*.42; p.vx*=.58; p.vy*=.58; p.vr*=.5; p.bounces++;
+      } else { p.settled=true; p.rot*=.25; } } } }
+function drawLegoCube(p,alpha){
+  const q=w2s(p.x,p.y),cx=q[0],cy=q[1]-p.z;
+  const hw=p.size*IX,hd=p.size*IY,vh=p.size*.82,ty=cy-vh;
+  ctx.save(); ctx.globalAlpha*=alpha;
+  if(p.z>8){ ctx.fillStyle="rgba(0,0,0,.34)";
+    ctx.beginPath();ctx.ellipse(cx,q[1]+3,hw*.8,hd*.55,0,0,TAU);ctx.fill(); }
+  const rot=p.settled?0:p.rot;
+  if(rot){ ctx.translate(cx,cy-vh*.45);ctx.rotate(rot);
+    ctx.translate(-cx,-(cy-vh*.45)); }
+  const poly=(pts,fill)=>{ ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+    ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+    ctx.strokeStyle="rgba(10,8,14,.22)";ctx.lineWidth=1;ctx.stroke(); };
+  poly([[cx-hw,ty],[cx,ty+hd],[cx,cy+hd],[cx-hw,cy]],mamaShade(p.col,.72));
+  poly([[cx,ty+hd],[cx+hw,ty],[cx+hw,cy],[cx,cy+hd]],mamaShade(p.col,.92));
+  poly([[cx,ty-hd],[cx+hw,ty],[cx,ty+hd],[cx-hw,ty]],mamaShade(p.col,1.18));
+  ctx.fillStyle=mamaShade(p.col,1.32);
+  ctx.beginPath();ctx.ellipse(cx,ty-hd*.08,hw*.34,hd*.36,0,0,TAU);ctx.fill();
+  ctx.strokeStyle="rgba(10,8,14,.18)";ctx.stroke();
+  ctx.restore(); }
+function drawLegoPieces(c,alpha){
+  if(!c.pieces.length||alpha<=0)return;
+  const list=c.pieces.slice().sort((p,q)=>(p.x+p.y)-(q.x+q.y));
+  for(const p of list)drawLegoCube(p,alpha); }
 function drawCollapsingBuilding(b){
   const c=b._collapse;
   if(!c){ drawRubble(b); return; }
@@ -6949,12 +7085,32 @@ function drawCollapsingBuilding(b){
     finally{ b.arenaBroken=was; } };
   const cx=b.x+b.w/2;
   const [baseX,baseY]=w2s(cx,b.y+b.d);
-  if(c.t<0){ /* onda a caminho: tremor crescente antes de cair */
-    const k=clamp(1+c.t/.24,0,1);
-    const off=k>0?Math.sin(G.time*74+(b.seed||0))*2.4*k:0;
+  if(!c.started){ /* onda a caminho: intacta (tremorzinho so no encostar) */
+    const k=clamp(1+c.t/.08,0,1);
+    const off=k>0?Math.sin(G.time*74+(b.seed||0))*1.3*k:0;
     ctx.save();ctx.translate(off,off*.4);drawOriginal();ctx.restore();
     return; }
   const p=clamp(c.t/c.dur,0,1);
+  if(mamaIsStructure(b)){
+    /* EXPLOSAO LEGO D: entulho limpo entra, original some no impacto,
+       blocos girando pra fora quicam e assentam, po na base */
+    const rubbleA=clamp((p-.50)/.42,0,1);
+    if(rubbleA>0){ ctx.save();ctx.globalAlpha=rubbleA;
+      drawRubble(b);ctx.restore(); }
+    if(c.t<.16){
+      const j=(1-c.t/.16)*5;
+      ctx.save();
+      ctx.translate(Math.sin(G.time*91+(b.seed||0))*j,
+        Math.cos(G.time*83+(b.seed||0))*j*.5);
+      ctx.globalAlpha=.85*(1-c.t/.16); drawOriginal(); ctx.restore(); }
+    drawLegoPieces(c,1-clamp((p-.84)/.16,0,1));
+    ctx.save();
+    ctx.fillStyle=`rgba(196,170,134,${.18*Math.sin(Math.PI*p)})`;
+    ctx.beginPath();
+    ctx.ellipse(baseX,baseY-4,b.w*.44,b.w*.15,0,0,TAU);ctx.fill();
+    ctx.restore();
+    return; }
+  /* prop/lote/muro: afunda/tomba e vira entulho (como aprovado) */
   const ease=p*p*(3-2*p);
   ctx.save();ctx.globalAlpha=ease;drawRubble(b);ctx.restore();
   const tilt=clamp((c.dirx-c.diry),-1,1)*.065*ease;
@@ -6966,7 +7122,6 @@ function drawCollapsingBuilding(b){
   ctx.scale(scaleX,scaleY);ctx.translate(-baseX,-baseY);
   drawOriginal();
   ctx.restore();
-  /* rachaduras abrindo na fachada enquanto cai */
   if(p<.85){ const hgt=(b.h||80)*scaleY;
     ctx.save();ctx.strokeStyle=`rgba(8,6,10,${.55*(1-p)})`;
     ctx.lineWidth=2;ctx.lineCap="round";
@@ -6978,7 +7133,6 @@ function drawCollapsingBuilding(b){
       ctx.lineTo(fx+randSeed(b.seed,i+17)*10,baseY-4);
       ctx.stroke(); }
     ctx.restore(); }
-  /* poeira na base do desabamento */
   ctx.save();
   ctx.fillStyle=`rgba(196,170,134,${.20*Math.sin(Math.PI*p)})`;
   ctx.beginPath();
@@ -7025,16 +7179,17 @@ function drawArenaGround(){
         started=true; }
       if(started)ctx.stroke(); }
     /* onda de choque do impacto atravessando o quarteirao */
-    if(ar.shockT>=0){ const sp=clamp(ar.shockT/1.1,0,1);
+    if(ar.shockT>=0){ const sp=clamp(ar.shockT/1.35,0,1);
       const sr=ar.shockR||0;
-      ctx.strokeStyle=`rgba(255,214,170,${.75*(1-sp)})`;
+      const [ix,iy]=w2s(ar.impactX,ar.impactY);
+      ctx.strokeStyle=`rgba(255,214,170,${.8*(1-sp)})`;
       ctx.lineWidth=7*(1-sp)+2;
       ctx.beginPath();
-      ctx.ellipse(sx,sy,sr*IX*1.414,sr*IY*1.414,0,0,TAU);ctx.stroke();
+      ctx.ellipse(ix,iy,sr*IX*1.414,sr*IY*1.414,0,0,TAU);ctx.stroke();
       ctx.strokeStyle=`rgba(255,42,122,${.55*(1-sp)})`;ctx.lineWidth=3;
       const sr2=Math.max(0,sr-90);
       ctx.beginPath();
-      ctx.ellipse(sx,sy,sr2*IX*1.414,sr2*IY*1.414,0,0,TAU);ctx.stroke(); }
+      ctx.ellipse(ix,iy,sr2*IX*1.414,sr2*IY*1.414,0,0,TAU);ctx.stroke(); }
     for(let i=0;i<18;i++){
       const a=i/18*TAU, rr=ar.r+((i*37)%29)-14;
       const q=w2s(ar.x+Math.cos(a)*rr,ar.y+Math.sin(a)*rr);
@@ -11159,6 +11314,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,g
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-30 queda-quebra</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-30 explosao-lego</div>
 </body>
 </html>
