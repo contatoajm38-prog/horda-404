@@ -4997,12 +4997,6 @@ function drawDistrictGround(bx,by,x0,y0,bs){
     isoPoly(x0+196,y0+196,208,208,"#2e333c","rgba(150,200,225,.35)",0,1.8);
     isoPoly(x0+216,y0+216,168,168,"#2a2f37","rgba(120,220,255,.35)",0,1.6);
     isoPoly(x0+240,y0+240,120,120,"#31363f","rgba(160,230,255,.4)",0,1.6);
-    const [tcx,tcy]=w2s(x0+300,y0+300);
-    const tg=ctx.createRadialGradient(tcx,tcy,6,tcx,tcy,150);
-    tg.addColorStop(0,"rgba(80,220,255,.22)");
-    tg.addColorStop(1,"rgba(80,220,255,0)");
-    ctx.fillStyle=tg;ctx.beginPath();
-    ctx.ellipse(tcx,tcy,150,88,0,0,TAU);ctx.fill();
   } else if(distrito==="E"){
     /* estacionamento ocupando o lote inteiro: 4 fileiras de vagas +
        2 corredores de circulacao com seta e entrada pelas pontas */
@@ -6830,6 +6824,33 @@ function drawMamaFrame(anim,frame,x,y,flip,height,bob=0,alpha=1,dir="down",flash
     ctx.drawImage(flashCanvasOf(canvas,"mama|"+idx),
       -MAMA2000_CELL.ax*scale,-MAMA2000_CELL.ay*scale,w,height); }
   ctx.restore(); return true; }
+/* pontas de garra por frame (medidas do atlas): sombra de contato
+   sob cada pata plantada — sem isso as garras de tras/lado, que
+   ficam acima do ponto de chao pela profundidade iso, leem
+   flutuando fora da sombra principal */
+const MAMA_CLAW_TIPS={"down":{"idle":[[[40,155],[212,213],[250,196],[294,174]],[[39,156],[211,212],[249,195],[292,173]],[[38,156],[210,210],[248,194],[291,172]],[[39,156],[211,212],[249,195],[292,173]]],"walk":[[[45,154],[204,196],[260,188]],[[43,150],[208,202],[266,184]],[[209,206],[273,179]],[[212,209],[272,178]],[[216,210],[261,179],[297,165]],[[221,210],[309,159]],[[36,146],[224,208],[316,156]],[[39,151],[232,199],[318,153]],[[43,155],[235,194],[316,159]],[[44,155],[223,193],[254,191],[305,164]]],"attack":[[[39,156],[211,212],[249,195],[292,173]],[[208,189],[246,182],[293,174]],[[203,178],[242,173],[294,175]],[[200,178],[239,172],[294,174]],[[204,186],[243,179],[294,174]],[[208,198],[246,187],[294,173]]]},"up":{"idle":[[[38,157],[208,210],[248,194],[291,172]],[[39,156],[209,212],[249,195],[292,173]],[[40,156],[210,213],[250,196],[294,174]],[[39,156],[209,212],[249,195],[292,173]]],"walk":[[[35,145],[222,209],[318,158]],[[213,210],[248,183],[299,161]],[[206,210],[268,178]],[[201,210],[280,178]],[[202,206],[279,179]],[[45,152],[206,201],[264,185]],[[46,157],[210,196],[255,189]],[[44,159],[232,194],[311,160]],[[42,158],[241,198],[320,154]],[[38,152],[237,201],[317,157]]],"attack":[[[39,156],[209,212],[249,195],[292,173]],[[40,163],[212,215],[251,197],[292,159]],[[42,167],[213,218],[253,198],[290,149]],[[42,169],[216,218],[255,197],[288,148]],[[41,165],[213,216],[253,197],[290,157]],[[40,161],[211,214],[251,196],[292,165]]]},"side":{"idle":[[[90,181],[144,198],[191,210]],[[88,182],[142,199],[190,212]],[[86,183],[143,201],[189,213]],[[88,182],[142,199],[190,212]]],"walk":[[[62,171],[180,211]],[[54,168],[176,209]],[[57,165],[170,201]],[[71,169],[144,197],[175,195]],[[46,157],[82,174],[136,195],[184,194]],[[40,152],[132,193],[197,198]],[[36,147],[126,190],[194,201]],[[29,150],[123,186],[191,206]],[[32,157],[90,179],[128,184],[189,210]],[[83,174],[138,184],[184,210]]],"attack":[[[88,182],[142,199],[190,212]],[[89,185],[137,183],[183,186]],[[93,188],[134,171],[181,166]],[[94,189],[179,161]],[[90,186],[135,179],[180,179]],[[89,184],[137,189],[183,196]]]}};
+function drawMamaContactShadow(anim,frame,x,y,flip,height,dir="down",bob=0){
+  const k=clamp(1-(bob||0)/240,0,1); if(k<=0)return;
+  const meta=(MAMA2000_META[dir]||MAMA2000_META.down)[anim]
+    ||MAMA2000_META.down.idle;
+  const fi=((frame%meta.length)+meta.length)%meta.length;
+  const tips=((MAMA_CLAW_TIPS[dir]||MAMA_CLAW_TIPS.down)[anim]||[])[fi]||[];
+  const groundOff=((MAMA_GROUND_OFFSET[dir]||MAMA_GROUND_OFFSET.down)
+    [anim]||[])[fi]||0;
+  const scale=height/MAMA2000_CELL.h, [px,py]=w2s(x,y);
+  const rx=Math.max(9,32*scale), ry=rx*.30;
+  ctx.save();
+  for(const tip of tips){
+    const tx=px+(flip?-1:1)*(tip[0]-MAMA2000_CELL.ax)*scale;
+    const ty=py+(tip[1]-MAMA2000_CELL.ay+groundOff)*scale+2;
+    ctx.save();ctx.translate(tx,ty);ctx.scale(1,ry/rx);
+    const gr=ctx.createRadialGradient(0,0,1,0,0,rx);
+    gr.addColorStop(0,`rgba(0,0,0,${.72*k})`);
+    gr.addColorStop(.65,`rgba(0,0,0,${.45*k})`);
+    gr.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,rx,0,TAU);ctx.fill();
+    ctx.restore(); }
+  ctx.restore(); }
 
 /* ---------- arena: ela quebra o mapa e abre a luta ---------- */
 const MAMA_ARENA_R=720;
@@ -8943,20 +8964,7 @@ function drawBuilding(b){
       drawMapSprite(b.sprite,cx,cy,alvoH);
     }
     ctx.restore();ctx.globalAlpha=1; return; }
-  /* luz do terreo vazando na calcada (predios-bonitos): gradiente
-     quente/ciano a partir da base sul+leste, reflexo molhado em
-     fios curtos — sem letreiro LED, sem poca eliptica solta */
-  { const spillCol=["255,190,110","255,130,190","110,220,255",
-      "255,205,150","140,255,190"][Math.floor(hash2(b.seed,777,3)*5)];
-    const cS=w2s(b.x+b.w/2,b.y+b.d), cE=w2s(b.x+b.w,b.y+b.d/2);
-    ctx.save(); ctx.globalCompositeOperation="lighter";
-    for(const [cx,cy,rx] of [[cS[0],cS[1],b.w*.34],[cE[0],cE[1],b.d*.34]]){
-      const gr=ctx.createRadialGradient(cx,cy,2,cx,cy+16,rx);
-      gr.addColorStop(0,`rgba(${spillCol},.16)`);
-      gr.addColorStop(1,`rgba(${spillCol},0)`);
-      ctx.globalAlpha=alpha; ctx.fillStyle=gr;
-      ctx.beginPath(); ctx.ellipse(cx,cy+10,rx,rx*.34,0,0,TAU); ctx.fill(); }
-    ctx.restore(); }
+  /* sem poca de luz no chao (reprovada pelo Alisson 2026-12-30) */
   ctx.globalAlpha=alpha;
   const cv=buildingCanvas(b);
   const c0=w2s(b.x,b.y), c3=w2s(b.x,b.y+b.d);
@@ -8981,13 +8989,6 @@ function drawBuilding(b){
     spill.addColorStop(0,b.neon);spill.addColorStop(1,"rgba(0,0,0,0)");
     ctx.globalAlpha=alpha*.13*flick;ctx.fillStyle=spill;
     ctx.beginPath();ctx.ellipse(sx+sw/2,sy+sh/2,sh*.62,sh*.95,0,0,TAU);ctx.fill();
-    /* reflexo no asfalto molhado: fio vertical desfocado sob o letreiro */
-    const rg=ctx.createLinearGradient(0,c2[1]+2,0,c2[1]+58);
-    rg.addColorStop(0,b.neon);rg.addColorStop(1,"rgba(0,0,0,0)");
-    ctx.globalAlpha=alpha*.20*flick;ctx.fillStyle=rg;
-    ctx.fillRect(sx+2,c2[1]+2,sw-4,56);
-    ctx.globalAlpha=alpha*.10*flick;
-    ctx.fillRect(sx-3,c2[1]+2,sw+6,40);
     ctx.restore();
     /* braços de fixação ligando o painel à quina do prédio */
     ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle="rgba(120,140,170,.85)";
@@ -9049,14 +9050,6 @@ function drawPracaTower(b){
   const cx=b.x+b.w/2,cy=b.y+b.d/2;
   const [scx,scy]=w2s(cx,cy);
   ctx.save();ctx.globalAlpha=alpha;
-  /* halo no piso */
-  ctx.globalCompositeOperation="lighter";
-  const halo=ctx.createRadialGradient(scx,scy,8,scx,scy,170);
-  halo.addColorStop(0,"rgba(80,220,255,.34)");
-  halo.addColorStop(1,"rgba(80,220,255,0)");
-  ctx.fillStyle=halo;ctx.beginPath();
-  ctx.ellipse(scx,scy,170,98,0,0,TAU);ctx.fill();
-  ctx.globalCompositeOperation="source-over";
   const P=(x,y,h)=>{ const [px,py]=w2s(x,y); return [px,py-h]; };
   const poly=(pts,fill)=>{ ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
     for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
@@ -9283,11 +9276,13 @@ function enemyAnimState(e){
 const ENEMY_MARK={melee:"#c94f7c",runner:"#c9b458",shooter:"#4f9db3",exploder:"#c97a3d",mech:"#b84a52",boss:"#b84a52"}; /* anéis dessaturados: brilho é p/ telegraph/dano */
 function drawEnemy(e){
   if(e.isSpiderling){ const [sx,sy]=w2s(e.x,e.y);
-    ctx.fillStyle="rgba(0,0,0,.45)";ctx.beginPath();
-    ctx.ellipse(sx,sy+2,30,9,0,0,TAU);ctx.fill();
+    ctx.fillStyle="rgba(0,0,0,.42)";ctx.beginPath();
+    ctx.ellipse(sx,sy-4,44,15,0,0,TAU);ctx.fill();
     ctx.strokeStyle="rgba(244,114,182,.85)";ctx.lineWidth=1.8;
-    ctx.beginPath();ctx.ellipse(sx,sy+2,30,9,0,0,TAU);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(sx,sy-4,44,15,0,0,TAU);ctx.stroke();
     const _df=sprDirFlip(e.faceX??1,e.faceY??0);
+    drawMamaContactShadow(e.moving?"walk":"idle",
+      Math.floor(e.walk*3)%10,e.x,e.y,_df.flip,46,_df.dir,0);
     ctx.save();ctx.filter="hue-rotate(58deg) saturate(1.5) brightness(1.18)";
     const _ok=drawMamaFrame(e.moving?"walk":"idle",
         Math.floor(e.walk*3)%10,e.x,e.y,_df.flip,46,0,1,_df.dir,e.flash);
@@ -9431,9 +9426,16 @@ function drawBoss(b){
     ?1-clamp(b.stateT/(b.fallMax||1.45),0,1):1;
   const shScale=b.state==="falling"?.38+.62*fallProg
     :clamp(1-bobH/900,.35,1);
-  ctx.fillStyle=`rgba(0,0,0,${b.state==="falling"
-    ?.30+.42*fallProg:.42*shScale})`;ctx.beginPath();
-  ctx.ellipse(sx,sy+4,175*shScale,48*shScale,0,0,TAU);ctx.fill();
+  { /* footprint suave: centro nas patas (sy-30), envergadura real */
+    const _rx=242*shScale,_ry=76*shScale,_cy=sy-30*shScale;
+    const _a=b.state==="falling"?.30+.34*fallProg:.60*shScale;
+    ctx.save();ctx.translate(sx,_cy);ctx.scale(1,_ry/_rx);
+    const _gr=ctx.createRadialGradient(0,0,4,0,0,_rx);
+    _gr.addColorStop(0,`rgba(0,0,0,${_a})`);
+    _gr.addColorStop(.68,`rgba(0,0,0,${_a*.62})`);
+    _gr.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=_gr;ctx.beginPath();ctx.arc(0,0,_rx,0,TAU);ctx.fill();
+    ctx.restore(); }
   if(b.state==="falling"){ const ringR=268-62*fallProg;
     ctx.strokeStyle="rgba(255,42,42,.95)";
     ctx.lineWidth=3+2*fallProg;ctx.beginPath();
@@ -9444,7 +9446,9 @@ function drawBoss(b){
     ctx.ellipse(sx,sy,(ringR-34)*IX*1.414,(ringR-34)*IY*1.414,0,0,TAU);
     ctx.stroke(); }
   if(b.enraged){ ctx.strokeStyle="rgba(255,23,68,.85)";ctx.lineWidth=2.6;
-    ctx.beginPath();ctx.ellipse(sx,sy+3,152,45,0,0,TAU);ctx.stroke(); }
+    ctx.beginPath();ctx.ellipse(sx,sy-30,238,74,0,0,TAU);ctx.stroke(); }
+  drawMamaContactShadow(bst.anim,bst.frame,b.x,b.y,_bdf.flip,300,
+    _bdf.dir,bobH);
   const drawnBoss=drawMamaFrame(bst.anim,bst.frame,b.x,b.y,_bdf.flip,
     300,bobH,1,_bdf.dir,b.flash);
   if(!drawnBoss){ /* atlas mama2000 atrasado: silhueta gigante, sem sprite antigo */
@@ -9864,7 +9868,11 @@ function render(){
     if(tgt&&!tgt.dead){ const [sx,sy]=w2s(tgt.x,tgt.y);
       const r=(tgt.r||16)*1.35+3+Math.sin(G.time*8)*1.5;
       ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=1.6;
-      ctx.beginPath();ctx.ellipse(sx,sy+2,r,r*.38,0,0,TAU);ctx.stroke();
+      ctx.beginPath();
+      if(tgt.isBoss&&tgt.kind==="mama")
+        ctx.ellipse(sx,sy-30,238,74,0,0,TAU);
+      else ctx.ellipse(sx,sy+2,r,r*.38,0,0,TAU);
+      ctx.stroke();
       ctx.fillStyle="rgba(125,249,255,.95)";
       const cy=sy-(tgt.isBoss?176:58)-Math.abs(Math.sin(G.time*6))*3;
       ctx.beginPath();ctx.moveTo(sx-5,cy);ctx.lineTo(sx+5,cy);ctx.lineTo(sx,cy+7);
@@ -11329,6 +11337,6 @@ window.__game={G,CHARS,SPR,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,s
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-30 chao-limpo</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-30 mama-plantada</div>
 </body>
 </html>
