@@ -6207,10 +6207,10 @@ function toggleNovaMode(){ const p=G.player;
   updateHUD(); }
 
 /* ================= partículas / textos (pools com teto) ================= */
-function spawnParticles(x,y,n,color,speed,life,size=2,grav=0){
+function spawnParticles(x,y,n,color,speed,life,size=2,grav=0,z0=0){
   for(let i=0;i<n;i++){ if(G.particles.length>420)break;
     const a=Math.random()*TAU,s=rand(.2,1)*speed;
-    G.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,z:rand(0,14),vz:rand(20,90),
+    G.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,z:rand(z0,z0+14),vz:rand(20,90),
       life:rand(.5,1)*life,maxLife:life,color,size:rand(.6,1.4)*size,grav}); } }
 function floater(x,y,txt,color="#fff",big=false){ if(G.floaters.length>60)G.floaters.shift();
   G.floaters.push({x,y,txt:String(txt),color,life:.8,big}); }
@@ -6500,6 +6500,14 @@ function playerFire(dt){
 /* VEX: feixe instantâneo perfurante saindo da palma do braço mecânico.
    Prédio bloqueia (só a sniper vara prédio); atravessa a fileira com
    falloff após o 1º alvo. Suprema: 5º feixe largo com 200%. */
+/* palma do braco mecanico nos frames de tiro (celula 128x112,
+   ancora 64/110, sprite de jogo 76px, bob -4): medido no atlas.
+   O feixe nasce aqui, nao no pe. */
+const VEX_PALM_CELL={down:[36,46],up:[91,34],side:[90,57]};
+function vexPalmOffset(p){
+  const df=sprDirFlip(p.faceX,p.faceY),cell=VEX_PALM_CELL[df.dir],
+    k=76/112; /* HERO_HEIGHT/SPR_CELL.h */
+  return [(df.flip?-1:1)*(cell[0]-64)*k,(cell[1]-110)*k+4]; }
 function fireBeam(wp,angleOff=0,dmgF=1){
   const p=G.player;
   const a=Math.atan2(p.aimY??p.faceY,p.aimX??p.faceX)+angleOff;
@@ -6539,13 +6547,14 @@ function fireBeam(wp,angleOff=0,dmgF=1){
   if(wallHit){ if(wallHit.barrier)barrierImpact(wallHit.x,wallHit.y,wp.color,wp.thick||3);
     else wallImpact(wallHit.x,wallHit.y,wp.color,wp.thick||3); }
   (G.beams=G.beams||[]).push({x1:ox,y1:oy,x2:ex,y2:ey,t:.14,max:.14,
+    palm:vexPalmOffset(p),
     color:wp.color,thick:(wp.thick||3)*(over?2.2:1),over});
   if(G.beams.length>24)G.beams.shift();
   spawnParticles(ex,ey,over?14:7,wp.color,190,.3,2.4);
   p.muzzle=1; p.shootAnimT=.28; p.recoil=over?.18:.07;
   G.shake=Math.min(G.shake+(over?.7:.22),3);
   AudioSys.sfx(over?"beamOver":"beam");
-  spawnParticles(p.x+dx*30,p.y+dy*30,over?8:3,wp.color,110,.16,2.2);
+  spawnParticles(p.x,p.y,over?8:3,wp.color,110,.16,2.2,0,24); /* na palma */
 }
 function shootOnce(wp,angleOff=0,dmgF=1){
   const p=G.player;
@@ -9203,11 +9212,11 @@ function viewBoundsRaw(marginViewPx=0){
 function inViewRaw(sx,sy,marginViewPx){
   const b=viewBoundsRaw(marginViewPx);
   return sx>b.x0&&sx<b.x1&&sy>b.y0&&sy<b.y1; }
-function drawSprite(spr,x,y,scale,flip,bob=0,flash=0){
+function drawSprite(spr,x,y,scale,flip,bob=0,flash=0,shadow=true){
   const w=spr.width*scale,h=spr.height*scale;
   const [sx,sy]=w2s(x,y);
-  ctx.fillStyle="rgba(0,0,0,.45)";
-  ctx.beginPath();ctx.ellipse(sx,sy+2,w*.34,w*.20,0,0,TAU);ctx.fill();
+  if(shadow){ ctx.fillStyle="rgba(0,0,0,.45)";
+    ctx.beginPath();ctx.ellipse(sx,sy+2,w*.34,w*.20,0,0,TAU);ctx.fill(); }
   ctx.save(); ctx.translate(Math.round(sx),Math.round(sy-bob));
   if(flip)ctx.scale(-1,1);
   ctx.drawImage(spr,-w/2,-h,w,h);
@@ -10435,12 +10444,12 @@ function flashCanvasOf(canvas,key){
   fg.globalCompositeOperation="source-in"; fg.fillStyle="#ffffff";
   fg.fillRect(0,0,fc.width,fc.height); flashCache[key]=fc; return fc;
 }
-function drawSpriteCanvas(canvas,flashKey,x,y,flip,flash,height,bob=0,alpha=1){
+function drawSpriteCanvas(canvas,flashKey,x,y,flip,flash,height,bob=0,alpha=1,shadow=true){
   if(!canvas)return false;
   const scale=height/SPR_CELL.h, w=128*scale;
   const [px,py]=w2s(x,y);
-  ctx.fillStyle="rgba(0,0,0,.45)";ctx.beginPath();
-  ctx.ellipse(px,py+2,w*.20,w*.11,0,0,TAU);ctx.fill();
+  if(shadow){ ctx.fillStyle="rgba(0,0,0,.45)";ctx.beginPath();
+    ctx.ellipse(px,py+2,w*.20,w*.11,0,0,TAU);ctx.fill(); }
   ctx.save(); ctx.globalAlpha*=alpha;
   ctx.translate(Math.round(px),Math.round(py-bob));
   if(flip)ctx.scale(-1,1);
@@ -10451,10 +10460,10 @@ function drawSpriteCanvas(canvas,flashKey,x,y,flip,flash,height,bob=0,alpha=1){
       -SPR_CELL.ax*scale,-SPR_CELL.ay*scale,w,height); }
   ctx.restore(); return true;
 }
-function drawComposedFrame(ent,walkFrame,shootFrame,x,y,flip,flash,height,bob=0,alpha=1,dir="down"){
+function drawComposedFrame(ent,walkFrame,shootFrame,x,y,flip,flash,height,bob=0,alpha=1,dir="down",shadow=true){
   if(!enemyAtlasReady)return false;
   return drawSpriteCanvas(composedCanvas(ent,walkFrame,shootFrame,dir),
-    "comp|"+ent+"|"+dir+"|"+walkFrame+"|"+shootFrame,x,y,flip,flash,height,bob,alpha);
+    "comp|"+ent+"|"+dir+"|"+walkFrame+"|"+shootFrame,x,y,flip,flash,height,bob,alpha,shadow);
 }
 const enemyFlashCache={};
 function drawEnemyFrame(type,anim,frame,x,y,flip,flash,height,bob=0,dir="down"){
@@ -10695,7 +10704,7 @@ function drawAtlasFrame(charId,anim,frame,x,y,flip,flash=0,alpha=1,height=56,dir
   if(!playerAtlasReady)return false;
   const idx=atlasFrameIndex(charId,anim,frame,dir);
   if(idx<0)return false;
-  return drawSpriteCanvas(sprCellCanvas(idx),"idx|"+idx,x,y,flip,flash,height,bob,alpha);
+  return drawSpriteCanvas(sprCellCanvas(idx),"idx|"+idx,x,y,flip,flash,height,bob,alpha,false);
 }
 function playerAnimState(p){
   if(p.dashT>0){ const prog=1-Math.max(0,p.dashT)/(p.dashDur||.25);
@@ -10730,21 +10739,18 @@ function drawPlayer(){
   const p=G.player,c=CHARS[p.charId];
   const idCol=HERO_IDENTITY[p.charId]||"#00e5ff";
   if(!p._occluded){ const [bx,by]=w2s(p.x,p.y);
-    /* sombra forte + anel/base na cor de identidade; atras de
-       predio some (senao o anel atraves do telhado parece o
-       personagem parado em cima da caixa d'agua) */
-    ctx.fillStyle="rgba(0,0,0,.58)";ctx.beginPath();
-    ctx.ellipse(bx,by+4,27,9.5,0,0,TAU);ctx.fill();
+    /* identificador visual (Alisson 2027-01-01): anel na cor de
+       identidade com ticks girando, SEM sombra de pe (ele mandou
+       tirar) e sem aura/glow. Atras de predio some (senao o anel
+       atraves do telhado parece o personagem em cima da caixa). */
     const pulse=.75+.25*Math.sin(G.time*5);
-    ctx.fillStyle=idCol+"26";ctx.beginPath();
-    ctx.ellipse(bx,by+3,24,8.4,0,0,TAU);ctx.fill();
-    ctx.strokeStyle=idCol;ctx.globalAlpha=.65+.35*pulse;ctx.lineWidth=2.6;
-    ctx.beginPath();ctx.ellipse(bx,by+3,24,8.4,0,0,TAU);ctx.stroke();
-    ctx.globalAlpha=1;
-    if(p.charId==="vex"){ ctx.fillStyle="#ff2a3c";ctx.beginPath();
-      ctx.ellipse(bx,by+3,5.5,2.2,0,0,TAU);ctx.fill(); }
-    /* sem aura/glow em volta do personagem (Alisson 2027-01-01:
-       "tira de uma vez (so a aura)"); anel e sombra ficam */ }
+    ctx.strokeStyle=idCol;ctx.globalAlpha=.65+.35*pulse;ctx.lineWidth=3.2;
+    ctx.beginPath();ctx.ellipse(bx,by+3,25,8.8,0,0,TAU);ctx.stroke();
+    ctx.lineWidth=3.4;ctx.beginPath();
+    for(let i=0;i<4;i++){ const a=G.time*1.4+i*Math.PI/2;
+      ctx.moveTo(bx+Math.cos(a)*25,by+3+Math.sin(a)*8.8);
+      ctx.lineTo(bx+Math.cos(a)*30,by+3+Math.sin(a)*10.6); }
+    ctx.stroke();ctx.globalAlpha=1; }
   const bob=p.moving?Math.abs(Math.sin(p.walk))*2.6:Math.sin(G.time*2.4)*.8;
   const _df=sprDirFlip(p.faceX,p.faceY), flip=_df.flip, pdir=_df.dir;
   if(p.shield>0){ const [sx,sy]=w2s(p.x,p.y);
@@ -10759,13 +10765,22 @@ function drawPlayer(){
   /* pes no centro do anel: sprite desce 4px (bob negativo) */
   const usedAtlas=animSt.compose
     ? drawComposedFrame(p.charId,animSt.walkFrame,animSt.shootFrame,
-        p.x-p.faceX*rec*.4,p.y-p.faceY*rec*.4,flip,p.flash,HERO_HEIGHT,-4,1,pdir)
+        p.x-p.faceX*rec*.4,p.y-p.faceY*rec*.4,flip,p.flash,HERO_HEIGHT,-4,1,pdir,false)
     : drawAtlasFrame(p.charId,animSt.anim,animSt.frame,
         p.x-p.faceX*rec*.4,p.y-p.faceY*rec*.4,flip,p.flash,1,HERO_HEIGHT,pdir,-4);
-  if(!usedAtlas)drawSprite(SPR[c.spr],p.x-p.faceX*rec,p.y-p.faceY*rec,c.scale*1.36,flip,bob,p.flash);
+  if(!usedAtlas)drawSprite(SPR[c.spr],p.x-p.faceX*rec,p.y-p.faceY*rec,c.scale*1.36,flip,bob,p.flash,false);
   ctx.restore();
   /* arma + flash do cano na direção da mira */
   const [sx,sy]=w2s(p.x,p.y);
+  { /* seta identificadora acima da cabeca, cor de identidade,
+       contorno escuro, sem glow: acha o personagem no meio da horda */
+    const my=sy-84+Math.sin(G.time*4)*2.4;
+    ctx.beginPath();ctx.moveTo(sx-10,my);ctx.lineTo(sx+10,my);
+    ctx.lineTo(sx,my+12);ctx.closePath();
+    ctx.fillStyle=idCol;ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.85)";ctx.lineWidth=1.6;ctx.stroke();
+    ctx.fillStyle="#ffffff";ctx.beginPath();
+    ctx.arc(sx,my+2.6,1.9,0,TAU);ctx.fill(); }
   const aimScreenA=Math.atan2((p.faceX+p.faceY)*IY,(p.faceX-p.faceY)*IX);
   const gx=sx+Math.cos(aimScreenA)*12, gy=sy-16+bob*-1+Math.sin(aimScreenA)*7;
   if(!usedAtlas){ ctx.strokeStyle="#0b0d12";ctx.lineWidth=3;ctx.beginPath();
@@ -11057,7 +11072,7 @@ function render(){
     const a=clamp(t.life/.28,0,1)*.4;
     if(!drawAtlasFrame(t.charId,t.charId==="kai"?"roll":"dash",1,t.x,t.y,t.flip,0,a,56,t.dir||"side")){
       ctx.globalAlpha=a;
-      drawSprite(SPR[CHARS[t.charId].spr],t.x,t.y,CHARS[t.charId].scale,t.flip,0,0);
+      drawSprite(SPR[CHARS[t.charId].spr],t.x,t.y,CHARS[t.charId].scale,t.flip,0,0,false);
       ctx.globalAlpha=1; } }
   drawObjectivesGround();
   drawTelegraphs();
@@ -11174,19 +11189,25 @@ function render(){
       projectileScreenAngle(b.x,b.y,b.vx,b.vy),kind==="boss"?31:kind==="eliteShooter"?29:25); }
   /* feixe da VEX: glow + núcleo branco + impacto na ponta */
   if(G.beams)for(const bm of G.beams){
-    const [bx1,by1]=w2s(bm.x1,bm.y1),[bx2,by2]=w2s(bm.x2,bm.y2);
+    const [wx1,wy1]=w2s(bm.x1,bm.y1),[bx2,by2]=w2s(bm.x2,bm.y2);
+    /* origem visual = palma da VEX (segue a mao enquanto o feixe vive) */
+    let bx1=wx1,sy1=wy1-20;
+    if(bm.palm&&G.player&&G.player.charId==="vex"){
+      const [ppx,ppy]=w2s(G.player.x,G.player.y);
+      bx1=ppx+bm.palm[0]; sy1=ppy+bm.palm[1]; }
+    const ey2=by2-30;
     const k=clamp(bm.t/bm.max,0,1), th=bm.thick;
     ctx.lineCap="round";
     ctx.strokeStyle=bm.color;ctx.globalAlpha=.20*k;ctx.lineWidth=th*4.6;
-    ctx.beginPath();ctx.moveTo(bx1,by1-20);ctx.lineTo(bx2,by2-16);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bx1,sy1);ctx.lineTo(bx2,ey2);ctx.stroke();
     ctx.globalAlpha=.75*k;ctx.lineWidth=th*1.9;
-    ctx.beginPath();ctx.moveTo(bx1,by1-20);ctx.lineTo(bx2,by2-16);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bx1,sy1);ctx.lineTo(bx2,ey2);ctx.stroke();
     ctx.strokeStyle="#ffffff";ctx.globalAlpha=.95*k;ctx.lineWidth=Math.max(1.2,th*.62);
-    ctx.beginPath();ctx.moveTo(bx1,by1-20);ctx.lineTo(bx2,by2-16);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bx1,sy1);ctx.lineTo(bx2,ey2);ctx.stroke();
     ctx.globalAlpha=k;ctx.fillStyle="#ffffff";
-    ctx.beginPath();ctx.arc(bx1,by1-20,th*1.15,0,TAU);ctx.fill();
+    ctx.beginPath();ctx.arc(bx1,sy1,th*1.15,0,TAU);ctx.fill();
     ctx.fillStyle=bm.color;
-    ctx.beginPath();ctx.arc(bx2,by2-16,th*1.5*(1.4-k*.4),0,TAU);ctx.fill();
+    ctx.beginPath();ctx.arc(bx2,ey2,th*1.5*(1.4-k*.4),0,TAU);ctx.fill();
     ctx.globalAlpha=1; }
   /* partículas */
   for(const pt of G.particles){ const [sx,sy]=w2s(pt.x,pt.y);
@@ -12638,7 +12659,7 @@ requestAnimationFrame(frame);
 /* API interna de teste (sem cheat visível p/ jogador) */
 window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPorto,setMap,buildMenuMaps,SCREEN_FILTERS,currentFilter,applyScreenFilter,setScreenFilter,postRealista,citySpriteScale,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,spawnBossTeste,BOSS_NUMBER_KEYS,gainXP,hurtPlayer,AudioSys,MEDIA,pointInBuilding,blockBuilding,blockBuildings,buildingsNear,CITY_PLAN,cityBlockType,roadClassV,roadClassH,lataoPerto,selectLatao,damageLatao,dropDoLatao,pegarDrop,bombaDoLatao,DROP_CHANCES,screenToWorld,crosswalkAt,stopArmsAt,streetMarkingPlan,markingStop,buildingSignature,drawDistrictGround,segmentBlocked,hasLineOfSight,losHit,resolveMoveTarget,propsInView,lampsInView,bueiroCount,steerAround,VIEW:{W,H,IX,IY,angleDeg:Math.atan2(IY,IX)*180/Math.PI,get zoom(){return ZOOM}},weaponParams,toggleNovaMode,nearestTarget,buildingAlpha,entityBehindBuilding,moveCollide,buildingOccluders,buildingOcclusionTarget,updateBuildingOcclusion,BUILDING_OCCLUDED_ALPHA,drawBuilding,mapAtlasReady:()=>mapAtlasReady,drawGround,drawLamp,drawProp,shotSettings,SHOT_DEFAULTS,setShotColor,setShotThick,setOptTab,resetOptionDefaults,drawShotPreview,PROJECTILE_MAPS,projectileSprite,drawProjectileSprite,drawEnemyDamageIndicator,
   SAVE,TALENTS,SHOP,SHOP_COSTS,talentList,talentCount,talentUnlocked,buyTalent,buyShop,shopSpent,resetShop,resetAccount,defaultSave,vexUnlocked,charLocked,VEX_LOCK_TXT,hasTalent,cheatMoney,
-  persistSave,applyPermanent,addPsycho,gainDC,psychoStageOf,diffScale,buildTalents,buildShop,buildEvolucao,playerAnimState,atlasFrameIndex,get playerAtlasReady(){return playerAtlasReady},get enemyAtlasReady(){return enemyAtlasReady},enemyAnimState,drawEnemyFrame,SPR_META,SPR_COMP,composedCanvas,drawComposedFrame,bossAnimState,get enemyAtlas(){return enemyAtlas},
+  persistSave,applyPermanent,addPsycho,gainDC,psychoStageOf,diffScale,buildTalents,buildShop,buildEvolucao,playerAnimState,atlasFrameIndex,vexPalmOffset,HERO_IDENTITY,get playerAtlasReady(){return playerAtlasReady},get enemyAtlasReady(){return enemyAtlasReady},enemyAnimState,drawEnemyFrame,SPR_META,SPR_COMP,composedCanvas,drawComposedFrame,bossAnimState,get enemyAtlas(){return enemyAtlas},
   STATUS_CHIPS,WEAPON_CHIPS,SYNERGIES,CHIP_FAMILY,SYNERGY_INFECT_CHANCE,synergyCount,synergyLevelOf,synergyInfo,applySynergyBonus,STAT_CAPS,clampPlayerStats,chipAvailable,RARITY,rollRarity,rollChipOffers,MUTATORS,rollMutator,tryDash,DASH_CFG,updateAcidPools,chipPoolEntries,openLevelUp,chipPreview,chipPsychoCost,effectiveStats,buildPauseBuild,updateChipBar,registerChip,
   damageEnemy,PSYCHO_CFG,tryPsychosis,psychoReady,psychoHealTotal,QUARANTINE,PORT_OCT,insidePortOct,insideQuarantine,clampQuarantine,clampQuarantinePoint,barrierHitT,PRACA_TOWER,drawPracaTower,endRun,BOSS_DEFS,MUTATOR_BOSS,bossKindForPhase,pingAcquireRange,botnetSummon,spawnPingCopy,spawnBossDrone,updateMutBoss,OBJECTIVE_CFG,objectiveReward,objectiveMax,spawnObjective,updateObjectives,completeObjective,expireObjective,drawMinimap,TUTORIAL_STEPS,startTutorial,advanceTutorial,finishTutorial,grantMilestone,blockedTarget,ENEMY_MARK,
   get capitaoReady(){return capitaoReady},drawCapitaoFrame,updateCapitao,capitaoEntryPoint,get mama2000Ready(){return mama2000Ready},get mamaDeathReady(){return mamaDeathReady},drawMamaFrame,setupMamaArena,breakMamaArena,updateMamaArenaFx,drawCollapsingBuilding,clampArena,drawArenaGround,mamaSkillPool,mamaStartSkill,updateMamaSpider,
@@ -12653,6 +12674,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 vex-ereta</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 vex-mao</div>
 </body>
 </html>
