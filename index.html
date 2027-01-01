@@ -9243,7 +9243,11 @@ function isoBox(x,y,w,d,h,top,left,right){
    do prédio) com a silhueta do prédio na tela (a altura desloca a
    silhueta pra cima). Sem ninguém atrás, o prédio continua 100%
    opaco/sólido. LOS, colisão e gameplay não mudam: é só visual. */
-const BUILDING_OCCLUDED_ALPHA=.68; /* .20 lia boneco em cima do telhado */
+const BUILDING_OCCLUDED_ALPHA=.52; /* so inimigo atras */
+const BUILDING_OCCLUDED_ALPHA_PLAYER=.34; /* jogador atras: .68 escondia
+   o boneco atras de conteiner/predio (print do porto, Alisson
+   2027-01-01); silhueta+identificador por cima seguram a leitura sem
+   ler "em cima do telhado" */
 let _buildingOcclusionLastT=null;
 function pointInPolygon(px,py,poly){
   let inside=false;
@@ -9252,26 +9256,26 @@ function pointInPolygon(px,py,poly){
     if(((yi>py)!==(yj>py))&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)inside=!inside; }
   return inside;
 }
-function addOccluder(out,x,y,height,halfW){
+function addOccluder(out,x,y,height,halfW,kind){
   const [sx,sy]=w2s(x,y);
   if(!inViewRaw(sx,sy,110))return;
-  out.push({depth:x+y,sx,sy,height,halfW,wx:x,wy:y});
+  out.push({depth:x+y,sx,sy,height,halfW,wx:x,wy:y,kind});
 }
 function buildingOccluders(){
   const out=[];
   if(!["playing","paused","levelup","end"].includes(G.state))return out;
   const p=G.player;
-  if(p&&!p.dead)addOccluder(out,p.x,p.y,56,27);
+  if(p&&!p.dead)addOccluder(out,p.x,p.y,56,27,"player");
   for(const e of G.enemies){
     if(e.dead||e.hp<=0)continue;
     const sprType=e.elite?"elite":e.type;
     addOccluder(out,e.x,e.y,ENEMY_SPRITE_HEIGHTS[sprType]||46,
-      Math.max(23,(e.r||16)*1.28));
+      Math.max(23,(e.r||16)*1.28),"enemy");
   }
   for(const e of G.hallucinations){
-    if(!e.dead)addOccluder(out,e.x,e.y,46,23);
+    if(!e.dead)addOccluder(out,e.x,e.y,46,23,"enemy");
   }
-  if(G.boss&&!G.boss.dead)addOccluder(out,G.boss.x,G.boss.y,G.boss.kind==="mama"?292:112,G.boss.kind==="mama"?150:58);
+  if(G.boss&&!G.boss.dead)addOccluder(out,G.boss.x,G.boss.y,G.boss.kind==="mama"?292:112,G.boss.kind==="mama"?150:58,"enemy");
   return out;
 }
 function buildingOcclusionTarget(b,occluders){
@@ -9282,6 +9286,7 @@ function buildingOcclusionTarget(b,occluders){
   const minX=c[3][0],maxX=c[1][0],minY=c[0][1]-b.h,maxY=c[2][1];
   const poly=[c[3],c[2],c[1],[c[1][0],c[1][1]-b.h],
     [c[0][0],c[0][1]-b.h],[c[3][0],c[3][1]-b.h]];
+  let best=1;
   for(const e of occluders){
     if(!(e.wx<b.x+b.w&&e.wy<b.y+b.d))continue;
     const left=e.sx-e.halfW,right=e.sx+e.halfW;
@@ -9290,12 +9295,14 @@ function buildingOcclusionTarget(b,occluders){
     const midY=e.sy-e.height*.48;
     if(pointInPolygon(e.sx,midY,poly)||
        pointInPolygon(e.sx,top+3,poly)||
+       pointInPolygon(e.sx,e.sy-24,poly)||
        pointInPolygon(e.sx,e.sy-3,poly)||
        pointInPolygon(left+3,midY,poly)||
        pointInPolygon(right-3,midY,poly))
-      return BUILDING_OCCLUDED_ALPHA;
+      best=Math.min(best,e.kind==="player"
+        ?BUILDING_OCCLUDED_ALPHA_PLAYER:BUILDING_OCCLUDED_ALPHA);
   }
-  return 1;
+  return best;
 }
 function updateBuildingOcclusion(buildings,dt){
   const step=clamp(isFinite(dt)?dt:1/60,0,1);
@@ -9309,14 +9316,16 @@ function updateBuildingOcclusion(buildings,dt){
         b._alpha=casa?(casa._alpha??1):1;
       } else b._alpha=1;
       b._alphaTarget=b._alpha; continue; }
-    const occluded=buildingOcclusionTarget(b,occluders)<1;
+    const target=buildingOcclusionTarget(b,occluders);
+    const occluded=target<1;
     if(occluded&&G.player&&G.player.x<b.x+b.w&&
        G.player.y<b.y+b.d)playerOccluded=true;
-    if(occluded)b._occHold=.18;
+    if(occluded){ b._occHold=.18; b._occAlpha=target; }
     else b._occHold=Math.max(0,(b._occHold||0)-step);
-    const desired=occluded||b._occHold>0?BUILDING_OCCLUDED_ALPHA:1;
+    const desired=occluded?target
+      :b._occHold>0?(b._occAlpha??BUILDING_OCCLUDED_ALPHA):1;
     const current=b._alpha??1;
-    const rate=desired<current?8:3.6;
+    const rate=desired<current?12:4.5;
     let next=current+(desired-current)*(1-Math.exp(-rate*step));
     if(Math.abs(desired-next)<.002)next=desired;
     b._alpha=next;
@@ -9333,7 +9342,8 @@ function buildingAlpha(b){ return b._alpha??1; }
 function entityBehindBuilding(e,buildings){
   const [sx,sy]=w2s(e.x,e.y);
   for(const b of buildings){
-    if(b.render==="lote"||b.render==="muro"||b.render==="prop")continue;
+    if(b.render==="lote"||b.render==="muro"||b.arenaBroken)continue;
+    if(b.render==="prop"&&b.h<40)continue; /* prop baixo nao esconde */
     if(!(e.x<b.x+b.w&&e.y<b.y+b.d))continue;
     const c=[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.d],[b.x,b.y+b.d]]
       .map(([a,bb])=>w2s(a,bb));
@@ -10146,7 +10156,7 @@ function drawBuilding(b){
     const [sx,sy]=w2s(cx,cy);
     /* fade rapido da carcaca nos ultimos 0,6s, sem pop seco */
     const carcacaAlpha=(b.tipo==="latao"&&b.dead)?clamp((b.carcacaT||0)/.6,0,1):1;
-    ctx.save();ctx.globalAlpha=carcacaAlpha; /* prop baixo nao entra na oclusao */
+    ctx.save();ctx.globalAlpha=carcacaAlpha*alpha; /* prop alto entra na oclusao */
     ctx.fillStyle="rgba(0,0,0,.40)";ctx.beginPath();
     ctx.ellipse(sx,sy+3,(b.w+b.d)*IX*.42,(b.w+b.d)*IX*.16,0,0,TAU);
     ctx.fill();
@@ -10738,11 +10748,12 @@ const HERO_HEIGHT=76; /* 56 -> 76px (+36%), so apresentacao */
 function drawPlayer(){
   const p=G.player,c=CHARS[p.charId];
   const idCol=HERO_IDENTITY[p.charId]||"#00e5ff";
-  if(!p._occluded){ const [bx,by]=w2s(p.x,p.y);
+  { const [bx,by]=w2s(p.x,p.y);
     /* identificador visual (Alisson 2027-01-01): anel na cor de
        identidade com ticks girando, SEM sombra de pe (ele mandou
-       tirar) e sem aura/glow. Atras de predio some (senao o anel
-       atraves do telhado parece o personagem em cima da caixa). */
+       tirar) e sem aura/glow. Atras de estrutura o overlay
+       (drawPlayerOccludedMarker) redesenha anel/seta/silhueta por
+       cima — escondida nao pode ficar ("nao era pra escondida ne"). */
     const pulse=.75+.25*Math.sin(G.time*5);
     ctx.strokeStyle=idCol;ctx.globalAlpha=.65+.35*pulse;ctx.lineWidth=3.2;
     ctx.beginPath();ctx.ellipse(bx,by+3,25,8.8,0,0,TAU);ctx.stroke();
@@ -10796,6 +10807,59 @@ function drawPlayer(){
     ctx.beginPath();ctx.ellipse(mx,my,r*1.7,r*.62,0,0,TAU);ctx.stroke();
     ctx.fillStyle="#00f0ff";ctx.fillRect(mx-1,my-1,2,2); }
 }
+/* leitura atras de estrutura (Alisson 2027-01-01): silhueta tingida
+   na cor de identidade + anel/seta POR CIMA do predio/peca translucido.
+   Sem aura/glow e sem sombra de pe. Inimigo: silhueta leve na cor do
+   tipo, sem anel (nao poluir a horda). */
+const tintCache={};
+function tintCanvasOf(canvas,key,color){
+  const k=key+"|"+color; let tc=tintCache[k]; if(tc)return tc;
+  tc=document.createElement("canvas");
+  tc.width=canvas.width; tc.height=canvas.height;
+  const tg=tc.getContext("2d");
+  tg.drawImage(canvas,0,0);
+  tg.globalCompositeOperation="source-in"; tg.fillStyle=color;
+  tg.fillRect(0,0,tc.width,tc.height); tintCache[k]=tc; return tc; }
+function entityFrameCanvas(entId,animSt,dir){
+  if(animSt.compose)
+    return {canvas:composedCanvas(entId,animSt.walkFrame,
+      animSt.shootFrame,dir),
+      key:"comp|"+entId+"|"+dir+"|"+animSt.walkFrame+"|"+animSt.shootFrame};
+  const idx=sprIndex(entId,animSt.anim,animSt.frame,dir);
+  if(idx<0)return null;
+  return {canvas:sprCellCanvas(idx),key:"idx|"+idx}; }
+function drawOccludedSilhouette(e,entId,animSt,color,height,alpha,bob){
+  const df=sprDirFlip(e.faceX??1,e.faceY??0);
+  const fr=entityFrameCanvas(entId,animSt,df.dir);
+  if(!fr||!fr.canvas)return;
+  drawSpriteCanvas(tintCanvasOf(fr.canvas,fr.key,color),fr.key+"|tint",
+    e.x,e.y,df.flip,0,height,bob,alpha,false); }
+function drawPlayerOccludedMarker(){
+  const p=G.player; if(!p||p.dead)return;
+  const idCol=HERO_IDENTITY[p.charId]||"#00e5ff";
+  drawOccludedSilhouette(p,p.charId,playerAnimState(p),idCol,
+    HERO_HEIGHT,.55,-4);
+  const [bx,by]=w2s(p.x,p.y);
+  const pulse=.75+.25*Math.sin(G.time*5);
+  ctx.strokeStyle=idCol;ctx.globalAlpha=.75+.25*pulse;ctx.lineWidth=3.4;
+  ctx.beginPath();ctx.ellipse(bx,by+3,25,8.8,0,0,TAU);ctx.stroke();
+  ctx.lineWidth=3.6;ctx.beginPath();
+  for(let i=0;i<4;i++){ const a=G.time*1.4+i*Math.PI/2;
+    ctx.moveTo(bx+Math.cos(a)*25,by+3+Math.sin(a)*8.8);
+    ctx.lineTo(bx+Math.cos(a)*30,by+3+Math.sin(a)*10.6); }
+  ctx.stroke();ctx.globalAlpha=1;
+  const my=by-84+Math.sin(G.time*4)*2.4;
+  ctx.beginPath();ctx.moveTo(bx-10,my);ctx.lineTo(bx+10,my);
+  ctx.lineTo(bx,my+12);ctx.closePath();
+  ctx.fillStyle=idCol;ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.85)";ctx.lineWidth=1.6;ctx.stroke();
+  ctx.fillStyle="#ffffff";ctx.beginPath();
+  ctx.arc(bx,my+2.6,1.9,0,TAU);ctx.fill(); }
+function drawEnemyOccludedSilhouette(e){
+  const sprType=e.elite?"elite":e.type;
+  drawOccludedSilhouette(e,sprType,enemyAnimState(e),
+    ENEMY_MARK[e.type]||"#ff5252",
+    ENEMY_SPRITE_HEIGHTS[sprType]||56,e.elite?.42:.30,0); }
 function drawTelegraphs(){
   for(const t of G.telegraphs){
     if(t.kind==="webAim"||t.kind==="bite"){
@@ -11095,18 +11159,20 @@ function render(){
             :b.render==="muro"?3:2;
           drawables.push({layer:b._collapse?(layer===0?0:2):b.arenaBroken?0:layer,d:b._collapse?(b.sortD??(b.x+b.w+b.y+b.d)):b.arenaBroken?b.x+b.y:b.sortD??(b.x+b.w+b.y+b.d),f:()=>b._collapse?drawCollapsingBuilding(b):b.arenaBroken?drawRubble(b):b.tipo==="torre-praca"?drawPracaTower(b):drawBuilding(b)}); } } } }
   { const occDt=_buildingOcclusionLastT===null?1/60:
-      clamp(G.time-_buildingOcclusionLastT,0,.05);
+      clamp(G.time-_buildingOcclusionLastT,0,.25);
     _buildingOcclusionLastT=G.time;
     updateBuildingOcclusion(visibleBuildings,occDt); }
-  const entLayer=e=>entityBehindBuilding(e,visibleBuildings)?1:4;
+  const behindEnts=[];
+  const entLayer=(e,kind)=>{ const behind=entityBehindBuilding(e,visibleBuildings);
+    if(behind&&kind)behindEnts.push({e,kind}); return behind?1:4; };
   for(const pr of propsInView()){ if(G.arena&&G.arena.active&&Math.hypot(pr.x-G.arena.x,pr.y-G.arena.y)<G.arena.r)continue; drawables.push({layer:3,d:pr.x+pr.y,f:()=>drawProp(pr)}); }
-  for(const e of G.enemies)drawables.push({layer:entLayer(e),d:e.x+e.y,f:()=>drawEnemy(e)});
+  for(const e of G.enemies)drawables.push({layer:entLayer(e,"enemy"),d:e.x+e.y,f:()=>drawEnemy(e)});
   for(const e of G.hallucinations)drawables.push({layer:entLayer(e),d:e.x+e.y,f:()=>{
     ctx.globalAlpha=.45+.25*Math.sin(G.time*9+e.walk);
     drawEnemy(e); ctx.globalAlpha=1; }});
   if(G.boss&&!G.boss.dead)drawables.push({layer:entLayer(G.boss),d:G.boss.x+G.boss.y,f:()=>drawBoss(G.boss)});
   if(G.mamaDeath)drawables.push({layer:entLayer(G.mamaDeath),d:G.mamaDeath.x+G.mamaDeath.y,f:drawMamaDeath});
-  if(G.player&&(G.state!=="menu"))drawables.push({layer:entLayer(G.player),d:G.player.x+G.player.y+1,f:drawPlayer});
+  if(G.player&&(G.state!=="menu"))drawables.push({layer:entLayer(G.player,"player"),d:G.player.x+G.player.y+1,f:drawPlayer});
   for(const bd of barrierDrawables())drawables.push({layer:2,...bd});
   drawables.sort((a,b)=>(a.layer-b.layer)||(a.d-b.d));
   drawOutsideDim(); /* fog ATRAS da barreira/jogador: desenhado depois
@@ -11126,6 +11192,11 @@ function render(){
         ctx.closePath(); ctx.fill(); } }
     ctx.restore(); }
   for(const d of drawables)d.f();
+  /* quem esta atras de estrutura continua legivel por cima dela */
+  for(const {e,kind} of behindEnts){
+    if(kind==="player")drawPlayerOccludedMarker();
+    else if(!e.dead&&!e.isSpiderling&&!e.isDrone&&!e.isCopy)
+      drawEnemyOccludedSilhouette(e); }
   drawMamaDust();
   drawBarrierRipples();
   drawObjectiveMarkers();
@@ -12657,7 +12728,7 @@ playOpeningIntro();
 requestAnimationFrame(frame);
 
 /* API interna de teste (sem cheat visível p/ jogador) */
-window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPorto,setMap,buildMenuMaps,SCREEN_FILTERS,currentFilter,applyScreenFilter,setScreenFilter,postRealista,citySpriteScale,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,spawnBossTeste,BOSS_NUMBER_KEYS,gainXP,hurtPlayer,AudioSys,MEDIA,pointInBuilding,blockBuilding,blockBuildings,buildingsNear,CITY_PLAN,cityBlockType,roadClassV,roadClassH,lataoPerto,selectLatao,damageLatao,dropDoLatao,pegarDrop,bombaDoLatao,DROP_CHANCES,screenToWorld,crosswalkAt,stopArmsAt,streetMarkingPlan,markingStop,buildingSignature,drawDistrictGround,segmentBlocked,hasLineOfSight,losHit,resolveMoveTarget,propsInView,lampsInView,bueiroCount,steerAround,VIEW:{W,H,IX,IY,angleDeg:Math.atan2(IY,IX)*180/Math.PI,get zoom(){return ZOOM}},weaponParams,toggleNovaMode,nearestTarget,buildingAlpha,entityBehindBuilding,moveCollide,buildingOccluders,buildingOcclusionTarget,updateBuildingOcclusion,BUILDING_OCCLUDED_ALPHA,drawBuilding,mapAtlasReady:()=>mapAtlasReady,drawGround,drawLamp,drawProp,shotSettings,SHOT_DEFAULTS,setShotColor,setShotThick,setOptTab,resetOptionDefaults,drawShotPreview,PROJECTILE_MAPS,projectileSprite,drawProjectileSprite,drawEnemyDamageIndicator,
+window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPorto,setMap,buildMenuMaps,SCREEN_FILTERS,currentFilter,applyScreenFilter,setScreenFilter,postRealista,citySpriteScale,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,spawnBossTeste,BOSS_NUMBER_KEYS,gainXP,hurtPlayer,AudioSys,MEDIA,pointInBuilding,blockBuilding,blockBuildings,buildingsNear,CITY_PLAN,cityBlockType,roadClassV,roadClassH,lataoPerto,selectLatao,damageLatao,dropDoLatao,pegarDrop,bombaDoLatao,DROP_CHANCES,screenToWorld,crosswalkAt,stopArmsAt,streetMarkingPlan,markingStop,buildingSignature,drawDistrictGround,segmentBlocked,hasLineOfSight,losHit,resolveMoveTarget,propsInView,lampsInView,bueiroCount,steerAround,VIEW:{W,H,IX,IY,angleDeg:Math.atan2(IY,IX)*180/Math.PI,get zoom(){return ZOOM}},weaponParams,toggleNovaMode,nearestTarget,buildingAlpha,entityBehindBuilding,moveCollide,buildingOccluders,buildingOcclusionTarget,updateBuildingOcclusion,BUILDING_OCCLUDED_ALPHA,BUILDING_OCCLUDED_ALPHA_PLAYER,drawPlayerOccludedMarker,drawBuilding,mapAtlasReady:()=>mapAtlasReady,drawGround,drawLamp,drawProp,shotSettings,SHOT_DEFAULTS,setShotColor,setShotThick,setOptTab,resetOptionDefaults,drawShotPreview,PROJECTILE_MAPS,projectileSprite,drawProjectileSprite,drawEnemyDamageIndicator,
   SAVE,TALENTS,SHOP,SHOP_COSTS,talentList,talentCount,talentUnlocked,buyTalent,buyShop,shopSpent,resetShop,resetAccount,defaultSave,vexUnlocked,charLocked,VEX_LOCK_TXT,hasTalent,cheatMoney,
   persistSave,applyPermanent,addPsycho,gainDC,psychoStageOf,diffScale,buildTalents,buildShop,buildEvolucao,playerAnimState,atlasFrameIndex,vexPalmOffset,HERO_IDENTITY,get playerAtlasReady(){return playerAtlasReady},get enemyAtlasReady(){return enemyAtlasReady},enemyAnimState,drawEnemyFrame,SPR_META,SPR_COMP,composedCanvas,drawComposedFrame,bossAnimState,get enemyAtlas(){return enemyAtlas},
   STATUS_CHIPS,WEAPON_CHIPS,SYNERGIES,CHIP_FAMILY,SYNERGY_INFECT_CHANCE,synergyCount,synergyLevelOf,synergyInfo,applySynergyBonus,STAT_CAPS,clampPlayerStats,chipAvailable,RARITY,rollRarity,rollChipOffers,MUTATORS,rollMutator,tryDash,DASH_CFG,updateAcidPools,chipPoolEntries,openLevelUp,chipPreview,chipPsychoCost,effectiveStats,buildPauseBuild,updateChipBar,registerChip,
@@ -12674,6 +12745,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 vex-mao</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 leitura-atras</div>
 </body>
 </html>
