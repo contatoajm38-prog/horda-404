@@ -355,38 +355,21 @@
   #filterfx::before{content:"";position:absolute;inset:0;opacity:0;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
     mix-blend-mode:overlay}
-  body[data-filter="neon"] #game,body[data-filter="neon"] #menuTitleBg,
-  body[data-filter="neon"] #menuposter,body[data-filter="neon"] #menuvideo,
-  body[data-filter="neon"] #filterpreview{
-    filter:saturate(1.85) contrast(1.28) brightness(1.06)!important}
-  body[data-filter="neon"] #filterfx{opacity:1;mix-blend-mode:screen;
-    background:radial-gradient(ellipse at 50% 42%,transparent 48%,rgba(124,77,255,.20) 82%,rgba(0,229,255,.16) 100%)}
-  body[data-filter="filme"] #game,body[data-filter="filme"] #menuTitleBg,
-  body[data-filter="filme"] #menuposter,body[data-filter="filme"] #menuvideo,
-  body[data-filter="filme"] #filterpreview{
-    filter:saturate(.62) contrast(1.18) brightness(.90) sepia(.18)!important}
-  body[data-filter="filme"] #filterfx{opacity:1;
-    background:radial-gradient(ellipse at center,transparent 38%,rgba(0,0,0,.38) 72%,rgba(0,0,0,.78) 100%)}
-  body[data-filter="filme"] #filterfx::before{opacity:.20}
   body[data-filter="frio"] #game,body[data-filter="frio"] #menuTitleBg,
   body[data-filter="frio"] #menuposter,body[data-filter="frio"] #menuvideo,
   body[data-filter="frio"] #filterpreview{
     filter:saturate(1.12) contrast(1.12) brightness(.96) hue-rotate(-8deg)!important}
+  body[data-filter="realista"] #game,body[data-filter="realista"] #menuTitleBg,
+  body[data-filter="realista"] #menuposter,body[data-filter="realista"] #menuvideo,
+  body[data-filter="realista"] #filterpreview{
+    filter:contrast(1.13) saturate(1.16) brightness(1.02)!important}
+  body[data-filter="realista"] #filterfx{opacity:1;
+    background:radial-gradient(ellipse at center,transparent 58%,rgba(4,8,18,.30) 100%)}
+  body[data-filter="realista"] .filterpreviewbox::after{opacity:1;
+    background:radial-gradient(ellipse at center,transparent 58%,rgba(4,8,18,.30) 100%)}
   body[data-filter="frio"] #filterfx{opacity:1;
     background:linear-gradient(rgba(24,92,180,.16),rgba(8,36,96,.20)),
       radial-gradient(ellipse at center,transparent 52%,rgba(2,10,42,.55) 100%)}
-  body[data-filter="quente"] #game,body[data-filter="quente"] #menuTitleBg,
-  body[data-filter="quente"] #menuposter,body[data-filter="quente"] #menuvideo,
-  body[data-filter="quente"] #filterpreview{
-    filter:saturate(1.30) contrast(1.12) brightness(1.02) sepia(.34) hue-rotate(-8deg)!important}
-  body[data-filter="quente"] #filterfx{opacity:1;
-    background:linear-gradient(rgba(190,92,28,.13),rgba(96,42,12,.16)),
-      radial-gradient(ellipse at center,transparent 52%,rgba(42,16,4,.52) 100%)}
-  body[data-filter="pbneon"] #game,body[data-filter="pbneon"] #menuTitleBg,
-  body[data-filter="pbneon"] #menuposter,body[data-filter="pbneon"] #menuvideo,
-  body[data-filter="pbneon"] #filterpreview{filter:url(#fPbNeon)!important}
-  body[data-filter="pbneon"] #filterfx{opacity:1;mix-blend-mode:screen;
-    background:radial-gradient(ellipse at 50% 44%,transparent 55%,rgba(0,229,255,.10) 100%)}
   .filtergrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
   .filterbtn{pointer-events:auto;cursor:pointer;font-family:inherit;text-align:left;
     min-height:clamp(76px,11vh,104px);padding:13px 15px;color:#f2e9e4;
@@ -410,18 +393,9 @@
     background:#05060f;aspect-ratio:16/9}
   #filterpreview{display:block;width:100%;height:100%}
   .filterpreviewbox::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0}
-  body[data-filter="neon"] .filterpreviewbox::after{opacity:1;mix-blend-mode:screen;
-    background:radial-gradient(ellipse at 50% 42%,transparent 48%,rgba(124,77,255,.20) 82%,rgba(0,229,255,.16) 100%)}
-  body[data-filter="filme"] .filterpreviewbox::after{opacity:1;
-    background:radial-gradient(ellipse at center,transparent 38%,rgba(0,0,0,.38) 72%,rgba(0,0,0,.78) 100%)}
   body[data-filter="frio"] .filterpreviewbox::after{opacity:1;
     background:linear-gradient(rgba(24,92,180,.16),rgba(8,36,96,.20)),
       radial-gradient(ellipse at center,transparent 52%,rgba(2,10,42,.55) 100%)}
-  body[data-filter="quente"] .filterpreviewbox::after{opacity:1;
-    background:linear-gradient(rgba(190,92,28,.13),rgba(96,42,12,.16)),
-      radial-gradient(ellipse at center,transparent 52%,rgba(42,16,4,.52) 100%)}
-  body[data-filter="pbneon"] .filterpreviewbox::after{opacity:1;mix-blend-mode:screen;
-    background:radial-gradient(ellipse at 50% 44%,transparent 55%,rgba(0,229,255,.10) 100%)}
   @media (max-width:1100px){
     .optbody{grid-template-columns:57% 36%;gap:7%}
     .filtergrid{gap:9px;padding:10px}
@@ -2920,18 +2894,6 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
 <div id="wrap"><div id="stage">
   <canvas id="game" width="1216" height="684"></canvas>
   <div id="vig"></div><div id="filterfx"></div>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-    <filter id="fPbNeon" color-interpolation-filters="sRGB">
-      <feColorMatrix in="SourceGraphic" type="saturate" values="1.9" result="sat"/>
-      <feComponentTransfer in="sat" result="color">
-        <feFuncR type="linear" slope="0.82" intercept="-0.06"/>
-        <feFuncG type="linear" slope="0.82" intercept="-0.06"/>
-        <feFuncB type="linear" slope="0.82" intercept="-0.06"/>
-      </feComponentTransfer>
-      <feColorMatrix in="SourceGraphic" result="gray" values="0.276 0.540 0.104 0 0  0.276 0.540 0.104 0 0  0.276 0.540 0.104 0 0  0 0 0 1 0"/>
-      <feBlend in="color" in2="gray" mode="lighten"/>
-    </filter>
-  </defs></svg>
 
   <div id="hud" class="hidden">
     <div id="xpwrap"><div id="xpfill"></div></div>
@@ -3075,12 +3037,9 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
       <div class="optpane hidden" id="pane-filtro">
         <div class="optsec">FILTRO DA TELA</div>
         <div class="filtergrid" id="filtergrid">
-          <button class="filterbtn" data-filter="none"><span class="fname">SEM FILTRO</span><span class="fdesc">Visual original do jogo.</span><span class="fsw" style="background:linear-gradient(90deg,#26324d,#7df9ff,#ff5fb0)"></span></button>
-          <button class="filterbtn" data-filter="neon"><span class="fname">NEON CYBERPUNK</span><span class="fdesc">Cor e contraste fortes, brilho neon.</span><span class="fsw" style="background:linear-gradient(90deg,#00e5ff,#7c4dff,#ff007f,#ffe600)"></span></button>
-          <button class="filterbtn" data-filter="filme"><span class="fname">FILME ESCURO</span><span class="fdesc">Dessaturado, vinheta e grão de filme.</span><span class="fsw" style="background:linear-gradient(90deg,#050505,#4a423c,#9a8d82,#050505)"></span></button>
+          <button class="filterbtn" data-filter="realista"><span class="fname">REALISTA</span><span class="fdesc">Clarity, bloom só nas luzes neon e sombra de contato nas estruturas. O recomendado.</span><span class="fsw" style="background:linear-gradient(90deg,#1c2733,#7df9ff 55%,#ffb300)"></span></button>
           <button class="filterbtn" data-filter="frio"><span class="fname">FRIO NOTURNO</span><span class="fdesc">Azulado, clima de noite gelada.</span><span class="fsw" style="background:linear-gradient(90deg,#04122e,#1565c0,#7df9ff)"></span></button>
-          <button class="filterbtn" data-filter="quente"><span class="fname">QUENTE FERRUGEM</span><span class="fdesc">Tom quente de ferrugem, cara do porto.</span><span class="fsw" style="background:linear-gradient(90deg,#3a1606,#b85c1e,#ffb300)"></span></button>
-          <button class="filterbtn" data-filter="pbneon"><span class="fname">P&amp;B + NEON</span><span class="fdesc">Preto e branco com o neon aceso.</span><span class="fsw" style="background:linear-gradient(90deg,#111,#888,#eee 55%,#00e5ff 56%,#ff007f)"></span></button>
+          <button class="filterbtn" data-filter="none"><span class="fname">SEM FILTRO</span><span class="fdesc">Desliga o pós-processamento. Visual original do jogo.</span><span class="fsw" style="background:linear-gradient(90deg,#26324d,#7df9ff,#ff5fb0)"></span></button>
         </div>
       </div>
       <div class="optdesc">
@@ -4073,7 +4032,7 @@ function defaultSave(){ return {version:2,dc:0,carga:0,
   talents:{kai:{},nova:{},bucho:{},vex:{}},shop:{assinatura:0,projetil:0,cano:0,ciclo:0,carregador:0,dasharma:0},
   records:{bestPhase:0,bestTime:0,bestKills:0,runs:0,wins:0,bestWinTime:0},
   flags:{onboardingDone:false,firstBossDC:false,psychoStage2DC:false,
-    vexUnlocked:false,mapId:"cidade",filter:"none"}}; }
+    vexUnlocked:false,mapId:"cidade",filter:"realista"}}; }
 function validSave(o){ if(!o||typeof o!=="object")return null;
   const d=defaultSave(),num=(v,max)=>clamp(Math.floor(+v||0),0,max);
   d.dc=num(o.dc,1e9); d.carga=num(o.carga,1e6);
@@ -4089,7 +4048,7 @@ function validSave(o){ if(!o||typeof o!=="object")return null;
     psychoStage2DC:!!f.psychoStage2DC,
     vexUnlocked:!!f.vexUnlocked||d.records.wins>0,
     mapId:f.mapId==="porto"?"porto":"cidade",
-    filter:["neon","filme","frio","quente","pbneon"].includes(f.filter)?f.filter:"none"};
+    filter:["realista","frio","none"].includes(f.filter)?f.filter:"realista"};
   /* migração segura: save antigo de quem já jogou não recebe onboarding;
      quem já passou da fase 1 já matou boss (sem bônus retroativo) */
   if(o.flags===undefined&&d.records.runs>0)d.flags.onboardingDone=true;
@@ -4719,32 +4678,34 @@ function blockBuildings(bx,by){
     const moradia=["casa","casa-quintal","terrea","sobrado"]
       .includes(tipo);
     const frenteSul=tipo==="sobrado"||H2(61)<.65;
-    const lote=(dx,dy,ww,dd)=>mk("lote",dx,dy,ww,dd,22,
+    /* ALINHADO REGUA DO PORTO (2027-01-01): estrutura CENTRADA no
+       lote 140..460 e lote composto inteiro em volta — antes ela
+       nascia encostada no canto noroeste com a faixa so de um lado
+       e lia torta/desalinhada perto do porto. */
+    const lote=()=>mk("lote",140,140,320,320,22,
       {render:"lote",uso:USO_LOTE[tipo]||"quintal",semLOS:true,
-       semColisao:!moradia,flip:false,muroLado:"nenhum"});
+       semColisao:!moradia,flip:false,muroLado:"nenhum",
+       portao:frenteSul?"sul":"leste"});
+    lote();
+    const centrada=(ww,dd,flip,dy=0)=>mk(tipo,300-ww/2,300-dd/2+dy,
+      ww,dd,hReal(ww,dd,640),{flip});
     if(tipo==="sobrado"){
-      /* 2 unidades reais 242x160 (frente sul) + quintal lateral */
+      /* 2 unidades reais 242x160 centradas + quintal em volta */
       const hu=hReal(242,160,480);
-      mk(tipo,140,140,242,160,hu,{flip:true});
-      mk(tipo,140,300,242,160,hu+Math.round((H2(21)-.5)*12),
-        {flip:true});
-      lote(382,140,78,320);
+      mk(tipo,300-121,140,242,160,hu,{flip:true});
+      mk(tipo,300-121,300,242,160,hu,{flip:true});
     } else if(frenteSul){
       /* frente sul (flip): aspecto 1/asp sem deformar */
       let ww,dd;
       if(asp<1){ ww=320; dd=Math.round(320*asp); }
       else { dd=320; ww=Math.round(320/asp); }
-      mk(tipo,140,140,ww,dd,hReal(ww,dd,640),{flip:true});
-      if(dd<320)lote(140,140+dd,320,320-dd);
-      else lote(140+ww,140,320-ww,320);
+      centrada(ww,dd,true);
     } else {
       /* frente leste: aspecto original do modelo */
       let ww,dd;
       if(asp>1){ ww=320; dd=Math.round(320/asp); }
       else { dd=320; ww=Math.round(320*asp); }
-      mk(tipo,140,140,ww,dd,hReal(ww,dd,640),{flip:false});
-      if(dd<320)lote(140,140+dd,320,320-dd);
-      else lote(140+ww,140,320-ww,320);
+      centrada(ww,dd,false);
     }
     if(moradia){
       /* perimetro 140..460: fundo antes da casa, frente depois;
@@ -9720,7 +9681,11 @@ function buildingCanvas(b){
   const s=mapBuildingSprite(b);
   if(!s)return buildingCanvasProcedural(b);
   const [sx,sy,sw,sh,ax,ay,diamondW,bodyH]=s;
-  const kx=(b.w+b.d)*IX/diamondW, ky=((b.w+b.d)*IY+b.h)/bodyH;
+  /* ESCALA UNIFORME regua do porto (2027-01-01): antes kx!=ky
+     achatava o predio na vertical e a base nao ficava paralela a
+     calcada ("cidade sempre torta"). Altura visual sai da ancora. */
+  const kx=(b.w+b.d)*IX/diamondW, ky=kx;
+  b.h=Math.round(ay*kx-(b.w+b.d)/2*IY);
   const P=[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.d],[b.x,b.y+b.d]]
     .map(([a,bb])=>proj(a,bb));
   const cx=(P[0][0]+P[2][0])/2, cy=(P[0][1]+P[2][1])/2;
@@ -9736,34 +9701,12 @@ function buildingCanvas(b){
   const g=cv.getContext("2d");
   g.scale(SS,SS);
   g.imageSmoothingEnabled=true; g.imageSmoothingQuality="high";
-  /* alinhamento ao footprint real (2026-12-29: "terreno marcado +
-     casa construída fora"): o sprite tem aspecto quantizado
-     (0.55/0.8/1.25/1.8) e o lote é contínuo — desenha em duas
-     metades (face esquerda/direita) escaladas pra fração real
-     d/(w+d), então os cantos da base caem exatamente nos cantos
-     do footprint, sem sobra de um lado nem vazamento do outro. */
-  { const asp=b.tipo==="izakaya"?260/300
-      :b.tipo==="loja"?35.1/28.7:b.tipo==="galpao"?49.4/44.3
-      :b.tipo==="oficina"?34.5/29.8:b.tipo==="mercado"?48.3/36.8
-      :b.tipo==="torre-neon"?54.1/48
-      :b.tipo==="casa"?31.2/36.1:b.tipo==="casa-quintal"?39.5/44.5
-      :b.tipo==="sobrado"?23.2/35.1:b.tipo==="terrea"?34.9/31.4:
-      [0.55,0.8,1.25,1.8][Math.max(0,Math.min(3,
-        MAP_ASPECTOS.indexOf(MAP_ASPECTOS.reduce((best,a)=>
-          Math.abs(Math.log(a/(b.w/b.d)))<Math.abs(Math.log(best/(b.w/b.d)))
-          ?a:best,MAP_ASPECTOS[0]))))];
-    const fSrc=(1/Math.sqrt(asp))/(Math.sqrt(asp)+1/Math.sqrt(asp));
-    const fDst=b.flip?b.w/(b.w+b.d):b.d/(b.w+b.d);
-    const splitS=sx+sw*fSrc, splitD=dx+dw*fDst;
-    const drawHalf=(sx0,sw0,dx0,dw0)=>{
-      if(sw0<=0||dw0<=0)return;
-      g.drawImage(atlasImg,sx0,sy,sw0,sh,dx0-minX+1,dy-minY+1,dw0,dh); };
-    if(b.flip){ g.save(); g.translate(2*(cx-minX+1),0); g.scale(-1,1);
-      drawHalf(sx,splitS-sx,dx,splitD-dx);
-      drawHalf(splitS,sx+sw-splitS,splitD,dx+dw-splitD);
-      g.restore();
-    } else { drawHalf(sx,splitS-sx,dx,splitD-dx);
-      drawHalf(splitS,sx+sw-splitS,splitD,dx+dw-splitD); } }
+  /* sprite inteiro em escala uniforme, ancora no centro do
+     footprint: base paralela ao lote, igual a peca do porto */
+  if(b.flip){ g.save(); g.translate(2*(cx-minX+1),0); g.scale(-1,1);
+    g.drawImage(atlasImg,sx,sy,sw,sh,dx-minX+1,dy-minY+1,dw,dh);
+    g.restore(); }
+  else g.drawImage(atlasImg,sx,sy,sw,sh,dx-minX+1,dy-minY+1,dw,dh);
   /* cor por distrito + tint do predio (predios-bonitos): overlay
      tinge a parede sem apagar janela acesa; vizinho nunca repete
      o combo tipo+tint+espelho (anti-clone no blockBuildings) */
@@ -9835,6 +9778,9 @@ function buildingCanvas(b){
   b._cvOX=(minX-1)-P[3][0]; b._cvOY=(minY-1)-(P[0][1]-b.h);
   b._cv=cv; return cv;
 }
+function citySpriteScale(b){ const s=mapBuildingSprite(b);
+  if(!s)return null; const k=(b.w+b.d)*IX/s[6];
+  return {kx:k,ky:k,anchor:[s[4],s[5]]}; }
 function drawMapSprite(key,x,y,targetH){
   const s=MAP_META[key]; if(!s||!mapAtlasReady)return false;
   const [sx,sy]=w2s(x,y), k=targetH/s[5];
@@ -9966,25 +9912,17 @@ function loteCanvas(b){
     g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(c[0],c[1]); g.stroke(); }
   /* caminho do portaozinho ate a fachada (quintal residencial) */
   if(b.uso==="quintal"){
-    const relX=b.x-b.bx*BLOCK, relY=b.y-b.by*BLOCK;
+    /* lote inteiro: caminho do portaozinho ate a fachada centrada */
     g.fillStyle="#4a4438";
-    if(relY>140){ /* faixa sul: caminho vertical no centro */
-      poly([pt(b.x+b.w/2-19,b.y),pt(b.x+b.w/2+19,b.y),
-        pt(b.x+b.w/2+19,b.y+b.d),pt(b.x+b.w/2-19,b.y+b.d)],"#4a4438");
-    } else if(b.w<110){ /* quintal lateral do sobrado: caminho
-        vertical ate o portao na borda sul */
-      poly([pt(b.x+b.w/2-17,b.y),pt(b.x+b.w/2+17,b.y),
-        pt(b.x+b.w/2+17,b.y+b.d),pt(b.x+b.w/2-17,b.y+b.d)],"#4a4438");
-    } else { /* faixa leste: caminho horizontal no centro */
-      poly([pt(b.x,b.y+b.d/2-19),pt(b.x+b.w,b.y+b.d/2-19),
-        pt(b.x+b.w,b.y+b.d/2+19),pt(b.x,b.y+b.d/2+19)],"#4a4438");
-    }
+    const sul=b.portao!=="leste";
+    if(sul)poly([pt(b.x+b.w/2-19,b.y+b.d/2),pt(b.x+b.w/2+19,b.y+b.d/2),
+      pt(b.x+b.w/2+19,b.y+b.d),pt(b.x+b.w/2-19,b.y+b.d)],"#4a4438");
+    else poly([pt(b.x+b.w/2,b.y+b.d/2-19),pt(b.x+b.w,b.y+b.d/2-19),
+      pt(b.x+b.w,b.y+b.d/2+19),pt(b.x+b.w/2,b.y+b.d/2+19)],"#4a4438");
     g.strokeStyle="rgba(0,0,0,.25)"; g.lineWidth=1;
-    for(let t=32;t<Math.max(b.w,b.d);t+=32){
-      const a=relY>140||b.w<110?pt(b.x+b.w/2-19,b.y+t)
-        :pt(b.x+t,b.y+b.d/2-19);
-      const c=relY>140||b.w<110?pt(b.x+b.w/2+19,b.y+t)
-        :pt(b.x+t,b.y+b.d/2+19);
+    for(let t=32;t<160;t+=32){
+      const a=sul?pt(b.x+b.w/2-19,b.y+b.d/2+t):pt(b.x+b.w/2+t,b.y+b.d/2-19);
+      const c=sul?pt(b.x+b.w/2+19,b.y+b.d/2+t):pt(b.x+b.w/2+t,b.y+b.d/2+19);
       g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(c[0],c[1]);
       g.stroke(); } }
   /* plantas nos cantos do quintal/jardim */
@@ -10982,6 +10920,25 @@ function drawEnemyDamageIndicator(e,height,bob=0,isBoss=false){
   }
   ctx.restore();
 }
+/* pos realista: bloom neon em 1/4 de resolucao (limiar de brilho
+   p/ so a luz acender; o upscale suavizado faz o blur) + clarity
+   via CSS no canvas (GPU) + AO de contato no render — leve */
+let _postCv=null;
+function applyPostRealista(){
+  const dw=canvas.width,dh=canvas.height; if(!dw||!dh)return;
+  if(!_postCv)_postCv=document.createElement("canvas");
+  const hw=Math.max(2,dw>>2),hh=Math.max(2,dh>>2);
+  if(_postCv.width!==hw||_postCv.height!==hh){
+    _postCv.width=hw; _postCv.height=hh; }
+  const g=_postCv.getContext("2d");
+  g.setTransform(1,0,0,1,0,0); g.filter="none";
+  g.drawImage(canvas,0,0,hw,hh);
+  ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+  ctx.globalCompositeOperation="screen"; ctx.globalAlpha=.30;
+  ctx.filter="brightness(.72) contrast(1.9) saturate(2.1)";
+  ctx.drawImage(_postCv,0,0,dw,dh);
+  ctx.restore(); }
 function render(){
   ctx.setTransform(RENDER_SCALE,0,0,RENDER_SCALE,0,0); /* canvas na resolução real, visão lógica 608x342 */
   ctx.fillStyle="#141a1e";ctx.fillRect(0,0,W,H);
@@ -11050,6 +11007,20 @@ function render(){
   drawables.sort((a,b)=>(a.layer-b.layer)||(a.d-b.d));
   drawOutsideDim(); /* fog ATRAS da barreira/jogador: desenhado depois
      ele cobria a parede do domo na esquina (cunha escura do print) */
+  if(postRealista()){ /* AO de contato: sombra do footprint assentando
+       a estrutura no chao (filtro realista, Alisson 2027-01-01) */
+    ctx.save(); ctx.fillStyle="rgba(2,5,10,.26)";
+    for(const b of visibleBuildings){
+      if(b.render==="lote"||b.render==="muro"||b.render==="prop"
+         ||b.arenaBroken)continue;
+      for(const [ox,oy,al] of [[10,13,.16],[5,7,.20],[0,0,.22]]){
+        ctx.fillStyle=`rgba(2,5,10,${al})`;
+        const P=[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.d],[b.x,b.y+b.d]]
+          .map(([a,bb])=>{ const q=w2s(a,bb); return [q[0]+ox,q[1]+oy]; });
+        ctx.beginPath(); ctx.moveTo(P[0][0],P[0][1]);
+        for(let i=1;i<4;i++)ctx.lineTo(P[i][0],P[i][1]);
+        ctx.closePath(); ctx.fill(); } }
+    ctx.restore(); }
   for(const d of drawables)d.f();
   drawMamaDust();
   drawBarrierRipples();
@@ -11144,6 +11115,7 @@ function render(){
     ctx.fillStyle=f.color;ctx.fillText(f.txt,sx,fy); }
   ctx.globalAlpha=1;
   ctx.restore();
+  if(postRealista())applyPostRealista();
   /* diorama pintado: luz quente unica no canvas (nao e filtro CSS;
      os filtros do menu continuam por cima disto) */
   { const lg=ctx.createLinearGradient(0,0,W*.85,H);
@@ -11360,16 +11332,14 @@ function updateFx(dt){
 
 /* ===== filtros de tela: escolha salva, troca na hora ===== */
 const SCREEN_FILTERS={
-  none:["SEM FILTRO","Visual original do jogo, sem nenhum filtro por cima."],
-  neon:["NEON CYBERPUNK","Saturação e contraste fortes com brilho neon. O visual mais cyberpunk dos seis."],
-  filme:["FILME ESCURO","Cor dessaturada, vinheta forte e grão de filme. Clima de cinema escuro."],
+  realista:["REALISTA","Clarity (contraste local), bloom só nas luzes neon e sombra de contato assentando as estruturas no chão. O filtro recomendado."],
   frio:["FRIO NOTURNO","Tom azulado de noite gelada, com vinheta leve nas bordas."],
-  quente:["QUENTE FERRUGEM","Tom quente de ferrugem e poeira — combina com o porto industrial."],
-  pbneon:["P&B + NEON","O mundo em preto e branco e só o neon continua aceso."]};
+  none:["SEM FILTRO","Desliga o pós-processamento. Visual original do jogo."]};
 function currentFilter(){ const f=SAVE.flags&&SAVE.flags.filter;
-  return SCREEN_FILTERS[f]?f:"none"; }
+  return SCREEN_FILTERS[f]?f:"realista"; }
+function postRealista(){ return currentFilter()==="realista"; }
 function applyScreenFilter(id,persist){
-  if(!SCREEN_FILTERS[id])id="none";
+  if(!SCREEN_FILTERS[id])id="realista";
   document.body.dataset.filter=id;
   if(SAVE.flags)SAVE.flags.filter=id;
   for(const b of document.querySelectorAll(".filterbtn"))
@@ -11505,7 +11475,7 @@ function resetOptionDefaults(){
   saveShotSettings();
   AudioSys.setMuted(false);
   AudioSys.setVolumes({music:.2,sfx:.5,voice:.2});
-  applyScreenFilter("none",true);
+  applyScreenFilter("realista",true);
   syncOptionsUI(); }
 function pickerDrag(el,fn){ let down=false;
   const pos=e=>{ const r=el.getBoundingClientRect();
@@ -12577,7 +12547,7 @@ playOpeningIntro();
 requestAnimationFrame(frame);
 
 /* API interna de teste (sem cheat visível p/ jogador) */
-window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPorto,setMap,buildMenuMaps,SCREEN_FILTERS,currentFilter,applyScreenFilter,setScreenFilter,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,spawnBossTeste,BOSS_NUMBER_KEYS,gainXP,hurtPlayer,AudioSys,MEDIA,pointInBuilding,blockBuilding,blockBuildings,buildingsNear,CITY_PLAN,cityBlockType,roadClassV,roadClassH,lataoPerto,selectLatao,damageLatao,dropDoLatao,pegarDrop,bombaDoLatao,DROP_CHANCES,screenToWorld,crosswalkAt,stopArmsAt,buildingSignature,drawDistrictGround,segmentBlocked,hasLineOfSight,losHit,resolveMoveTarget,propsInView,lampsInView,bueiroCount,steerAround,VIEW:{W,H,IX,IY,angleDeg:Math.atan2(IY,IX)*180/Math.PI,get zoom(){return ZOOM}},weaponParams,toggleNovaMode,nearestTarget,buildingAlpha,entityBehindBuilding,moveCollide,buildingOccluders,buildingOcclusionTarget,updateBuildingOcclusion,BUILDING_OCCLUDED_ALPHA,drawBuilding,mapAtlasReady:()=>mapAtlasReady,drawGround,drawLamp,drawProp,shotSettings,SHOT_DEFAULTS,setShotColor,setShotThick,setOptTab,resetOptionDefaults,drawShotPreview,PROJECTILE_MAPS,projectileSprite,drawProjectileSprite,drawEnemyDamageIndicator,
+window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPorto,setMap,buildMenuMaps,SCREEN_FILTERS,currentFilter,applyScreenFilter,setScreenFilter,postRealista,citySpriteScale,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,spawnBossTeste,BOSS_NUMBER_KEYS,gainXP,hurtPlayer,AudioSys,MEDIA,pointInBuilding,blockBuilding,blockBuildings,buildingsNear,CITY_PLAN,cityBlockType,roadClassV,roadClassH,lataoPerto,selectLatao,damageLatao,dropDoLatao,pegarDrop,bombaDoLatao,DROP_CHANCES,screenToWorld,crosswalkAt,stopArmsAt,buildingSignature,drawDistrictGround,segmentBlocked,hasLineOfSight,losHit,resolveMoveTarget,propsInView,lampsInView,bueiroCount,steerAround,VIEW:{W,H,IX,IY,angleDeg:Math.atan2(IY,IX)*180/Math.PI,get zoom(){return ZOOM}},weaponParams,toggleNovaMode,nearestTarget,buildingAlpha,entityBehindBuilding,moveCollide,buildingOccluders,buildingOcclusionTarget,updateBuildingOcclusion,BUILDING_OCCLUDED_ALPHA,drawBuilding,mapAtlasReady:()=>mapAtlasReady,drawGround,drawLamp,drawProp,shotSettings,SHOT_DEFAULTS,setShotColor,setShotThick,setOptTab,resetOptionDefaults,drawShotPreview,PROJECTILE_MAPS,projectileSprite,drawProjectileSprite,drawEnemyDamageIndicator,
   SAVE,TALENTS,SHOP,SHOP_COSTS,talentList,talentCount,talentUnlocked,buyTalent,buyShop,shopSpent,resetShop,resetAccount,defaultSave,vexUnlocked,charLocked,VEX_LOCK_TXT,hasTalent,cheatMoney,
   persistSave,applyPermanent,addPsycho,gainDC,psychoStageOf,diffScale,buildTalents,buildShop,buildEvolucao,playerAnimState,atlasFrameIndex,get playerAtlasReady(){return playerAtlasReady},get enemyAtlasReady(){return enemyAtlasReady},enemyAnimState,drawEnemyFrame,SPR_META,SPR_COMP,composedCanvas,drawComposedFrame,bossAnimState,get enemyAtlas(){return enemyAtlas},
   STATUS_CHIPS,WEAPON_CHIPS,SYNERGIES,CHIP_FAMILY,SYNERGY_INFECT_CHANCE,synergyCount,synergyLevelOf,synergyInfo,applySynergyBonus,STAT_CAPS,clampPlayerStats,chipAvailable,RARITY,rollRarity,rollChipOffers,MUTATORS,rollMutator,tryDash,DASH_CFG,updateAcidPools,chipPoolEntries,openLevelUp,chipPreview,chipPsychoCost,effectiveStats,buildPauseBuild,updateChipBar,registerChip,
@@ -12594,6 +12564,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 diorama</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 cidade-alinhada</div>
 </body>
 </html>
