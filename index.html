@@ -4448,7 +4448,7 @@ function portBlockBuildings(bx,by,distrito,mk,H2,arr){
       cor:PORT_CORES[Math.floor(H2(700+arr.length*17)*6)]}); };
   /* marcos no mar alem da cerca (so visual, sem colisao): navio
      atracado ao sul e farol na diagonal sudeste */
-  if(bx===3&&by===-5)peca("navio",-250,250,.95,
+  if(bx===3&&by===-5)peca("navio",380,110,.85,
     {semColisao:true,semLOS:true,portGround:true});
   /* navio FORA do mapa (Alisson 2027-01-01): atracado na agua ao
      lado da estrada do portao de entrada (norte), todo alem da
@@ -5022,115 +5022,205 @@ function drawBarrierCorner(cx,cy){
    portoes fechados com corrente/cadeado nas duas avenidas, como
    area privada. Cidade segue com domo hexagonal. */
 function drawPortFenceSegment(x1,y1,x2,y2,gate){
-  /* Cerca do octogono refeita (Alisson 2027-01-01: "isso aq tbm n
-     ta bom"): grade solida legivel no padrao do jogo — base de
-     concreto no chao, mourao grosso com cap, barras verticais,
-     trilhos e arame farpado. SEM folha translucida de losangos e
-     sem alargamento fantasma nas diagonais. */
+  /* Cerca do porto no angulo do jogo (Alisson 2027-01-01: "essa
+     cerca ta estranho nesse angulo de visao"): procedural em TODA
+     a volta, idioma isometrico das estruturas — base de concreto
+     com topo no chao, tela de alambrado densa seguindo a
+     inclinacao do trecho, mourao com profundidade e altura 68
+     (heroi 76; antes sprite de frente com 161px, 2x o heroi). */
   const [ax,ay]=w2s(x1,y1),[bx,by]=w2s(x2,y2);
-  if(!inViewRaw((ax+bx)/2,(ay+by)/2,640))return;
-  const H=gate?130:112;
-  const steel="#525d63",steelHi="#97a5ab",dark="#2e3438",rust="#7d4f33";
-  const lenW=Math.hypot(x2-x1,y2-y1);
+  if(!inViewRaw((ax+bx)/2,(ay+by)/2,700))return;
+  const H=68, lenW=Math.hypot(x2-x1,y2-y1);
   const at=t=>[ax+(bx-ax)*t,ay+(by-ay)*t];
+  const nx=-(y2-y1)/lenW, ny=(x2-x1)/lenW; /* normal no mundo */
   ctx.save();ctx.lineCap="round";
-  /* base de concreto: faixa no chao seguindo a cerca (mundo) */
-  { const nx=-(y2-y1)/lenW,ny=(x2-x1)/lenW,w2=17;
-    const c=[[x1+nx*w2,y1+ny*w2],[x2+nx*w2,y2+ny*w2],
-             [x2-nx*w2,y2-ny*w2],[x1-nx*w2,y1-ny*w2]]
+  /* sombra curta e suave do lado de dentro (faixa, nao bolinha) */
+  { const c=[[x1,y1],[x2,y2],[x2+nx*26,y2+ny*26],[x1+nx*26,y1+ny*26]]
       .map(([px,py])=>w2s(px,py));
     ctx.beginPath();ctx.moveTo(c[0][0],c[0][1]);
     for(let i=1;i<4;i++)ctx.lineTo(c[i][0],c[i][1]);
-    ctx.closePath();
-    ctx.fillStyle="#3a3d3a";ctx.fill();
-    ctx.strokeStyle="rgba(0,0,0,.45)";ctx.lineWidth=2;ctx.stroke();
-    /* junta da base a cada mourao */
+    ctx.closePath();ctx.fillStyle="rgba(0,0,0,.12)";ctx.fill(); }
+  /* base de concreto: topo claro + frente, seguindo o trecho */
+  { const w2=14;
+    const topo=[[x1+nx*w2,y1+ny*w2],[x2+nx*w2,y2+ny*w2],
+                [x2-nx*w2,y2-ny*w2],[x1-nx*w2,y1-ny*w2]]
+      .map(([px,py])=>w2s(px,py));
+    ctx.beginPath();ctx.moveTo(topo[0][0],topo[0][1]+7);
+    ctx.lineTo(topo[1][0],topo[1][1]+7);ctx.lineTo(topo[1][0],topo[1][1]);
+    ctx.lineTo(topo[0][0],topo[0][1]);ctx.closePath();
+    ctx.fillStyle="#33363a";ctx.fill();
+    ctx.beginPath();ctx.moveTo(topo[0][0],topo[0][1]);
+    for(let i=1;i<4;i++)ctx.lineTo(topo[i][0],topo[i][1]);
+    ctx.closePath();ctx.fillStyle="#565b60";ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=1.6;ctx.stroke();
     ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=2;
-    const nj=Math.max(1,Math.round(lenW/150));
-    ctx.beginPath();
+    const nj=Math.max(1,Math.round(lenW/150));ctx.beginPath();
     for(let i=1;i<nj;i++){ const t=i/nj;
       const [px,py]=w2s(x1+(x2-x1)*t+nx*w2,y1+(y2-y1)*t+ny*w2);
       const [qx,qy]=w2s(x1+(x2-x1)*t-nx*w2,y1+(y2-y1)*t-ny*w2);
       ctx.moveTo(px,py);ctx.lineTo(qx,qy); }
     ctx.stroke(); }
-  /* sombra curta no chao, do lado de dentro */
-  ctx.strokeStyle="rgba(0,0,0,.34)";ctx.lineWidth=9;
-  ctx.beginPath();ctx.moveTo(ax,ay+4);ctx.lineTo(bx,by+4);ctx.stroke();
-  /* barras verticais da grade (solidas, espaçadas como grade real) */
-  const nb=Math.max(2,Math.round(lenW/38));
-  ctx.strokeStyle="rgba(140,155,162,.92)";ctx.lineWidth=2.6;
+  /* tela de alambrado: losango fino clipado no painel do trecho */
+  ctx.save();
+  ctx.beginPath();ctx.moveTo(ax,ay-4);ctx.lineTo(bx,by-4);
+  ctx.lineTo(bx,by-H);ctx.lineTo(ax,ay-H);ctx.closePath();ctx.clip();
+  ctx.fillStyle="rgba(140,160,170,.10)";ctx.fillRect(
+    Math.min(ax,bx)-4,Math.min(ay,by)-H-4,
+    Math.abs(bx-ax)+8,Math.abs(by-ay)+H+8);
+  const segLen=Math.hypot(bx-ax,by-ay), passo=9;
+  ctx.strokeStyle="rgba(175,192,200,.72)";ctx.lineWidth=1.15;
   ctx.beginPath();
-  for(let i=0;i<=nb;i++){ const [px,py]=at(i/nb);
-    ctx.moveTo(px,py-6);ctx.lineTo(px,py-H+5); }
-  ctx.stroke();
-  /* trilhos horizontais: topo, meio e base */
-  for(const [f,lw] of [[1,4.4],[.56,3.2],[.07,3.6]]){
-    ctx.strokeStyle=steel;ctx.lineWidth=lw;
+  for(let d=-H;d<segLen+H;d+=passo){
+    const [px,py]=at(d/Math.max(1,segLen));
+    ctx.moveTo(px,py-2);ctx.lineTo(px+H*.62,py-H);
+    ctx.moveTo(px,py-2);ctx.lineTo(px-H*.62,py-H); }
+  ctx.stroke();ctx.restore();
+  /* trilhos: topo forte com luz, meio e base */
+  for(const [f,lw] of [[1,4.6],[.55,2.6],[.08,3.4]]){
+    ctx.strokeStyle="#4b545b";ctx.lineWidth=lw;
     ctx.beginPath();ctx.moveTo(ax,ay-H*f);ctx.lineTo(bx,by-H*f);ctx.stroke();
-    ctx.strokeStyle="rgba(200,214,220,.35)";ctx.lineWidth=1.2;
-    ctx.beginPath();ctx.moveTo(ax,ay-H*f-1.6);
-    ctx.lineTo(bx,by-H*f-1.6);ctx.stroke(); }
-  /* mourões grossos com cap e pe de concreto */
-  const np=Math.max(1,Math.round(lenW/150));
-  for(let i=0;i<=np;i++){ const [px,py]=at(i/np);
-    ctx.fillStyle="#43464a";
-    ctx.beginPath();ctx.ellipse(px,py+2,10,5,0,0,TAU);ctx.fill();
-    ctx.strokeStyle=dark;ctx.lineWidth=8.5;
-    ctx.beginPath();ctx.moveTo(px,py+2);ctx.lineTo(px,py-H-8);ctx.stroke();
-    ctx.strokeStyle=steel;ctx.lineWidth=5.6;
-    ctx.beginPath();ctx.moveTo(px,py+2);ctx.lineTo(px,py-H-8);ctx.stroke();
-    ctx.strokeStyle=steelHi;ctx.lineWidth=1.8;
-    ctx.beginPath();ctx.moveTo(px-1.8,py);ctx.lineTo(px-1.8,py-H-7);
-    ctx.stroke();
-    ctx.fillStyle="#394148";ctx.fillRect(px-6,py-H-14,12,6);
-    ctx.fillStyle="rgba(125,79,51,.55)";
-    ctx.fillRect(px-2.6,py-H*.42,5.2,H*.3); }
-  /* arame farpado: 2 fios com farpas pequenas */
-  for(const off of [9,18]){
-    ctx.strokeStyle="rgba(165,155,142,.8)";ctx.lineWidth=1.5;
-    ctx.beginPath();ctx.moveTo(ax,ay-H-off);ctx.lineTo(bx,by-H-off);
-    ctx.stroke();
-    ctx.strokeStyle=rust;ctx.lineWidth=1.3;
-    const n=Math.floor(Math.hypot(bx-ax,by-ay)/30);
+    ctx.strokeStyle="rgba(205,220,228,.4)";ctx.lineWidth=1.3;
+    ctx.beginPath();ctx.moveTo(ax,ay-H*f-1.8);
+    ctx.lineTo(bx,by-H*f-1.8);ctx.stroke(); }
+  /* mourões com profundidade: frente + lado + cap em losango */
+  const np=Math.max(1,Math.round(lenW/170));
+  for(let i=0;i<=np;i++){ const t=i/np;
+    const wx=x1+(x2-x1)*t, wy=y1+(y2-y1)*t;
+    const [px,py]=w2s(wx,wy);
+    const [qx,qy]=w2s(wx+nx*13,wy+ny*13); /* lado de dentro */
+    ctx.fillStyle="#394047";
+    ctx.beginPath();ctx.moveTo(px,py+3);ctx.lineTo(qx,qy+3);
+    ctx.lineTo(qx,qy-H-6);ctx.lineTo(px,py-H-6);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="#59636b";ctx.lineWidth=6.4;
+    ctx.beginPath();ctx.moveTo(px,py+3);ctx.lineTo(px,py-H-6);ctx.stroke();
+    ctx.strokeStyle="rgba(210,224,232,.55)";ctx.lineWidth=1.7;
+    ctx.beginPath();ctx.moveTo(px-2,py);ctx.lineTo(px-2,py-H-5);ctx.stroke();
+    ctx.fillStyle="#2f363d";
+    ctx.beginPath();ctx.moveTo(px-7,py-H-6);ctx.lineTo(qx,py-H-10);
+    ctx.lineTo(px+7,py-H-6);ctx.lineTo(px,py-H-2);ctx.closePath();ctx.fill();
+    ctx.fillStyle="rgba(125,79,51,.4)";
+    ctx.fillRect(px-2.4,py-H*.4,4.8,H*.26); }
+  /* arame farpado discreto: 1 fio, farpa pequena e apagada */
+  ctx.strokeStyle="rgba(150,142,130,.75)";ctx.lineWidth=1.3;
+  ctx.beginPath();ctx.moveTo(ax,ay-H-11);ctx.lineTo(bx,by-H-11);ctx.stroke();
+  ctx.strokeStyle="rgba(110,80,58,.8)";ctx.lineWidth=1.1;
+  const nf=Math.floor(segLen/34);ctx.beginPath();
+  for(let i=1;i<nf;i++){ const [px,py0]=at(i/nf),py=py0-H-11;
+    ctx.moveTo(px-2.6,py-2.6);ctx.lineTo(px+2.6,py+2.6);
+    ctx.moveTo(px+2.6,py-2.6);ctx.lineTo(px-2.6,py+2.6); }
+  ctx.stroke();
+  ctx.restore();
+}
+function drawPortGate(){
+  /* Portao unico do porto (Alisson 2027-01-01 "isso aq ta meio?"):
+     pilares de concreto isometricos, folha dupla de grade
+     FECHADA com corrente e cadeado, estrada visivel depois.
+     Sem sprite gigante, sem preto atras. */
+  const g=PORT_OCT.gate, meia=300, H=66;
+  const [ax,ay]=w2s(g.x-meia,g.y),[bx,by]=w2s(g.x+meia,g.y);
+  const [cx,cy]=w2s(g.x,g.y);
+  if(!inViewRaw(cx,cy,760))return;
+  ctx.save();ctx.lineCap="round";
+  /* soleira de concreto ligando a estrada ao patio */
+  isoPoly(g.x-meia-40,g.y-52,(meia+40)*2,104,"#454a50",null);
+  isoPoly(g.x-meia-40,g.y-52,(meia+40)*2,104,null,
+    "rgba(0,0,0,.4)",0,2);
+  for(let x=g.x-meia;x<=g.x+meia;x+=150)
+    linhaMundo(x,g.y-52,x,g.y+52,"rgba(8,10,12,.4)",2.4);
+  /* folhas: grade de barras com quadro, fechadas no centro */
+  for(const [x0,x1] of [[ax,cx],[cx,bx]]){
+    const y0=x0===ax?ay:cy, y1=x0===ax?cy:by;
+    ctx.save();
+    ctx.beginPath();ctx.moveTo(x0,y0-4);ctx.lineTo(x1,y1-4);
+    ctx.lineTo(x1,y1-H);ctx.lineTo(x0,y0-H);ctx.closePath();ctx.clip();
+    ctx.fillStyle="rgba(120,140,152,.13)";ctx.fillRect(
+      Math.min(x0,x1)-4,Math.min(y0,y1)-H-4,
+      Math.abs(x1-x0)+8,Math.abs(y1-y0)+H+8);
+    ctx.strokeStyle="rgba(165,182,192,.68)";ctx.lineWidth=2.2;
     ctx.beginPath();
-    for(let i=1;i<n;i++){ const [px,py0]=at(i/n),py=py0-H-off;
-      ctx.moveTo(px-3.4,py-3.4);ctx.lineTo(px+3.4,py+3.4);
-      ctx.moveTo(px+3.4,py-3.4);ctx.lineTo(px-3.4,py+3.4); }
+    const nb=13;
+    for(let i=1;i<nb;i++){ const t=i/nb;
+      const px=x0+(x1-x0)*t, py=y0+(y1-y0)*t;
+      ctx.moveTo(px,py-4);ctx.lineTo(px,py-H); }
+    ctx.stroke();ctx.restore();
+    for(const f of [1,.52,.07]){
+      ctx.strokeStyle="#454f57";ctx.lineWidth=f===1?5.4:3.6;
+      ctx.beginPath();ctx.moveTo(x0,y0-H*f);ctx.lineTo(x1,y1-H*f);
+      ctx.stroke();
+      ctx.strokeStyle="rgba(210,224,232,.4)";ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.moveTo(x0,y0-H*f-2);ctx.lineTo(x1,y1-H*f-2);
+      ctx.stroke(); }
+    /* diagonal de reforco da folha */
+    ctx.strokeStyle="rgba(90,102,110,.9)";ctx.lineWidth=3.4;
+    ctx.beginPath();
+    if(x0===ax){ ctx.moveTo(x0,y0-H+4);ctx.lineTo(x1,y1-8); }
+    else { ctx.moveTo(x1,y1-H+4);ctx.lineTo(x0,y0-8); }
     ctx.stroke(); }
+  /* montante central + corrente + cadeado */
+  ctx.strokeStyle="#394047";ctx.lineWidth=8;
+  ctx.beginPath();ctx.moveTo(cx,cy+2);ctx.lineTo(cx,cy-H-4);ctx.stroke();
+  ctx.strokeStyle="#6b767f";ctx.lineWidth=4.6;
+  ctx.beginPath();ctx.moveTo(cx,cy+2);ctx.lineTo(cx,cy-H-4);ctx.stroke();
+  ctx.strokeStyle="rgba(190,200,208,.9)";ctx.lineWidth=2.6;
+  ctx.setLineDash([5,4]);ctx.beginPath();
+  ctx.moveTo(cx-34,cy-H*.62-12);ctx.quadraticCurveTo(cx,cy-H*.62+8,
+    cx+34,cy-H*.62+22);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#c9a227";ctx.fillRect(cx-7,cy-H*.62-2,14,16);
+  ctx.fillStyle="#8a6d14";ctx.fillRect(cx-7,cy-H*.62+9,14,5);
+  ctx.strokeStyle="#e8e2d2";ctx.lineWidth=2.6;ctx.beginPath();
+  ctx.arc(cx,cy-H*.62-4,6,Math.PI,0);ctx.stroke();
+  /* pilares isometricos com cap e faixa de perigo na base */
+  for(const px0 of [g.x-meia-34,g.x+meia+34]){
+    const [px,py]=w2s(px0,g.y);
+    const [qx,qy]=w2s(px0,g.y+44),[rx,ry]=w2s(px0+44,g.y+44);
+    const [sx2,sy2]=w2s(px0+44,g.y);
+    const PH=92;
+    ctx.fillStyle="#6e675c";
+    ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(qx,qy);
+    ctx.lineTo(qx,qy-PH);ctx.lineTo(px,py-PH);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#8b8478";
+    ctx.beginPath();ctx.moveTo(qx,qy);ctx.lineTo(rx,ry);
+    ctx.lineTo(rx,ry-PH);ctx.lineTo(qx,qy-PH);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#a49b8c";
+    ctx.beginPath();ctx.moveTo(px,py-PH);ctx.lineTo(sx2,sy2-PH);
+    ctx.lineTo(rx,ry-PH);ctx.lineTo(qx,qy-PH);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=1.6;ctx.stroke();
+    for(let i=0;i<4;i++){ /* faixa de perigo gasta na base */
+      const t=i/4;
+      ctx.strokeStyle=i%2?"rgba(20,20,22,.75)":"rgba(216,172,30,.8)";
+      ctx.lineWidth=5;ctx.beginPath();
+      ctx.moveTo(qx+(rx-qx)*t,qy+(ry-qy)*t-3);
+      ctx.lineTo(qx+(rx-qx)*(t+.25),qy+(ry-qy)*(t+.25)-13);
+      ctx.stroke(); }
+    ctx.fillStyle="rgba(60,52,44,.5)";
+    ctx.fillRect(qx+4,qy-PH+16,5,34); }
   ctx.restore();
 }
 function portFenceDrawables(){
-  /* cerca em TODA a volta do octogono com as pecas 17-21: lados
-     retos com alambrado/muro repetidos, diagonais com a cerca
-     procedural no mesmo idioma, UM portao so (principal, norte,
-     fechado). Sem portao de servico. */
+  /* cerca procedural em TODA a volta do octogono (sem sprite de
+     frente), UM portao so no norte, fechado, estrada depois. */
   const q=QUARANTINE,o=PORT_OCT,out=[];
-  const spr=(key,wx,wy,scale,flip)=>out.push({d:wx+wy+2,
-    f:()=>drawPortoSprite(key,wx,wy,scale,flip)});
-  const modulo=(cx,cy,flip,i)=>{
-    if(i%4===3)spr("muro-grade",cx,cy,.75,flip);
-    else spr("grade-alambrado",cx,cy,1.0,flip); };
-  const g=o.gate;
-  spr("portao-principal",g.x,g.y,1.05,false);
-  /* norte/sul (lados retos horizontais) */
-  for(const y of [q.minY,q.maxY])
-    for(let x=o.cx-o.a+122,i=0;x<o.cx+o.a-60;x+=245,i++){
-      if(y===q.minY&&x>g.x-470&&x<g.x+470)continue; /* vao do portao */
-      modulo(x,y,false,i); }
-  /* oeste/leste (lados retos verticais) */
-  for(const x of [q.minX,q.maxX])
-    for(let y=o.cy-o.a+122,i=0;y<o.cy+o.a-60;y+=245,i++)
-      modulo(x,y,true,i+1);
-  /* diagonais: cerca procedural subdividida */
+  const seg=(x1,y1,x2,y2)=>out.push({d:(x1+x2+y1+y2)/2+2,
+    f:()=>drawPortFenceSegment(x1,y1,x2,y2,false)});
+  const trecho=(x1,y1,x2,y2)=>{
+    const n=Math.max(1,Math.round(Math.hypot(x2-x1,y2-y1)/300));
+    for(let k=0;k<n;k++)
+      seg(x1+(x2-x1)*k/n,y1+(y2-y1)*k/n,
+          x1+(x2-x1)*(k+1)/n,y1+(y2-y1)*(k+1)/n); };
+  const g=o.gate, meia=334;
+  /* norte: cerca ate os pilares, portao no meio */
+  trecho(o.cx-o.a,q.minY,g.x-meia,q.minY);
+  trecho(g.x+meia,q.minY,o.cx+o.a,q.minY);
+  out.push({d:g.x+g.y+2,f:()=>drawPortGate()});
+  /* sul */
+  trecho(o.cx-o.a,q.maxY,o.cx+o.a,q.maxY);
+  /* oeste/leste */
+  trecho(q.minX,o.cy-o.a,q.minX,o.cy+o.a);
+  trecho(q.maxX,o.cy-o.a,q.maxX,o.cy+o.a);
+  /* diagonais */
   const V=o.verts;
-  for(const [i1,i2] of [[1,2],[3,4],[5,6],[7,0]]){
-    const [x1,y1]=V[i1],[x2,y2]=V[i2];
-    const n=Math.max(2,Math.round(Math.hypot(x2-x1,y2-y1)/330));
-    for(let k=0;k<n;k++){
-      const ax=x1+(x2-x1)*k/n,ay=y1+(y2-y1)*k/n;
-      const bx2=x1+(x2-x1)*(k+1)/n,by2=y1+(y2-y1)*(k+1)/n;
-      out.push({d:(ax+bx2+ay+by2)/2+2,
-        f:()=>drawPortFenceSegment(ax,ay,bx2,by2,false)}); } }
+  for(const [i1,i2] of [[1,2],[3,4],[5,6],[7,0]])
+    trecho(V[i1][0],V[i1][1],V[i2][0],V[i2][1]);
   return out;
 }
 function drawPortOutside(){
@@ -5138,8 +5228,8 @@ function drawPortOutside(){
      do octogono inteiro + estrada de concreto saindo do portao
      unico e sumindo no mar (pier). Sem faixa sobre a agua. */
   const v=visibleCells(420),o=PORT_OCT,g=o.gate;
-  const outer=[[v.minX,v.minY],[v.maxX,v.minY],[v.maxX,v.maxY],[v.minX,v.maxY]]
-    .map(([x,y])=>w2s(x,y));
+  const vb0=viewBoundsRaw(90);
+  const outer=[[vb0.x0,vb0.y0],[vb0.x1,vb0.y0],[vb0.x1,vb0.y1],[vb0.x0,vb0.y1]];
   const oct=o.verts.map(([x,y])=>w2s(x,y));
   ctx.save();
   ctx.beginPath();
@@ -5153,7 +5243,7 @@ function drawPortOutside(){
   /* mar animado (Alisson 2027-01-01: "agua tbm n tem animacao"):
      duas camadas de crista viajando, brilho se movendo e espuma
      pulsando na cerca. Sem poca de luz no chao. */
-  isoPoly(v.minX,v.minY,v.maxX-v.minX,v.maxY-v.minY,"#0c2839",null);
+  { const vb=viewBoundsRaw(90); ctx.fillStyle="#0c2839";ctx.fillRect(vb.x0,vb.y0,vb.x1-vb.x0,vb.y1-vb.y0); }
   const t=G.time||0;
   /* manchas de profundidade derivando devagar */
   for(let x=Math.floor(v.minX/520)*520;x<v.maxX;x+=520)
@@ -5165,7 +5255,7 @@ function drawPortOutside(){
       if(!inViewRaw(sx,sy,260))continue;
       const gr=ctx.createRadialGradient(sx,sy,6,sx,sy,190);
       const claro=hash2(x,y,4202)>.5;
-      gr.addColorStop(0,claro?"rgba(34,92,120,.30)":"rgba(6,24,36,.34)");
+      gr.addColorStop(0,claro?"rgba(34,92,120,.22)":"rgba(6,24,36,.16)");
       gr.addColorStop(1,"rgba(0,0,0,0)");
       ctx.fillStyle=gr;ctx.beginPath();
       ctx.ellipse(sx,sy,190,104,0,0,TAU);ctx.fill(); }
@@ -5221,25 +5311,45 @@ function drawPortOutside(){
     for(let i=1;i<8;i++)ctx.lineTo(pts[i][0],pts[i][1]);
     ctx.closePath();ctx.stroke(); }
   ctx.setLineDash([]);
-  /* estrada depois do portao: pier de concreto sobre o mar */
-  isoPoly(g.x-190,g.y-2050,380,2050,"#33373b",null);      /* ombro */
-  isoPoly(g.x-150,g.y-2050,300,2050,"#22252b",null);      /* pista */
-  for(let y=g.y-1980;y<g.y-80;y+=190)                     /* juntas */
-    linhaMundo(g.x-150,y,g.x+150,y,"rgba(0,0,0,.35)",3);
-  linhaMundo(g.x-150,g.y-2050,g.x-150,g.y,"rgba(200,210,220,.28)",3);
-  linhaMundo(g.x+150,g.y-2050,g.x+150,g.y,"rgba(200,210,220,.28)",3);
-  for(let y=g.y-1960;y<g.y-60;y+=245){                    /* postes do pier */
-    for(const px of [g.x-178,g.x+178]){
-      const [sx,sy]=w2s(px,y);
-      if(!inViewRaw(sx,sy,70))continue;
-      ctx.strokeStyle="#454d54";ctx.lineWidth=4;
-      ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx,sy-34);ctx.stroke();
-      ctx.fillStyle="rgba(120,90,60,.8)";
-      ctx.beginPath();ctx.ellipse(sx,sy+3,10,5,0,0,TAU);ctx.fill(); } }
+  /* estrada depois do portao: pier de concreto GASTO sobre o mar
+     (Alisson 2027-01-01 "isso aq ta meio?"): placa com junta,
+     rachadura, grao e meio-fio; sem poste, sem bolinha, sem
+     cinza liso. Faixa central gasta e so a da estrada. */
+  isoPoly(g.x-196,g.y-2050,392,2050,"#2c2f33",null);      /* ombro */
+  isoPoly(g.x-158,g.y-2050,316,2050,"#3d4148",null);      /* placa */
+  isoPoly(g.x-158,g.y-2050,316,2050,null,"rgba(0,0,0,.4)",0,2);
+  for(let y=g.y-2050;y<g.y;y+=205){                       /* placas */
+    isoPoly(g.x-158,y,316,205,
+      (Math.round((g.y-y)/205)%2)?"rgba(255,255,255,.035)"
+        :"rgba(0,0,0,.05)",null);
+    linhaMundo(g.x-158,y,g.x+158,y,"rgba(8,10,12,.55)",3.4);
+    linhaMundo(g.x-158,y+3,g.x+158,y+3,"rgba(210,220,230,.10)",1.4); }
+  linhaMundo(g.x,g.y-2050,g.x,g.y,"rgba(8,10,12,.35)",2.4);
+  for(let y=g.y-1960;y<g.y-120;y+=250)                    /* centro gasto */
+    linhaMundo(g.x,y,g.x,y+105,"rgba(216,190,110,.34)",5);
+  for(let i=0;i<46;i++){                                  /* grao/rachadura */
+    const px=g.x-150+hash2(i,7,4400)*300;
+    const py=g.y-2020+hash2(i,7,4401)*1980;
+    const [sx,sy]=w2s(px,py); if(!inViewRaw(sx,sy,40))continue;
+    if(i%3){ ctx.fillStyle=i%2?"rgba(0,0,0,.20)":"rgba(220,228,240,.10)";
+      ctx.fillRect(sx,sy,3.2,2); }
+    else linhaMundo(px,py,px+26-hash2(i,7,4402)*52,
+      py+34+hash2(i,7,4403)*40,"rgba(10,12,14,.4)",1.6); }
+  for(const lado of [-1,1]){                              /* meio-fio */
+    const ex=g.x+lado*172;
+    isoPoly(ex-14,g.y-2050,28,2050,"#4a4f55",null);
+    linhaMundo(ex+lado*14,g.y-2050,ex+lado*14,g.y,
+      "rgba(215,225,235,.30)",2.6);
+    linhaMundo(ex-lado*14,g.y-2050,ex-lado*14,g.y,
+      "rgba(0,0,0,.45)",2.6);
+    for(let y=g.y-2050;y<g.y;y+=205)
+      linhaMundo(ex-14,y,ex+14,y,"rgba(8,10,12,.5)",2.6); }
   /* escurece um pouco o fora (dentro e a area da batalha) */
-  ctx.fillStyle="rgba(0,0,0,.16)";
-  ctx.fillRect(outer[0][0]-80,outer[0][1]-420,
-    outer[2][0]-outer[0][0]+160,outer[2][1]-outer[0][1]+840);
+  ctx.fillStyle="rgba(0,0,0,.13)";
+  { const vb=viewBoundsRaw(90);
+    ctx.fillRect(vb.x0,vb.y0,vb.x1-vb.x0,vb.y1-vb.y0); }
+  /* vista toda: sem faixa preta vertical (fillRect 0,0,W,H dentro
+     do zoom virava retangulo cortando o mar) */
   ctx.restore();
 }
 function barrierDrawables(){
@@ -5370,12 +5480,8 @@ const VAGA_ROWS=[[140,186],[254,300],[300,346],[414,460]];
 function drawDistrictGround(bx,by,x0,y0,bs){
   const distrito=cityBlockType(bx,by);
   if(isPorto()){
-    /* manchas de ferrugem/oleo no concreto (uso, nao poca de luz) */
-    for(let i=0;i<7;i++){
-      const px=x0+150+hash2(bx,by,1210+i)*300,py=y0+150+hash2(bx,by,1220+i)*300;
-      const [sx,sy]=w2s(px,py); if(!inViewRaw(sx,sy,120))continue;
-      ctx.fillStyle=i%2?"rgba(122,74,50,.16)":"rgba(0,0,0,.20)";
-      ctx.beginPath();ctx.ellipse(sx,sy,30+hash2(bx,by,1230+i)*36,15,0,0,TAU);ctx.fill(); }
+    /* sem bolinha no chao (Alisson 2027-01-01): mancha eliptica
+       de ferrugem/oleo removida; uso le no grao/junta do patio */
     if(distrito==="T"){
       /* trilhos: lastro + dormentes + trilho brilhando de uso */
       for(const ty of [211,391]){
@@ -5439,13 +5545,8 @@ function drawDistrictGround(bx,by,x0,y0,bs){
           "rgba(216,172,30,.55)",4);
         linhaMundo(cx2+22*dir,cy2,cx2+6*dir,cy2+13,
           "rgba(216,172,30,.55)",4); } }
-    /* manchas de oleo nas vagas (uso, nao vazio) */
-    for(let i=0;i<5;i++){
-      const px=x0+170+hash2(bx,by,910+i)*260,
-            py=y0+165+hash2(bx,by,920+i)*270;
-      const [sx,sy]=w2s(px,py); if(!inViewRaw(sx,sy,90))continue;
-      ctx.fillStyle="rgba(0,0,0,.20)";ctx.beginPath();
-      ctx.ellipse(sx,sy,26,14,0,0,TAU);ctx.fill(); }
+    /* sem bolinha no chao (Alisson 2027-01-01): mancha de oleo
+       eliptica removida das vagas */
   }
   /* baia de servico do latao: pad pintado gasto na fachada */
   for(const b of bs){ if(b.tipo!=="latao")continue;
@@ -5489,15 +5590,7 @@ function drawGround(){
           [x0+BLOCK-CALC,y0+t,x0+BLOCK-ASF,y0+t]]){
         const [s1x,s1y]=w2s(ax,ay),[s2x,s2y]=w2s(cx,cy);
         ctx.beginPath();ctx.moveTo(s1x,s1y);ctx.lineTo(s2x,s2y);ctx.stroke(); } }
-    /* desgaste sutil em coordenada de mundo, sem emenda */
-    for(let i=0;i<2;i++){
-      const px=x0+hash2(bx,by,610+i)*BLOCK, py=y0+hash2(bx,by,620+i)*BLOCK;
-      const [sx,sy]=w2s(px,py); if(!inViewRaw(sx,sy,220))continue;
-      const rx=(90+hash2(bx,by,630+i)*110)*IX, ry=rx*.62;
-      const gr=ctx.createRadialGradient(sx,sy,4,sx,sy,rx);
-      const tom=i?"rgba(255,255,255,.028)":"rgba(0,0,0,.07)";
-      gr.addColorStop(0,tom); gr.addColorStop(1,"rgba(0,0,0,0)");
-      ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(sx,sy,rx,ry,0,0,TAU);ctx.fill(); }
+    /* desgaste le no grao abaixo, sem elipse/bolinha no chao */
     ctx.fillStyle="rgba(220,228,240,.07)";
     for(let i=0;i<54;i++){ const px=x0+hash2(bx,by,640+i)*BLOCK,
         py=y0+hash2(bx,by,720+i)*BLOCK;
@@ -12198,6 +12291,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 porto-refino</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 porto-limpo</div>
 </body>
 </html>
