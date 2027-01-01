@@ -2317,6 +2317,43 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
 @media (prefers-reduced-motion:reduce){
   #menuTitleBg,#menuScreenGlow,#menu .menuTitle,#menu .menuDock,#menu .menuTop{animation:none!important}}
 
+
+/* ===== WIPE EM DESENVOLVIMENTO (2027-01-01) =====
+   Arvores/loja/tomos limpos das telas; estrutura fica. */
+.evo-wipe-panel{position:absolute;left:47.5%;right:2.5%;top:5%;bottom:5%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:18px;text-align:center;padding:24px;box-sizing:border-box;
+  background:linear-gradient(165deg,rgba(13,19,36,.92),rgba(5,8,16,.96) 70%);
+  border:1.5px dashed rgba(245,197,24,.65);
+  clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);
+  box-shadow:inset 0 0 60px rgba(0,0,0,.65),0 0 34px rgba(245,197,24,.16)}
+.evo-wipe-big{font-family:"Orbitron","Rajdhani",sans-serif;font-weight:900;
+  font-size:clamp(30px,5.2cqh,52px);line-height:1.12;letter-spacing:.05em;
+  color:#f5c518;text-shadow:0 0 26px rgba(245,197,24,.55),0 3px 4px #000}
+.evo-wipe-sub{font-size:clamp(14px,2cqh,19px);font-weight:800;
+  letter-spacing:.16em;line-height:1.6;color:#dbe7fa;max-width:88%}
+.evo-card .card-wipe{margin-top:auto;padding:14px 10px;text-align:center;
+  font-family:"Orbitron","Rajdhani",sans-serif;font-weight:900;
+  font-size:clamp(13px,1.9cqh,18px);line-height:1.25;letter-spacing:.03em;
+  color:#f5c518;background:rgba(245,197,24,.08);
+  border:1.5px dashed rgba(245,197,24,.65);
+  text-shadow:0 0 16px rgba(245,197,24,.5)}
+#evoreset:disabled{opacity:.75;color:#ffe082}
+#levelup .chip.wipe{--fam:#f5c518}
+#levelup .chip.wipe::before{background-image:
+  repeating-linear-gradient(45deg,rgba(245,197,24,.16) 0 18px,transparent 18px 36px),
+  radial-gradient(ellipse 90% 60% at 50% 26%,rgba(245,197,24,.28),transparent 72%),
+  linear-gradient(180deg,#171106,#05070d);
+  background-size:auto;background-position:center;background-repeat:repeat}
+#levelup .chip.wipe .wipe-art{position:absolute;left:0;right:0;top:15%;z-index:2;
+  text-align:center;font-family:"Orbitron","Rajdhani",sans-serif;font-weight:900;
+  font-size:clamp(30px,5.4vh,52px);letter-spacing:.14em;color:#f5c518;
+  text-shadow:0 0 26px rgba(245,197,24,.65),0 3px 4px #000;pointer-events:none}
+#levelup .chip.wipe h3{white-space:normal!important}
+@media (max-width:900px){
+  .evo-wipe-panel{left:3%;right:3%;top:auto;bottom:3%;height:46%}
+  .evo-card{top:26%!important}}
+
 /* ===== EVOLUCAO: talentos + loja mesclados (ref. perks Cyberpunk) =====
    Losango central = arma/progresso; ramos NO/NE/SO = talentos
    (octogono, cor do ramo, custo CARGA dourado); quadrante SE = loja
@@ -2943,7 +2980,7 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
       </section>
       <nav class="menubtns" aria-label="Menu principal">
         <button class="menubtn main" id="playbtn"><span>▶&nbsp; JOGAR</span></button>
-        <button class="menubtn" id="evobtn"><span class="bicon">✦</span><span class="blabel">EVOLUÇÃO</span><span class="bsub">TALENTOS + LOJA</span></button>
+        <button class="menubtn" id="evobtn"><span class="bicon">✦</span><span class="blabel">EVOLUÇÃO</span><span class="bsub">WIPE EM DESENVOLVIMENTO</span></button>
         <div class="menubtnrow">
           <button class="menubtn" id="howbtn"><span>COMO JOGAR</span></button>
           <button class="menubtn" id="optbtn"><span>OPÇÕES</span></button>
@@ -3102,19 +3139,15 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
   <div id="evolucao" class="overlay meta hidden"><div class="evowrap">
     <div class="evo-head">
       <div class="evo-title"><span class="evo-tgold">✦</span> EVOLUÇÃO</div>
-      <div class="evo-legend">
-        <span><i class="lg-tal"></i>TALENTO <span class="lg-carga">⚡ CARGA</span></span>
-        <span><i class="lg-shop"></i>LOJA <span class="lg-dc">◆ DC</span></span>
-        <span><i class="lg-sup"></i>SUPREMA</span>
-      </div>
+      <div class="evo-legend"><span>WIPE EM DESENVOLVIMENTO</span></div>
       <div id="evowallet"></div>
     </div>
     <div class="evo-tabs" id="evotabs"></div>
     <div class="evo-map" id="evomap"></div>
     <div class="evo-popwrap hidden" id="evopopwrap"><div class="evo-pop" id="evopop" role="dialog" aria-modal="true"></div></div>
     <div class="evo-foot">
-      <button id="evoreset" disabled>RESETAR LOJA</button>
-      <span class="evo-foothint">⚡ +1 CARGA A CADA 3 MIN SOBREVIVIDOS &nbsp;•&nbsp; ◆ DC DE TEMPO, ELITES E BOSS &nbsp;•&nbsp; PASSE O MOUSE PRA VER O QUE FAZ &nbsp;•&nbsp; CLIQUE NO NÓ PRA UPAR</span>
+      <button id="evoreset" disabled>WIPE EM DESENVOLVIMENTO</button>
+      <span class="evo-foothint">WIPE EM DESENVOLVIMENTO &nbsp;•&nbsp; SALDO E PROGRESSO GUARDADOS &nbsp;•&nbsp; SEM COMPRAS POR ENQUANTO</span>
       <button id="evoback"><span class="esckey">ESC</span>Voltar</button>
     </div>
   </div></div>
@@ -3129,7 +3162,7 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
 
   <div id="levelup" class="overlay hidden" style="background:rgba(3,2,16,.55)">
     <h2 class="screenTitle gold">NÍVEL <span id="newlvl">2</span> — ESCOLHA 1</h2>
-    <div class="screenSub">TOMOS = ATRIBUTOS TEMPORÁRIOS DA RUN</div>
+    <div class="screenSub">WIPE EM DESENVOLVIMENTO — CLIQUE NUMA CARTA PRA CONTINUAR</div>
     <div id="chips"></div>
   </div>
 
@@ -6070,7 +6103,7 @@ const TUTORIAL_STEPS=[
   "O ATAQUE É AUTOMÁTICO: sua arma mira sozinha no inimigo visível mais próximo. Seu trabalho é posicionamento — prédio bloqueia tiro.",
   "ESPAÇO usa o DASH: desvio rápido com invencibilidade curta. Fique de olho nas cargas no canto inferior esquerdo.",
   "Ao subir de nível, CHIPS dão atributos temporários só desta run — arma não evolui por chip.",
-  "Fora da run, na tela EVOLUÇÃO: LOJA = evolução das armas (Dados Corrompidos) • TALENTOS = especialização de cada arma (CARGA). Boa caçada!"];
+  "EVOLUÇÃO e cartas: WIPE EM DESENVOLVIMENTO. Boa caçada!"];
 function showTutorialStep(){ const t=G.tutorial;
   $("tutstep").textContent="DICA "+(t.step+1)+"/"+TUTORIAL_STEPS.length+" • PRIMEIRA PARTIDA";
   $("tuttext").textContent=TUTORIAL_STEPS[t.step];
@@ -6586,7 +6619,7 @@ const LATAO_HP=160, DROP_CHANCES=[["bomba",.15],["ima",.15],
   ["carta",.15],["surto",.15],["creditos",.40]];
 const DROP_INFO={bomba:{nome:"BOMBA",cor:"#ff7043",glifo:"✹"},
   ima:{nome:"ÍMÃ DE XP",cor:"#40c4ff",glifo:"∩"},
-  carta:{nome:"CARTA GRÁTIS",cor:"#ffd54f",glifo:"▭"},
+  carta:{nome:"WIPE EM DESENVOLVIMENTO",cor:"#ffd54f",glifo:"▭"},
   surto:{nome:"SURTO",cor:"#ff2e88",glifo:"⚡"},
   creditos:{nome:"CRÉDITOS",cor:"#69f0ae",glifo:"◆"}};
 function lataoPerto(x,y,pad=30){
@@ -6677,8 +6710,8 @@ function pegarDrop(d){
     AudioSys.sfx("magnet");
   } else if(d.kind==="carta"){
     G.pendingLevels++; G._levelUpQueued=true;
-    floater(p.x,p.y-44,"▭ CARTA GRÁTIS",info.cor,true);
-    toast("CARTA GRÁTIS — escolha um aprimoramento",2200);
+    floater(p.x,p.y-44,"▭ WIPE EM DESENVOLVIMENTO",info.cor,true);
+    toast("WIPE EM DESENVOLVIMENTO",2200);
     AudioSys.sfx("levelup");
   } else if(d.kind==="surto"){
     G.surtoT=8;
@@ -8564,7 +8597,7 @@ function completeObjective(o){ const cfg=OBJECTIVE_CFG[o.type],p=G.player;
   AudioSys.sfx("levelup");
   if(o.type==="cache"){ G.pendingLevels++; G._levelUpQueued=true;
     showBanner("▣ CACHE ABERTO — ESCOLHA 1 CARTA",2400);
-    toast("Cache de Dados: escolha 1 de 3 cartas",3600);
+    toast("Cache de Dados: WIPE EM DESENVOLVIMENTO",3600);
     updateHUD(); return; }
   const rw=objectiveReward(o.type);
   gainDC(rw.dc); spawnXPOrbs(o.x,o.y,rw.xp,"elite");
@@ -9012,7 +9045,7 @@ function buildPauseBuild(){ const p=G.player,box=$("pausebuild"); if(!p||!box)re
     ["Bônus de Dados",fmtPct(p.dcMul-1)],
     ["Saldo","◆ "+fmtBR(Math.floor(SAVE.dc))+" DC • ⚡ "+SAVE.carga+" CARGA"],
     ["Mutador",G.mutator?G.mutator.icon+" "+G.mutator.name:"nenhum"],
-    ["Pity lendário",G.pityCards+" / 36 cards"]];
+    ["Cartas","WIPE EM DESENVOLVIMENTO"]];
   if(p.charId==="kai")rows.push(["Ricochetes",p.ricochet+" • "+fmtPct(p.ricochetDmg)+" do dano"],
     ["Perfuração",p.pierce+" inimigo(s)"],["Tiro duplo",doubleText(p.doubleEvery)],
     ["Suprema",p.supreme?"TRIPLO 300 • "+(p.shotCount%3)+"/3":"bloqueada"]);
@@ -9049,8 +9082,7 @@ function buildPauseBuild(){ const p=G.player,box=$("pausebuild"); if(!p||!box)re
     return `<div class="buildchip ${rec.weapon?"weapon":"status"}${rec.rarities[5]?" cromatico":""}" title="${desc}"><div class="bicon">${aiIcon((typeof ICONE_TOMO!=="undefined"&&ICONE_TOMO[rec.chip.id])||"chip_xp")}</div>
       <div><div class="bname">${rec.chip.name} ×${rec.total}</div>
       <div class="bmeta">${rec.infected?`☣ INFECTADO ${SYNERGIES[rec.chip.fam].icon} ${SYNERGIES[rec.chip.fam].name} ×${rec.infected} • `:""}${rar}</div></div></div>`;
-  }).join(""):`<div class="buildempty">Nenhum tomo instalado ainda nesta run.<br>
-    Suba de nível para escolher o primeiro tomo.</div>`;
+  }).join(""):`<div class="buildempty">WIPE EM DESENVOLVIMENTO</div>`;
   const synRows=Object.keys(SYNERGIES).map(f=>{ const syn=SYNERGIES[f],
       count=synergyCount(f),lvl=synergyLevelOf(count);
     const state=lvl>=2?"★ NÍVEL 2 ATIVO (máximo)":lvl===1?
@@ -9064,62 +9096,37 @@ function buildPauseBuild(){ const p=G.player,box=$("pausebuild"); if(!p||!box)re
   box.innerHTML=`<div class="heroRow">${heroHtml}</div>
   <div class="pauseGrid">
     <div class="buildbox"><h3>STATUS ATUAIS</h3><div class="buildstats">${restHtml}</div></div>
-    <div class="buildbox"><h3>TOMOS INSTALADOS (${G.chipInstalled.reduce((n,x)=>n+x.total,0)})</h3><div class="chipList">${chips}</div></div>
+    <div class="buildbox"><h3>WIPE EM DESENVOLVIMENTO</h3><div class="chipList">${chips}</div></div>
   </div>
-  <div class="buildbox synBox"><h3>SINERGIAS DE FAMÍLIA — SÓ INFECTADAS (15%/carta)</h3><div class="synGrid">${synRows}</div></div>`;
+  <div class="buildbox synBox"><h3>WIPE EM DESENVOLVIMENTO</h3></div>`;
 }
 /* 24 artes individuais dos tomos (aprovadas 2026-12-29) */
 const TOMO_ART={tomo_dano:"url(assets/img/tomo-dano-d4ed8d89.webp)",tomo_cooldown:"url(assets/img/tomo-cooldown-4b41954d.webp)",tomo_precisao:"url(assets/img/tomo-precisao-689cdca3.webp)",tomo_quantidade:"url(assets/img/tomo-quantidade-dbe3fdb7.webp)",tomo_tamanho:"url(assets/img/tomo-tamanho-fe028ad0.webp)",tomo_repulsao:"url(assets/img/tomo-repulsao-e59810e2.webp)",tomo_boss:"url(assets/img/tomo-boss-99c3329f.webp)",tomo_vida:"url(assets/img/tomo-vida-2fe11149.webp)",tomo_regen:"url(assets/img/tomo-regen-c7e601c0.webp)",tomo_escudo:"url(assets/img/tomo-escudo-def94f64.webp)",tomo_armadura:"url(assets/img/tomo-armadura-808c8ccc.webp)",tomo_esquiva:"url(assets/img/tomo-esquiva-3ae68198.webp)",tomo_sangue:"url(assets/img/tomo-sangue-f888da13.webp)",tomo_espinhos:"url(assets/img/tomo-espinhos-b9477cda.webp)",tomo_agilidade:"url(assets/img/tomo-agilidade-be607931.webp)",tomo_atracao:"url(assets/img/tomo-atracao-3aad5d39.webp)",tomo_dash:"url(assets/img/tomo-dash-6048fe85.webp)",tomo_xp:"url(assets/img/tomo-xp-68f5a731.webp)",tomo_dourado:"url(assets/img/tomo-dourado-ec3a2454.webp)",tomo_prata:"url(assets/img/tomo-prata-6fe5b112.webp)",tomo_sorte:"url(assets/img/tomo-sorte-153d80bd.webp)",tomo_maldito:"url(assets/img/tomo-maldito-f98482f3.webp)",tomo_caos:"url(assets/img/tomo-caos-7259189f.webp)",tomo_psicose:"url(assets/img/tomo-psicose-7e376a37.webp)"};
 function openLevelUp(announce=true,forcedOffers=null){
+  /* WIPE EM DESENVOLVIMENTO: os 24 tomos sairam; a tela de cartas
+     (estrutura/animacao/tamanho) fica com 3 cartas wipe. Clicar
+     consome 1 pendingLevel sem efeito nenhum e a run continua —
+     vale pra level-up, drop carta do latao e cache de dados. */
   if(G.state!=="playing")return;
   setState("levelup"); AudioSys.sfx("levelup"); if(announce)AudioSys.voice("levelup");
   const lu=$("levelup"); lu.classList.remove("enter"); void lu.offsetWidth;
-  lu.classList.add("enter"); /* re-dispara a animação de entrada */
+  lu.classList.add("enter"); /* re-dispara a animacao de entrada */
   $("newlvl").textContent=G.player.level;
-  const p=G.player,offers=forcedOffers||rollChipOffers(p);
-  const box=$("chips"); box.innerHTML="";
-  offers.forEach((o,oi)=>{ const div=document.createElement("div");
-    const pv=chipPreview(o,p);
-    const infected=!!(o.infected&&pv.synergy);
-    const combo=!!(infected&&pv.synergy.count>0);
-    div.className="chip "+RARITY[o.rarity].id+(infected?" infected":"")+(combo?" combo":"");
-    div.style.setProperty("--i",oi);
-    if(pv.synergy)div.style.setProperty("--fam",pv.synergy.syn.color);
-    div.dataset.combo=combo?"1":"0";
-    div.dataset.infected=infected?"1":"0";
-    if(pv.synergy)div.dataset.family=pv.synergy.fam;
-    div.dataset.chipId=o.chip.id; div.dataset.weapon=o.weapon?"1":"0";
-    div.dataset.rarity=o.rarity;
-    const famInfo=SYNERGIES[o.chip.fam]||{name:"STATUS",icon:"◆",color:"#19d7f2"};
-    const artVar=TOMO_ART[o.chip.id]||"var(--tcg-"+(o.chip.fam||"fluxo")+")"; /* arte individual do tomo (v3 aprovada) */
-    const ICONE_TOMO={tomo_dano:"chip_mira",tomo_cooldown:"chip_gatilho",tomo_precisao:"chip_crit",
-     tomo_quantidade:"chip_supersonico",tomo_tamanho:"chip_alcance",tomo_repulsao:"chip_pernas",
-     tomo_boss:"chip_quebracore",tomo_vida:"chip_coracao",tomo_regen:"chip_sangue",
-     tomo_escudo:"chip_pele",tomo_armadura:"chip_pele",tomo_esquiva:"chip_pernas",
-     tomo_sangue:"chip_vampiro",tomo_espinhos:"chip_cacador",tomo_agilidade:"chip_pernas",
-     tomo_atracao:"chip_alcance",tomo_dash:"chip_folego",tomo_xp:"chip_xp",
-     tomo_dourado:"chip_minerador",tomo_prata:"chip_minerador",tomo_sorte:"chip_lente",
-     tomo_maldito:"chip_mente",tomo_caos:"chip_lente",tomo_psicose:"chip_mente"};
-    div.style.setProperty("--fam",infected?"#ff2e88":famInfo.color);
-    div.style.setProperty("--rar",RARITY[o.rarity].color);
-    div.style.setProperty("--art",artVar);
-    const collNo=String(STATUS_CHIPS.indexOf(o.chip)+1).padStart(2,"0");
-    div.innerHTML=`<div class="tcgSeal"><b>0${o.rarity+1}</b></div>
-      <div class="tcgType">${infected?"☣ INFECTADA":"APRIMORAMENTO"}</div>
-      <div class="icon">${aiIcon(ICONE_TOMO[o.chip.id]||"chip_xp")}</div>
-      <div class="tcgBeam"></div><div class="tcgFoil"></div><div class="tcgSparks">${"<i></i>".repeat(12)}</div><div class="tcgBurst"></div>
+  const box=$("chips"); box.innerHTML=""; box.classList.remove("picking");
+  for(let oi=0;oi<3;oi++){
+    const div=document.createElement("div");
+    div.className="chip wipe"; div.style.setProperty("--i",oi);
+    div.dataset.wipe="1";
+    div.innerHTML=`<div class="tcgType">WIPE</div>
+      <div class="wipe-art">WIPE</div>
+      <div class="tcgFoil"></div><div class="tcgSparks">${"<i></i>".repeat(12)}</div><div class="tcgBurst"></div>
       <div class="tcgBody">
-        <h3>${o.chip.name}</h3>
-        <div class="tcgTags"><span class="tcgTag">${famInfo.icon} ${famInfo.name}</span>
-        <span class="tcgTag rar">${RARITY[o.rarity].label}</span>
-        ${combo?`<span class="tcgTag">🔗 COMBA COM SUA BUILD</span>`:""}</div>
-        <div class="tcgBox"><div class="effect">${pv.effect}</div>
-          <p>${o.chip.desc(o.rarity)}</p>
-          ${pv.synergy?`<div class="tcgSyn"><b>☣ SINERGIA ${pv.synergy.syn.name} ${Math.min(pv.synergy.count,4)}/4</b>${pv.synergy.activates?" — ATIVA SINERGIA!":pv.synergy.level>=2?" — MÁXIMA":""}<br>${pv.synergy.next?("Com "+pv.synergy.next+": "+pv.synergy.bonusText):"Bônus de conjunto completo"}</div>`:""}
-          ${o.rarity===5?`<div class="tcgSyn"><b>CROMÁTICO</b> +1 ⚡ CARGA</div>`:""}
+        <h3>WIPE EM DESENVOLVIMENTO</h3>
+        <div class="tcgBox"><div class="effect">SEM EFEITO POR ENQUANTO</div>
+          <p>Clique pra fechar e continuar a run. Nada muda no personagem.</p>
         </div>
-        <div class="tcgFoot"><span>${pv.stacks?"INSTALADO ×"+pv.stacks:(o.chip.stackable?"NOVO NESTA RUN":"ÚNICO • NOVO")}</span>
-        <span class="num">H404-${collNo}/24</span></div>
+        <div class="tcgFoot"><span>WIPE EM DESENVOLVIMENTO</span>
+        <span class="num">H404-WIPE</span></div>
       </div>`;
     div.onmousemove=e=>{ if(box.classList.contains("picking"))return;
       const r=div.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
@@ -9128,38 +9135,14 @@ function openLevelUp(announce=true,forcedOffers=null){
     div.onmouseleave=()=>{ div.style.transform=""; };
     div.onclick=e=>{ if(e.button!==0||box.classList.contains("picking"))return;
       box.classList.add("picking"); div.classList.add("chosen");
-      AudioSys.init();AudioSys.sfx("chip");
-      if(o.rarity>=3||infected)setTimeout(()=>AudioSys.sfx("levelup"),240);
+      AudioSys.init(); AudioSys.sfx("chip");
       setTimeout(()=>{ box.classList.remove("picking");
-      const critBefore=p.crit;
-      o.chip.apply(p,o.rarity);
-      if(critBefore<1&&p.crit>=1&&!G.critCapAnnounced){
-        G.critCapAnnounced=true; G._critCapNotice=true; }
-      const synActivated=registerChip(o);
-      if(o.rarity===5){ SAVE.carga+=1; G.cargaRun+=1; persistSave(true); }
-      G.pendingLevels--;
-      spawnParticles(p.x,p.y,26,RARITY[o.rarity].color,180,.8,2.4);
-      if(o.rarity===5)for(const c of ["#ff004c","#ffee00","#00e676","#00b0ff","#7c4dff"])
-        spawnParticles(p.x,p.y,10,c,220,.9,2.6);
-      toast("Tomo instalado: "+o.chip.name+" ("+RARITY[o.rarity].label+")"+
-        (o.rarity===5?" • +1 ⚡ CARGA":"")+
-        (o.infected&&pv.synergy&&!synActivated?" • ☣ INFECTADA "+pv.synergy.syn.name+" "+
-          Math.min(synergyCount(pv.synergy.fam),4)+"/4":"")+
-        (synActivated?" • SINERGIA "+synActivated.syn.name+" NÍVEL "+synActivated.level+" ATIVADA: "+synActivated.bonusText:""),
-        synActivated?4600:o.rarity===5?3400:2600);
-      if(synActivated){ G._synergyNotice=synActivated;
-        spawnParticles(p.x,p.y,30,synActivated.syn.color,230,1,2.8);
-        AudioSys.sfx("levelup"); }
-      updateHUD();
-      if(G.pendingLevels>0)openLevelUpForce();
-      else { setState("playing");
-        if(G._synergyNotice){ const sa=G._synergyNotice; G._synergyNotice=null;
-          showBanner(sa.syn.icon+" SINERGIA "+sa.syn.name+" NÍVEL "+sa.level+"!",3000); }
-        if(G._critCapNotice){ G._critCapNotice=false;
-          showBanner("✦ CRÍTICO 100% — DANO CRÍTICO DESBLOQUEADO!",3200);
-          toast("Recompensa: cartas de DANO CRÍTICO entraram no pool; chance crítica saiu.",4200);
-          AudioSys.sfx("levelup"); } } },820); };
-    box.appendChild(div); });
+        G.pendingLevels=Math.max(0,G.pendingLevels-1);
+        toast("WIPE EM DESENVOLVIMENTO — run continua",1800);
+        updateHUD();
+        if(G.pendingLevels>0)openLevelUpForce();
+        else setState("playing"); },650); };
+    box.appendChild(div); }
 }
 function openLevelUpForce(){ G.state="playing"; openLevelUp(false); } /* lote: sem repetir a fala */
 
@@ -9197,7 +9180,7 @@ function endRun(win){
     `<br><span style="font-size:12px;color:#8fd8ff">Saldo: ◆ ${fmtBR(Math.floor(SAVE.dc))} DC • ⚡ ${SAVE.carga} CARGA • Recorde: fase ${SAVE.records.bestPhase}, ${fmtTime(SAVE.records.bestTime)}`+
     (SAVE.records.wins?` • ★ ${SAVE.records.wins} vitória${SAVE.records.wins>1?"s":""}`+
       (SAVE.records.bestWinTime?` (melhor ${fmtTime(SAVE.records.bestWinTime)})`:""):"")+`</span>`+
-    `<br><span style="font-size:12px;color:#69f0ae">Próximo passo: gaste DC na LOJA DE ARMAS e CARGA em TALENTOS no menu — ou JOGAR DE NOVO.</span>`;
+    `<br><span style="font-size:12px;color:#69f0ae">EVOLUÇÃO: WIPE EM DESENVOLVIMENTO — ou JOGAR DE NOVO.</span>`;
   $("continuebtn").classList.add("hidden"); /* sem loop infinito apos a MAMA-CORE */
   if(win){ AudioSys.sfx("levelup"); AudioSys.voice("victory"); }
   else { AudioSys.sfx("defeat"); AudioSys.voice("defeat"); }
@@ -12345,6 +12328,9 @@ function evoOpenPop(sel){
   (info.canBuy?ok:$("evopopcancel")).focus();
 }
 function buildEvolucao(){
+  /* WIPE EM DESENVOLVIMENTO: arvores/loja limpas da tela, estrutura
+     (cabecalho, abas, card do operador, voltar) no lugar. Save
+     intacto: saldo mostrado e o real, nada e comprado/resetado. */
   if(charLocked(talentWeapon))talentWeapon="kai";
   const w=talentWeapon;
   $("evowallet").innerHTML="<span class='w-carga'>⚡ "+fmtBR(SAVE.carga)
@@ -12356,128 +12342,28 @@ function buildEvolucao(){
     b.className=(id===w?"on":"")+(locked?" locked":""); b.dataset.weapon=id;
     b.style.setProperty("--cc",EVO_CHARS[id].color);
     b.innerHTML="<b>"+EVO_CHARS[id].name+"</b><span>"
-      +(locked?VEX_LOCK_TXT:WEAPON_LABEL[id]
-      +" • ⚡ "+talentCount(id)+"/36")+"</span>";
+      +(locked?VEX_LOCK_TXT:"WIPE EM DESENVOLVIMENTO")+"</span>";
     b.onclick=()=>{ if(locked){ AudioSys.init();AudioSys.sfx("click");
         toast(VEX_LOCK_TXT,2600); return; }
-      if(talentWeapon===id)return; talentWeapon=id;
-      if(evoSel&&(evoSel.kind==="talent"||evoSel.kind==="branch"
-        ||evoSel.kind==="supreme"))evoSel=null;
+      if(talentWeapon===id)return; talentWeapon=id; evoSel=null;
       AudioSys.init(); AudioSys.sfx("click"); buildEvolucao(); };
     tabs.appendChild(b); }
-  /* reset da loja: mesmo comportamento de antes (100%, 2 cliques) */
-  const spent=shopSpent(),rb=$("evoreset");
-  if(rb){ rb.disabled=spent<=0;
-    rb.classList.toggle("armed",shopResetArm&&spent>0);
-    rb.textContent=spent<=0?"RESETAR LOJA"
-      :shopResetArm?"CONFIRMAR RESET? (devolve ◆ "+fmtBR(spent)+" DC)"
-      :"RESETAR LOJA (devolve ◆ "+fmtBR(spent)+" DC)";
-    rb.onclick=()=>{ AudioSys.init();
-      if(shopSpent()<=0)return;
-      if(!shopResetArm){ shopResetArm=true; AudioSys.sfx("click"); buildEvolucao();
-        clearTimeout(shopResetTimer);
-        shopResetTimer=setTimeout(()=>{ shopResetArm=false;
-          if(G.state==="evolucao")buildEvolucao(); },3500); return; }
-      clearTimeout(shopResetTimer); shopResetArm=false;
-      const refund=resetShop(); AudioSys.sfx("chip");
-      toast("↺ Loja resetada: +◆ "+fmtBR(refund)+" DC devolvidos",2400);
-      buildEvolucao(); }; }
+  const rb=$("evoreset");
+  if(rb){ rb.disabled=true; rb.classList.remove("armed");
+    rb.textContent="WIPE EM DESENVOLVIMENTO"; rb.onclick=null; }
   const map=$("evomap"); map.innerHTML=""; evoLinks=[];
   evoPopClose();
-  const tip=document.createElement("div");
-  tip.className="evo-tip"; tip.id="evotip"; tip.setAttribute("role","tooltip");
-  map.appendChild(tip);
-  const total=talentCount(w),shopTot=evoShopTotal();
-  const lockSvg="<span class='evo-lock'><svg viewBox='0 0 24 24'>"
-    +"<path d='M12 2a5 5 0 0 0-5 5v3H5v12h14V10h-2V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z'/></svg></span>";
-  const addNode=(key,cls,x,y,html,label,sel,onClick,style)=>{
-    const b=document.createElement("button");
-    b.className="evo-node "+cls+(window._evoJustBought===key?" just-bought":"");
-    b.dataset.key=key; b.style.left=x+"%"; b.style.top=y+"%";
-    if(style)b.style.cssText+=style;
-    b.title=label; b.setAttribute("aria-label",label);
-    b.innerHTML=html;
-    b.onmouseenter=()=>{ evoSelect(sel); evoTipShow(sel,b); };
-    b.onmouseleave=evoTipHide;
-    b.onfocus=()=>{ evoSelect(sel); evoTipShow(sel,b); };
-    b.onblur=evoTipHide;
-    b.onclick=onClick||(()=>{ AudioSys.init(); AudioSys.sfx("click"); evoSelect(sel); });
-    map.appendChild(b); return b; };
-  /* ramos de talento NO/NE/SO */
-  TALENTS[w].branches.forEach((br,bi)=>{
-    const bh=BRANCH_COLORS[w][bi];
-    const sp=br.nodes.filter((n,ni)=>hasTalent(w,bi+"_"+ni)).length;
-    evoLinks.push({from:"center",to:"branch"+bi,cls:sp>0?"owned":"hub",color:bh,diag:true});
-    addNode("branch"+bi,"evo-dia evo-hub",EVO_HUB[bi].x,EVO_HUB[bi].y,
-      "<span class='evo-frame'></span><span class='hub-name'>"+br.name+"</span>"
-      +"<span class='hub-pts'>"+sp+"<small>/"+br.nodes.length+"</small></span>",
-      "Ramo "+br.name+" — "+sp+" de "+br.nodes.length+" talentos",
-      {kind:"branch",id:bi},null,"--bh:"+bh);
-    br.nodes.forEach((n,ni)=>{
-      const node={id:bi+"_"+ni,branch:bi,idx:ni,...n};
-      const owned=hasTalent(w,node.id),avail=talentUnlocked(w,node),
-        poor=avail&&SAVE.carga<node.cost,pos=evoChainPos(bi,ni);
-      const cls=owned?"owned":avail?"avail":"locked";
-      evoLinks.push({from:ni===0?"branch"+bi:"t:"+bi+"_"+(ni-1),
-        to:"t:"+node.id,cls:cls,color:bh});
-      addNode("t:"+node.id,"evo-tal "+cls,pos.x,pos.y,
-        "<span class='evo-frame'></span>"
-        +(owned?"<span class='evo-badge evo-cost done'>✓</span>"
-          :"<span class='evo-badge evo-cost carga"+(poor?" poor":"")+"'>⚡"
-            +node.cost+"</span>")
-        +(owned||avail?"":lockSvg)
-        +"<span class='evo-icon'>"+aiIcon(node.stat)+"</span>",
-        node.name+" — "+(owned?"comprado":avail?"disponível":"bloqueado")
-          +" — ⚡ "+node.cost+" CARGA",
-        {kind:"talent",id:node.id},()=>evoOpenPop({kind:"talent",id:node.id}),"--bh:"+bh);
-    });
-  });
-  /* hub + trilhas da loja SE */
-  evoLinks.push({from:"center",to:"shophub",cls:shopTot>0?"owned":"hub",color:"#19d7f2",diag:true});
-  addNode("shophub","evo-dia evo-hub",EVO_SHOPHUB.x,EVO_SHOPHUB.y,
-    "<span class='evo-frame'></span><span class='hub-name'>LOJA</span>"
-    +"<span class='hub-pts'>"+shopTot+"<small>/60</small></span>",
-    "Loja — evolução da arma — nível total "+shopTot+" de 60",
-    {kind:"shophub"},null,"--bh:#19d7f2");
-  SHOP.forEach((it,i)=>{
-    const lvl=SAVE.shop[it.id]||0,max=lvl>=10,
-      poor=!max&&SAVE.dc<SHOP_COSTS[lvl],pos=evoShopPos(i),cat=SHOP_CAT[it.id];
-    evoLinks.push({from:"shophub",to:"s:"+it.id,diag:true,
-      cls:max||lvl>0?"owned":poor?"locked":"avail",color:cat});
-    addNode("s:"+it.id,"evo-shop "+(max?"max":poor?"poor":"avail"),pos.x,pos.y,
-      "<span class='evo-frame'></span>"
-      +(max?"<span class='evo-badge evo-cost done'>★</span>"
-        :"<span class='evo-badge evo-cost dc"+(poor?" poor":"")+"'>◆"
-          +fmtBR(SHOP_COSTS[lvl])+"</span>")
-      +"<span class='evo-icon'>"+aiIcon("shop_"+it.id)+"</span>"
-      +"<span class='evo-shopbar'><i style='width:"+(lvl*10)+"%'></i></span>"
-      +"<span class='evo-badge evo-lvl"+(max?" max":"")+"'>NV "+lvl+"/10</span>",
-      it.name+" — nível "+lvl+" de 10"+(max?" — máximo"
-        :" — ◆ "+SHOP_COSTS[lvl]+" DC"),
-      {kind:"shop",id:it.id},()=>evoOpenPop({kind:"shop",id:it.id}),"--cat:"+cat);
-  });
-  /* suprema no topo + losango central */
-  const sup={id:"supreme",supreme:true,...TALENTS[w].supreme};
-  const supOwned=hasTalent(w,"supreme"),supAvail=talentUnlocked(w,sup);
-  evoLinks.push({from:"center",to:"supreme",
-    cls:supOwned?"owned":supAvail?"avail":"locked",color:"#f5c518"});
-  addNode("supreme","evo-sup "+(supOwned?"owned":supAvail?"avail":"locked"),
-    EVO_SUP.x,EVO_SUP.y,
-    "<span class='evo-dia sup-dia'><span class='evo-frame'></span>"
-    +"<span class='sup-icon'>"+aiIcon("supreme_"+w)+"</span></span>"
-    +"<span class='sup-name'>★ "+sup.name+"</span>"
-    +"<span class='sup-meta'>"+total+"/36"
-    +(supOwned?" • LIBERADA":total<35?" • FALTAM "+(35-total)+" TALENTOS"
-      :" • ⚡ "+sup.cost+" CARGA")+"</span>",
-    "Passiva suprema "+sup.name+" — "+total+" de 36 talentos",
-    {kind:"supreme"},()=>evoOpenPop({kind:"supreme"}));
-  /* card do operador no centro: ramos saem dele pelas linhas existentes */
+  const panel=document.createElement("div");
+  panel.className="evo-wipe-panel";
+  panel.innerHTML="<div class='evo-wipe-big'>WIPE EM<br>DESENVOLVIMENTO</div>"
+    +"<div class='evo-wipe-sub'>SALDO E PROGRESSO GUARDADOS<br>SEM COMPRAS POR ENQUANTO</div>";
+  map.appendChild(panel);
   const card=document.createElement("div");
   card.className="evo-node evo-card"; card.dataset.key="center";
-  card.style.left=EVO_CENTER.x+"%"; card.style.top=EVO_CENTER.y+"%";
+  card.style.left="25%"; card.style.top="50%";
   card.style.setProperty("--cc",EVO_CHARS[w].color);
   card.setAttribute("aria-label",EVO_CHARS[w].name+" — "+WEAPON_LABEL[w]
-    +" — "+total+" de 36 talentos, loja nível "+shopTot+" de 60");
+    +" — WIPE EM DESENVOLVIMENTO");
   card.innerHTML="<span class='card-top'></span><div class='card-grid'>"
     +"<div class='card-portrait'><img src='"+EVO_PORTRAITS[w]+"' alt=''>"
     +"<span class='card-scan'></span></div>"
@@ -12485,27 +12371,9 @@ function buildEvolucao(){
     +"<div class='card-kicker'>404 // OPERADOR</div>"
     +"<div class='card-name'>"+EVO_CHARS[w].name+"</div>"
     +"<div class='card-weapon'>"+WEAPON_LABEL[w]+"</div>"
-    +"<div class='card-stats'>"
-    +"<div class='card-stat'><span class='cs-lab'><span class='g'>⚡</span> TALENTOS</span>"
-    +"<b>"+total+"/36</b><span class='cs-bar'><i style='width:"
-    +Math.round(total/36*100)+"%'></i></span></div>"
-    +"<div class='card-stat'><span class='cs-lab'><span class='a'>◆</span> LOJA</span>"
-    +"<b>"+shopTot+"/60</b><span class='cs-bar acc'><i style='width:"
-    +Math.round(shopTot/60*100)+"%'></i></span></div>"
-    +"</div>"
-    +"<div class='card-btns'>"
-    +"<button class='card-btn on' data-area='talentos'>TALENTOS</button>"
-    +"<button class='card-btn' data-area='loja'>LOJA</button>"
-    +"</div></div></div>";
-  card.querySelector("[data-area='talentos']").onclick=()=>{
-    AudioSys.init(); AudioSys.sfx("click"); evoSelect(null); };
-  card.querySelector("[data-area='loja']").onclick=()=>{
-    AudioSys.init(); AudioSys.sfx("click"); evoSelect({kind:"shophub"}); };
-  card.onclick=e=>{ if(!e.target.closest(".card-btn"))evoSelect(null); };
+    +"<div class='card-wipe'>WIPE EM<br>DESENVOLVIMENTO</div>"
+    +"</div></div>";
   map.appendChild(card);
-  document.querySelectorAll("#evomap .evo-node").forEach(el=>
-    el.classList.toggle("sel",el.dataset.key===evoSelKey()));
-  requestAnimationFrame(drawEvoLinks);
 }
 function drawEvoLinks(){
   const map=$("evomap"); if(!map)return;
@@ -12796,6 +12664,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 porto-antigo</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 evolucao-wipe</div>
 </body>
 </html>
