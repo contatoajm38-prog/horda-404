@@ -6032,7 +6032,7 @@ addEventListener("keydown",e=>{ if(introSkip){ introSkip(); return; }
     G.pendingLevels++; updateHUD();
     if(G.state==="playing")openLevelUp(); }
   if(k==="ç"&&!e.repeat&&G.state==="playing"&&G.phase==="horde"&&!G.boss){
-    spawnBoss(isPorto()?"capitao":"mama"); } /* Ç = boss final do mapa + arena */
+    spawnBoss(isPorto()?"capitao":"mama"); } /* Ç = boss final do mapa (arena so MAMA) */
   if(!e.repeat&&(e.code==="Digit7"||e.code==="Numpad7")&&G.state==="playing"){
     spawnBossTeste("capitao"); } /* 7 = CAPITAO FERRUGEM (teste) */
   if(!e.repeat&&BOSS_NUMBER_KEYS[e.code]&&G.state==="playing"
@@ -6610,7 +6610,7 @@ function damageEnemy(e,dmg,crit,kx=0,ky=0,hitColor=null,hitThick=3){
   if(e.dead)return;
   if(e.isHallu){ e.dead=true; spawnParticles(e.x,e.y,14,"#ff8ad4",160,.4,2.4);
     floater(e.x,e.y-26,"#9@!","#ff8ad4",true); AudioSys.sfx("hit"); return; }
-  if(e.isBoss&&(e.kind==="mama"||e.kind==="capitao")&&e.state==="falling"){ floater(e.x,e.y-120,"CAINDO...","#c084fc"); return; }
+  if(e.isBoss&&e.kind==="mama"&&e.state==="falling"){ floater(e.x,e.y-120,"CAINDO...","#c084fc"); return; }
   if(e.isBoss&&e.kind==="capitao"&&e.state==="transform"){ floater(e.x,e.y-120,"FUNDINDO...","#2fd8f2"); return; }
   if(e.isBoss&&e.shield>0){ floater(e.x,e.y-40,"ESCUDO","#7df9ff"); return; }
   if(e.isBoss&&e.kind==="firewall"&&e.immuneT>0){
@@ -7230,7 +7230,8 @@ function spawnBoss(forceKind){
     if(best)[bx,by]=best;
     else [bx,by]=resolveMoveTarget(p.x+420,p.y); }
   const kind=forceKind||bossKindForPhase(), def=BOSS_DEFS[kind];
-  if(kind==="mama"||kind==="capitao")[bx,by]=setupMamaArena(p);
+  if(kind==="mama")[bx,by]=setupMamaArena(p); /* arena/quebra: so MAMA */
+  if(kind==="capitao")[bx,by]=capitaoEntryPoint(p);
   const bhp=6800*Math.pow(1.10,G.phaseNum-1)*def.hpMul*((p&&p.curseMul)||1);
   G.boss={isBoss:true,type:"boss",kind,name:def.name,x:bx,y:by,r:def.r,hp:bhp,maxHp:bhp,
     dmg:Math.pow(1.08,G.phaseNum-1)*((p&&p.curseMul)||1),speed:def.speed,xp:0,elite:false,flash:0,walk:0,dead:false,kbx:0,kby:0,faceX:-1,
@@ -7240,13 +7241,17 @@ function spawnBoss(forceKind){
     telaCd:5,fatalCd:9,restartCd:14,updateCd:18,immuneT:0,orbitA:0,
     bubbleHp:0,bubbleMax:0,bubbleNoDmgT:9,ringCd:5,ventCd:11,ventT:0,
     ddosCd:8,markCd:7,lagCd:5,copyCd:10,teleX:0,teleY:0};
-  if(kind==="mama"||kind==="capitao"){ G.boss.state="falling"; G.boss.stateT=1.45;
+  if(kind==="mama"){ G.boss.state="falling"; G.boss.stateT=1.45;
     G.boss.fallMax=1.45;
     G.boss.skillCd=1.5; G.boss.lastSkill=null; G.boss.bobH=760;
     G.boss.orbitDir=1; G.boss.orbitT=3; G.boss.broodCd=6;
-    G.boss.climbCd=8; G.boss.form=1; G.boss.transformed=false;
-    toast(kind==="capitao"?"⚓ O CAPITÃO FERRUGEM ESTÁ CAINDO — sai da sombra!"
-      :"🕷 A MAMA-CORE ESTÁ CAINDO — sai da sombra!",2400); }
+    G.boss.climbCd=8;
+    toast("🕷 A MAMA-CORE ESTÁ CAINDO — sai da sombra!",2400); }
+  if(kind==="capitao"){ /* entrada simples, sem arena nem quebra */
+    G.boss.state="enter"; G.boss.stateT=2.4; G.boss.bobH=0;
+    G.boss.form=1; G.boss.transformed=false; G.boss.moving=true;
+    showBanner("⚓ CAPITÃO FERRUGEM CHEGOU AO PORTO ⚓",3000);
+    toast("Ele veio do portão, andando — sem quebrar nada",2600); }
   if(kind==="firewall"){ G.boss.bubbleMax=750*Math.pow(1.10,G.phaseNum-1);
     G.boss.bubbleHp=G.boss.bubbleMax; }
   G.phase="boss"; G.phaseTime=BOSS_TIME;
@@ -7262,9 +7267,11 @@ function spawnBoss(forceKind){
   $("bossname").textContent=def.name;
   if(kind!=="mama"&&kind!=="capitao"){ showBanner("⚠ "+def.name+" — FASE "+G.phaseNum+" ⚠",3000);
     toast("Derrote em 4:00 ou entra em FÚRIA!"); }
-  G.shake=5; AudioSys.sfx(kind==="mama"||kind==="capitao"?"mamaFall":"boss");
+  G.shake=kind==="capitao"?2:5;
+  AudioSys.sfx(kind==="mama"?"mamaFall":"boss");
   if(kind!=="capitao")AudioSys.voice(kind==="mama"?"boss":"boss_"+kind);
   AudioSys.music("boss");
+  if(kind==="capitao")spawnParticles(G.boss.x,G.boss.y-10,26,def.color,190,.6,2.4);
   if(kind!=="mama"&&kind!=="capitao")spawnParticles(G.boss.x,G.boss.y,60,def.color,320,1,3);
 }
 
@@ -7272,7 +7279,9 @@ function spawnBoss(forceKind){
    Forma1: papagaio no ombro + sabre ciano. Aos 50% o papagaio
    funde, asas de titanio abrem e ele larga a espada (forma2).
    SEM golpes por enquanto (ordem do Alisson): so presenca,
-   idle/walk, perseguicao e troca de forma. Habilidades depois. */
+   idle/walk, perseguicao e troca de forma. Habilidades depois.
+   SEM arena/quebra: entra andando do portao; quebrar o redor
+   e exclusivo da MAMA-CORE. */
 const CAPITAO_CELL={w:364,h:260,ax:182,ay:254,cols:6};
 const capitaoImg=new Image(); let capitaoReady=false;
 capitaoImg.onload=()=>{capitaoReady=true;};
@@ -7303,17 +7312,37 @@ function drawCapitaoFrame(form,anim,frame,x,y,flip,height,bob=0,dir="down",flash
     ctx.drawImage(flashCanvasOf(capitaoCellCanvas(idx),"cap|"+idx),
       -CAPITAO_CELL.ax*scale,-CAPITAO_CELL.ay*scale,w,height); }
   ctx.restore(); return true; }
+
+/* Entrada do Capitao: nasce andando da direcao do portao unico do
+   porto (norte), a ~480u do jogador, ja visivel, fora de estrutura e dentro do
+   octogono. Sem queda, sem arena, sem quebrar o redor — isso e
+   exclusivo da MAMA-CORE (ordem do Alisson). */
+function capitaoEntryPoint(p){
+  const g=PORT_OCT.gate;
+  let gx=g.x-p.x, gy=g.y-p.y;
+  const gl=Math.hypot(gx,gy)||1; gx/=gl; gy/=gl;
+  const ok=(x,y)=>insideQuarantine(x,y,80)&&!pointInBuilding(x,y,50);
+  let best=null,bs=-1e18;
+  const baseA=Math.atan2(gy,gx)-.65; /* lado aberto, sem telhado na frente */
+  for(let i=0;i<72;i++){
+    const a=baseA+(i%2?1:-1)*Math.ceil(i/2)*.09;
+    for(const d of [560,620,500,700,440,780,380]){
+      const cx=p.x+Math.cos(a)*d, cy=p.y+Math.sin(a)*d;
+      if(!ok(cx,cy))continue;
+      const score=-Math.abs(d-480)-Math.abs(((a-baseA+Math.PI*3)%TAU)-Math.PI)*900
+        +(isVisible(cx,cy,-40)?220:0)+(hasLineOfSight(cx,cy,p.x,p.y)?420:0);
+      if(score>bs){bs=score;best=[cx,cy];} } }
+  if(best)return best;
+  return resolveMoveTarget(p.x+gx*460,p.y+gy*460,50); }
 function updateCapitao(dt,b,ux,uy,d){
   const p=G.player;
-  if(b.state==="falling"){
-    const T=b.fallMax||1.45, prog=1-clamp(b.stateT/T,0,1);
-    b.bobH=760*(1-prog*prog); b.moving=false;
-    if(prog>.55)G.shake=Math.max(G.shake,(prog-.55)*7);
-    if(b.stateT<=0){ b.bobH=0; breakMamaArena(b);
-      b.state="landing"; b.stateT=1.0; }
+  if(b.state==="enter"){ /* chega andando, pes no chao */
+    b.bobH=0;
+    if(d>b.r+p.r+26){ let [mx,my]=steerAround(b,ux,uy,p.x,p.y);
+      b.x+=mx*b.speed*1.45*dt; b.y+=my*b.speed*1.45*dt; b.moving=true; }
+    else b.moving=false;
+    if(b.stateT<=0)b.state="chase";
     return; }
-  if(b.state==="landing"){ b.bobH=0; b.moving=false;
-    if(b.stateT<=0)b.state="chase"; return; }
   if(b.state==="transform"){
     b.moving=false;
     const prog=1-clamp(b.stateT/1.7,0,1);
@@ -7626,9 +7655,7 @@ function updateMamaArenaFx(dt){
   if(ar.active&&!ar.bannerShown&&ar.bannerT>0){
     ar.bannerT-=dt;
     if(ar.bannerT<=0){ ar.bannerShown=true;
-      showBanner(G.boss&&G.boss.kind==="capitao"
-        ?"⚓ O CAPITÃO FERRUGEM QUEBROU O PORTO — ARENA ABERTA!"
-        :"🕷 A MAMA-CORE QUEBROU O QUARTEIRÃO — ARENA ABERTA!",2800);
+      showBanner("🕷 A MAMA-CORE QUEBROU O QUARTEIRÃO — ARENA ABERTA!",2800);
       toast("Barreira de entulho fechou a arena — lute dentro dela!",3200); } } }
 function drawMamaDust(){
   const ar=G.arena; if(!ar||!ar.dust||!ar.dust.length)return;
@@ -7804,7 +7831,7 @@ function clampArena(e,feedback=false){
     barrierRipple(e.x,e.y,"#ff2a7f");
     const now=G.time||0;
     if(!G._arenaWarnT||now-G._arenaWarnT>3.2){ G._arenaWarnT=now;
-      toast(G.boss&&G.boss.kind==="capitao"?"⚠ ARENA DO CAPITÃO — o entulho fecha a saída":"⚠ ARENA DA MAMA-CORE — o entulho fecha a saída",1500); } }
+      toast("⚠ ARENA DA MAMA-CORE — o entulho fecha a saída",1500); } }
   return true; }
 function resetMamaArena(){
   G.arena=null;
@@ -10403,13 +10430,6 @@ function drawBoss(b){
   const [sx,sy]=w2s(b.x,b.y);
   if(b.kind==="capitao"){
     const df=sprDirFlip(b.faceX??1,b.faceY??0);
-    const fallProg=b.state==="falling"
-      ?1-clamp(b.stateT/(b.fallMax||1.45),0,1):1;
-    if(b.state==="falling"){ const ringR=200-46*fallProg;
-      ctx.strokeStyle="rgba(47,216,242,.95)"; ctx.lineWidth=3+2*fallProg;
-      ctx.beginPath(); ctx.ellipse(sx,sy,ringR*IX*1.414,ringR*IY*1.414,0,0,TAU);
-      ctx.stroke();
-      ctx.fillStyle=`rgba(47,216,242,${.07+.18*fallProg})`; ctx.fill(); }
     /* contato nos pes (sem bolinha no chao) */
     ctx.save(); ctx.translate(sx,sy+3); ctx.scale(1,.32);
     const gr=ctx.createRadialGradient(0,0,2,0,0,b.form===2?86:52);
@@ -12395,7 +12415,7 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
   persistSave,applyPermanent,addPsycho,gainDC,psychoStageOf,diffScale,buildTalents,buildShop,buildEvolucao,playerAnimState,atlasFrameIndex,get playerAtlasReady(){return playerAtlasReady},get enemyAtlasReady(){return enemyAtlasReady},enemyAnimState,drawEnemyFrame,SPR_META,SPR_COMP,composedCanvas,drawComposedFrame,bossAnimState,get enemyAtlas(){return enemyAtlas},
   STATUS_CHIPS,WEAPON_CHIPS,SYNERGIES,CHIP_FAMILY,SYNERGY_INFECT_CHANCE,synergyCount,synergyLevelOf,synergyInfo,applySynergyBonus,STAT_CAPS,clampPlayerStats,chipAvailable,RARITY,rollRarity,rollChipOffers,MUTATORS,rollMutator,tryDash,DASH_CFG,updateAcidPools,chipPoolEntries,openLevelUp,chipPreview,chipPsychoCost,effectiveStats,buildPauseBuild,updateChipBar,registerChip,
   damageEnemy,PSYCHO_CFG,tryPsychosis,psychoReady,psychoHealTotal,QUARANTINE,PORT_OCT,insidePortOct,insideQuarantine,clampQuarantine,clampQuarantinePoint,barrierHitT,PRACA_TOWER,drawPracaTower,endRun,BOSS_DEFS,MUTATOR_BOSS,bossKindForPhase,pingAcquireRange,botnetSummon,spawnPingCopy,spawnBossDrone,updateMutBoss,OBJECTIVE_CFG,objectiveReward,objectiveMax,spawnObjective,updateObjectives,completeObjective,expireObjective,drawMinimap,TUTORIAL_STEPS,startTutorial,advanceTutorial,finishTutorial,grantMilestone,blockedTarget,ENEMY_MARK,
-  get capitaoReady(){return capitaoReady},drawCapitaoFrame,updateCapitao,get mama2000Ready(){return mama2000Ready},get mamaDeathReady(){return mamaDeathReady},drawMamaFrame,setupMamaArena,breakMamaArena,updateMamaArenaFx,drawCollapsingBuilding,clampArena,drawArenaGround,mamaSkillPool,mamaStartSkill,updateMamaSpider,
+  get capitaoReady(){return capitaoReady},drawCapitaoFrame,updateCapitao,capitaoEntryPoint,get mama2000Ready(){return mama2000Ready},get mamaDeathReady(){return mamaDeathReady},drawMamaFrame,setupMamaArena,breakMamaArena,updateMamaArenaFx,drawCollapsingBuilding,clampArena,drawArenaGround,mamaSkillPool,mamaStartSkill,updateMamaSpider,
   camera:()=>({height:"medio",zoom:ZOOM,radius:Math.round(worstRadius(ZOOM))}),
   proportion:()=>{ const playerH=SPR.kai.height*CHARS.kai.scale*ZOOM;
     const buildingW=(150+150)*IX*ZOOM;
@@ -12407,6 +12427,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 capitao-porto</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 capitao-sem-arena</div>
 </body>
 </html>
