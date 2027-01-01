@@ -4379,14 +4379,32 @@ function roadClassV(bx){ if(bx===2)return "avenida";
   return ((bx-2)%3+3)%3===0?"secundaria":"local"; }
 function roadClassH(by){ if(by===2)return "avenida";
   return ((by-2)%3+3)%3===0?"secundaria":"local"; }
-/* faixa de pedestre SÓ em cruzamento de avenida (4 braços) */
+/* LOGICA DE RUA (mapa 1 final, Alisson 2027-01-01): hierarquia
+   avenida > secundaria > local decide zebra/retencao/pare.
+   - avenida x secundaria, avenida x avenida, secundaria x
+     secundaria: zebra nos 4 bracos + retencao na aproximacao;
+   - avenida x local: zebra so atravessando a avenida, pare no local;
+   - secundaria x local: pare so no local, sem zebra;
+   - local x local: nenhuma marcacao. */
+function streetMarkingPlan(bx,by){
+  const cv=roadClassV(bx),ch=roadClassH(by),zebra=[],pare=[];
+  const avV=cv==="avenida",avH=ch==="avenida";
+  const secV=cv==="secundaria",secH=ch==="secundaria";
+  if((avV&&ch!=="local")||(avH&&cv!=="local")||(secV&&secH))
+    zebra.push("norte","sul","oeste","leste");
+  else if(avV)zebra.push("norte","sul");
+  else if(avH)zebra.push("oeste","leste");
+  if(cv==="local"&&ch!=="local")pare.push("norte","sul");
+  if(ch==="local"&&cv!=="local")pare.push("oeste","leste");
+  return {cv,ch,zebra,pare,retencao:zebra.slice()}; }
 function crosswalkAt(bx,by){
-  return roadClassV(bx)==="avenida"||roadClassH(by)==="avenida"; }
-/* linha de pare SÓ onde rua local encontra avenida/secundária */
-function stopArmsAt(bx,by){ const out=[],cv=roadClassV(bx),ch=roadClassH(by);
-  if(cv==="local"&&ch!=="local")out.push("norte","sul");
-  if(ch==="local"&&cv!=="local")out.push("oeste","leste");
-  return out; }
+  return streetMarkingPlan(bx,by).zebra.length>0; }
+function stopArmsAt(bx,by){ return streetMarkingPlan(bx,by).pare; }
+/* onde a amarela/tracejada para antes do cruzamento: antes da
+   retencao se o braco tem zebra, senao so na caixa do cruzamento
+   (continua entre cruzamentos menores, sem corte no meio do nada) */
+function markingStop(bx,by,braco){
+  return streetMarkingPlan(bx,by).zebra.includes(braco)?206:124; }
 function buildingSignature(b){
   return [Math.round(b.w),Math.round(b.d),Math.round(b.h),b.tipo,
     b.tintIdx,b.flip?1:0,b.roof].join("|"); }
@@ -4677,40 +4695,60 @@ function blockBuildings(bx,by){
        colisao (nada de parede invisivel onde o muro estava). */
     const moradia=["casa","casa-quintal","terrea","sobrado"]
       .includes(tipo);
-    const frenteSul=tipo==="sobrado"||H2(61)<.65;
-    /* ALINHADO REGUA DO PORTO (2027-01-01): estrutura CENTRADA no
-       lote 140..460 e lote composto inteiro em volta — antes ela
-       nascia encostada no canto noroeste com a faixa so de um lado
-       e lia torta/desalinhada perto do porto. */
-    const lote=()=>mk("lote",140,140,320,320,22,
+    /* ENTRADA VIRADA PRA RUA (mapa 1 final, Alisson 2027-01-01):
+       frente pra rua mais importante (sul x leste pela hierarquia;
+       empate 65% sul) e recuo frontal de verdade — moradia com
+       quintal e caminho do portaozinho ate a porta, comercio com
+       calcadao de entrada, oficina/galpao com patio/doca. A
+       estrutura escala proporcional (nunca estica) pra caber o
+       recuo; o lote composto continua pegando o terreno inteiro. */
+    const rank={local:1,secundaria:2,avenida:3};
+    const rankSul=rank[roadClassH(by+1)],rankLeste=rank[roadClassV(bx+1)];
+    const frenteSul=rankSul!==rankLeste?rankSul>rankLeste:H2(61)<.65;
+    const frente=frenteSul?"sul":"leste";
+    const recuo=tipo==="sobrado"?48:moradia?64
+      :(tipo==="oficina"||tipo==="galpao")?72
+      :tipo==="torre-neon"?48:32;
+    const entradaLargura=moradia?46
+      :(tipo==="oficina"||tipo==="galpao")?92:76;
+    mk("lote",140,140,320,320,22,
       {render:"lote",uso:USO_LOTE[tipo]||"quintal",semLOS:true,
        semColisao:!moradia,flip:false,muroLado:"nenhum",
-       portao:frenteSul?"sul":"leste"});
-    lote();
-    const centrada=(ww,dd,flip,dy=0)=>mk(tipo,300-ww/2,300-dd/2+dy,
-      ww,dd,hReal(ww,dd,640),{flip});
+       portao:frente,frente,recuo,entradaLargura,dono:tipo});
     if(tipo==="sobrado"){
-      /* 2 unidades reais 242x160 centradas + quintal em volta */
-      const hu=hReal(242,160,480);
-      mk(tipo,300-121,140,242,160,hu,{flip:true});
-      mk(tipo,300-121,300,242,160,hu,{flip:true});
-    } else if(frenteSul){
-      /* frente sul (flip): aspecto 1/asp sem deformar */
-      let ww,dd;
-      if(asp<1){ ww=320; dd=Math.round(320*asp); }
-      else { dd=320; ww=Math.round(320/asp); }
-      centrada(ww,dd,true);
+      /* 2 unidades reais escaladas pro recuo: frente sul empilha,
+         frente leste lado a lado; portao no centro da frente */
+      if(frenteSul){
+        const hu=hReal(194,128,480);
+        mk(tipo,203,156,194,128,hu,{flip:true,frente,recuo});
+        mk(tipo,203,284,194,128,hu,{flip:true,frente,recuo});
+      } else {
+        const hu=hReal(128,194,480);
+        mk(tipo,156,203,128,194,hu,{flip:false,frente,recuo});
+        mk(tipo,284,203,128,194,hu,{flip:false,frente,recuo});
+      }
     } else {
-      /* frente leste: aspecto original do modelo */
       let ww,dd;
-      if(asp>1){ ww=320; dd=Math.round(320/asp); }
-      else { dd=320; ww=Math.round(320*asp); }
-      centrada(ww,dd,false);
+      if(frenteSul){
+        if(asp<1){ ww=320; dd=Math.round(320*asp); }
+        else { dd=320; ww=Math.round(320/asp); }
+      } else {
+        if(asp>1){ ww=320; dd=Math.round(320/asp); }
+        else { dd=320; ww=Math.round(320*asp); }
+      }
+      /* escala proporcional pra caber recuo + fundo de 16 */
+      const eixoMax=320-recuo-16;
+      const esc=Math.min(1,eixoMax/(frenteSul?dd:ww));
+      ww=Math.round(ww*esc); dd=Math.round(dd*esc);
+      const dx=frenteSul?300-ww/2:460-recuo-ww;
+      const dy=frenteSul?460-recuo-dd:300-dd/2;
+      mk(tipo,dx,dy,ww,dd,hReal(ww,dd,640),
+        {flip:frenteSul,frente,recuo});
     }
     if(moradia){
       /* perimetro 140..460: fundo antes da casa, frente depois;
          visual apenas — solido continua sendo predio+quintal */
-      const portao=frenteSul?"sul":"leste";
+      const portao=frente;
       mk("muro",140,140,320,320,21,{render:"muro",parte:"fundo",
         dono:tipo,portao:null,semColisao:true,semLOS:true,flip:false,
         sortD:(x0+140)+(y0+140)});
@@ -5710,13 +5748,15 @@ function drawStreetMarkings(v){
      retencao. Chao e patio/concreto gasto; marcacao discreta de
      patio fica no drawDistrictGround (baias/trilhos/doca). */
   if(isPorto())return;
-  /* REGRA DE FAIXA: amarela dupla SO no eixo de avenida/secundaria;
-     branca SO zebra/retencao/pare. Sem linha de borda. */
+  /* REGRA DE FAIXA (mapa 1 final): amarela dupla so no eixo de
+     avenida/secundaria, continua entre cruzamentos menores e
+     interrompida so na caixa do cruzamento ou antes da zebra;
+     tracejada branca de faixa so na avenida; branca de zebra/
+     retencao/pare pela hierarquia (streetMarkingPlan). Sem linha
+     de borda. */
   const quad=(x,y,w,d,fill)=>{ if(isPortWaterAt(x+w/2,y+d/2))return;
     const [qx,qy]=w2s(x+w/2,y+d/2);
     if(inViewRaw(qx,qy,340))isoPoly(x,y,w,d,fill,null); };
-  const grande=(bx,by)=>{ const cv=roadClassV(bx),ch=roadClassH(by);
-    return (cv==="avenida"&&ch!=="local")||(ch==="avenida"&&cv!=="local"); };
   /* desgaste da pintura amarela: pontos de asfalto sobre a faixa */
   const desgaste=(x,y,vertical,comp)=>{
     ctx.fillStyle="rgba(33,36,43,.85)";
@@ -5724,15 +5764,22 @@ function drawStreetMarkings(v){
       const off=(hash2(Math.round(x),Math.round(y+t),77)-.5)*7;
       const [sx,sy]=vertical?w2s(x+off,y+t):w2s(x+t,y+off);
       if(inViewRaw(sx,sy,8))ctx.fillRect(sx-1.6,sy-1,3.2,2); } };
+  /* tracejada de faixa da avenida: 2 faixas por sentido */
+  const tracejada=(vertical,c,eixo,t0,t1)=>{
+    for(const lado of [-59,59])
+      for(let t=t0;t+36<=t1;t+=64)
+        if(vertical)quad(c+lado-2,eixo+t,4,36,"rgba(222,230,240,.34)");
+        else quad(eixo+t,c+lado-2,36,4,"rgba(222,230,240,.34)"); };
   ctx.save(); chaoClipQuarentena();
   for(let bx=v.bx0;bx<=v.bx1+1;bx++)for(let by=v.by0;by<=v.by1;by++){
     const cv=roadClassV(bx),cx=bx*BLOCK,y0=by*BLOCK;
     if(cv!=="local"){
-      const t0=grande(bx,by)?212:132;
-      const t1=BLOCK-(grande(bx,by+1)?212:132);
+      const t0=markingStop(bx,by,"sul");
+      const t1=BLOCK-markingStop(bx,by+1,"norte");
       if(t1>t0){ quad(cx-11.5,y0+t0,5,t1-t0,CHAO.amarela);
         quad(cx+6.5,y0+t0,5,t1-t0,CHAO.amarela);
-        desgaste(cx,y0+t0,true,t1-t0); }
+        desgaste(cx,y0+t0,true,t1-t0);
+        if(cv==="avenida")tracejada(true,cx,y0,t0,t1); }
     }
     /* bueiro raro, junto ao meio-fio (26 no mapa) */
     const [sx,sy]=w2s(cx+102,y0+382);
@@ -5750,35 +5797,35 @@ function drawStreetMarkings(v){
   for(let by=v.by0;by<=v.by1+1;by++)for(let bx=v.bx0;bx<=v.bx1;bx++){
     const ch=roadClassH(by),cy=by*BLOCK,x0=bx*BLOCK;
     if(ch!=="local"){
-      const t0=grande(bx,by)?212:132;
-      const t1=BLOCK-(grande(bx+1,by)?212:132);
+      const t0=markingStop(bx,by,"leste");
+      const t1=BLOCK-markingStop(bx+1,by,"oeste");
       if(t1>t0){ quad(x0+t0,cy-11.5,t1-t0,5,CHAO.amarela);
         quad(x0+t0,cy+6.5,t1-t0,5,CHAO.amarela);
-        desgaste(x0+t0,cy,false,t1-t0); }
+        desgaste(x0+t0,cy,false,t1-t0);
+        if(ch==="avenida")tracejada(false,cy,x0,t0,t1); }
     }
   }
-  /* cruzamentos: zebra 4 bracos so no grande; pare so local x secundaria */
+  /* cruzamentos pela hierarquia: zebra simetrica -99..99, retencao
+     so na metade de aproximacao (mao direita), pare so no local */
   for(let bx=v.bx0;bx<=v.bx1+1;bx++)for(let by=v.by0;by<=v.by1+1;by++){
     const cx=bx*BLOCK,cy=by*BLOCK;
     const [sx,sy]=w2s(cx,cy); if(!inViewRaw(sx,sy,480))continue;
-    if(grande(bx,by)){
-      for(let i=0;i<7;i++){ const off=-96+i*30;
-        quad(cx+off,cy+128,17,58,CHAO.branca);
-        quad(cx+off,cy-186,17,58,CHAO.branca);
-        quad(cx+128,cy+off,58,17,CHAO.branca);
-        quad(cx-186,cy+off,58,17,CHAO.branca); }
-      quad(cx-100,cy+194,200,5,CHAO.branca);
-      quad(cx-100,cy-199,200,5,CHAO.branca);
-      quad(cx+194,cy-100,5,200,CHAO.branca);
-      quad(cx-199,cy-100,5,200,CHAO.branca);
-    }
-    const cv=roadClassV(bx),ch=roadClassH(by);
-    if(cv==="local"&&ch==="secundaria"){
-      quad(cx+8,cy+128,92,6,CHAO.branca);
-      quad(cx-100,cy-134,92,6,CHAO.branca); }
-    if(ch==="local"&&cv==="secundaria"){
-      quad(cx+128,cy-100,6,92,CHAO.branca);
-      quad(cx-134,cy+8,6,92,CHAO.branca); }
+    const plano=streetMarkingPlan(bx,by);
+    for(const braco of plano.zebra){
+      for(let i=0;i<7;i++){ const off=-99+i*30;
+        if(braco==="sul")quad(cx+off,cy+130,18,54,CHAO.branca);
+        else if(braco==="norte")quad(cx+off,cy-184,18,54,CHAO.branca);
+        else if(braco==="leste")quad(cx+130,cy+off,54,18,CHAO.branca);
+        else quad(cx-184,cy+off,54,18,CHAO.branca); }
+      if(braco==="sul")quad(cx+8,cy+191,92,7,"rgba(222,230,240,.62)");
+      else if(braco==="norte")quad(cx-100,cy-198,92,7,"rgba(222,230,240,.62)");
+      else if(braco==="leste")quad(cx+191,cy-100,7,92,"rgba(222,230,240,.62)");
+      else quad(cx-198,cy+8,7,92,"rgba(222,230,240,.62)"); }
+    for(const braco of plano.pare){
+      if(braco==="sul")quad(cx+8,cy+130,92,6,CHAO.branca);
+      else if(braco==="norte")quad(cx-100,cy-136,92,6,CHAO.branca);
+      else if(braco==="leste")quad(cx+130,cy-100,6,92,CHAO.branca);
+      else quad(cx-136,cy+8,6,92,CHAO.branca); }
   }
   ctx.restore();
 }
@@ -9884,59 +9931,100 @@ function loteCanvas(b){
     g.closePath(); g.fillStyle=fill; g.fill(); };
   const pt=(x,y,hh=0)=>{ const p=proj(x,y); return [p[0],p[1]-hh]; };
   const verde=b.uso==="quintal"||b.uso==="jardim";
+  /* entrada virada pra rua: corredor livre do portao/calçada ate a
+     fachada (recuo frontal), nada estacionado/plantado no caminho */
+  const frente=b.frente||b.portao||"sul", sul=frente!=="leste";
+  const recuo=b.recuo||64, larg=b.entradaLargura||46;
+  const cxm=b.x+b.w/2, cym=b.y+b.d/2;
+  const corredor=sul?[cxm-larg/2,b.y+b.d-recuo,larg,recuo]
+                    :[b.x+b.w-recuo,cym-larg/2,recuo,larg];
+  const noCorredor=(x,y,w=0,d=0)=>
+    x+w>corredor[0]-4&&x<corredor[0]+corredor[2]+4&&
+    y+d>corredor[1]-4&&y<corredor[1]+corredor[3]+4;
   poly(P,verde?"#26351f":"#2b2f36");
   /* textura: manchas deterministicas + juntas do concreto */
   for(let i=0;i<130;i++){
     const fx=hash2(b.seed,i,71),fy=hash2(b.seed,i,72);
     const p=pt(b.x+fx*b.w,b.y+fy*b.d);
-    g.fillStyle=verde?(i%3?"rgba(70,105,55,.35)":"rgba(28,42,22,.5)")
+    /* sem bolinha no chao: grao em risco curto, nao elipse */
+    g.strokeStyle=verde?(i%3?"rgba(70,105,55,.30)":"rgba(28,42,22,.45)")
       :(i%3?"rgba(255,255,255,.045)":"rgba(0,0,0,.16)");
-    g.beginPath(); g.ellipse(p[0],p[1],3+fx*7,1.6+fy*3,0,0,TAU); g.fill(); }
+    g.lineWidth=1.4; g.beginPath(); g.moveTo(p[0]-4-fx*6,p[1]+2);
+    g.lineTo(p[0]+4+fy*6,p[1]-2); g.stroke(); }
   if(!verde){ g.strokeStyle="rgba(0,0,0,.28)"; g.lineWidth=1;
     for(let x=b.x+64;x<b.x+b.w;x+=64){ const a=pt(x,b.y),c=pt(x,b.y+b.d);
       g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(c[0],c[1]); g.stroke(); }
     for(let y=b.y+64;y<b.y+b.d;y+=64){ const a=pt(b.x,y),c=pt(b.x+b.w,y);
       g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(c[0],c[1]); g.stroke(); } }
-  if(b.uso==="patio"){ /* vagas gastas ao longo da borda livre */
+  if(b.uso==="patio"){ /* vagas gastas nas laterais, entrada livre */
     g.strokeStyle="rgba(235,235,225,.4)"; g.lineWidth=2;
-    const horiz=b.w>=b.d;
-    for(let t=42;t<(horiz?b.w:b.d)-10;t+=58){
-      const a=horiz?pt(b.x+t,b.y+b.d-6):pt(b.x+b.w-6,b.y+t);
-      const c=horiz?pt(b.x+t,b.y+8):pt(b.x+8,b.y+t);
-      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(c[0],c[1]); g.stroke(); } }
-  if(b.uso==="doca"){ /* faixa amarela gasta da plataforma */
+    for(let t=42;t<300;t+=58){
+      if(sul){
+        for(const [xa,xb] of [[b.x+6,corredor[0]-8],
+                              [corredor[0]+corredor[2]+8,b.x+b.w-6]]){
+          if(xb-xa<30)continue;
+          const a=pt(xa,b.y+t),c=pt(xb,b.y+t);
+          g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(c[0],c[1]);
+          g.stroke(); }
+      } else {
+        for(const [ya,yb] of [[b.y+6,corredor[1]-8],
+                              [corredor[1]+corredor[3]+8,b.y+b.d-6]]){
+          if(yb-ya<30)continue;
+          const a=pt(b.x+t,ya),c=pt(b.x+t,yb);
+          g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(c[0],c[1]);
+          g.stroke(); }
+      } } }
+  if(b.uso==="doca"){ /* faixa amarela da plataforma na borda da
+       frente, interrompida na entrada */
     g.strokeStyle="rgba(230,190,60,.55)"; g.lineWidth=3;
-    const horiz=b.w>=b.d;
-    const a=horiz?pt(b.x+4,b.y+b.d-8):pt(b.x+b.w-8,b.y+4);
-    const c=horiz?pt(b.x+b.w-4,b.y+b.d-8):pt(b.x+b.w-8,b.y+b.d-4);
-    g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(c[0],c[1]); g.stroke(); }
-  /* caminho do portaozinho ate a fachada (quintal residencial) */
-  if(b.uso==="quintal"){
-    /* lote inteiro: caminho do portaozinho ate a fachada centrada */
-    g.fillStyle="#4a4438";
-    const sul=b.portao!=="leste";
-    if(sul)poly([pt(b.x+b.w/2-19,b.y+b.d/2),pt(b.x+b.w/2+19,b.y+b.d/2),
-      pt(b.x+b.w/2+19,b.y+b.d),pt(b.x+b.w/2-19,b.y+b.d)],"#4a4438");
-    else poly([pt(b.x+b.w/2,b.y+b.d/2-19),pt(b.x+b.w,b.y+b.d/2-19),
-      pt(b.x+b.w,b.y+b.d/2+19),pt(b.x+b.w/2,b.y+b.d/2+19)],"#4a4438");
+    const trechos=sul?[[b.x+4,b.y+b.d-8,corredor[0]-6,b.y+b.d-8],
+                       [corredor[0]+corredor[2]+6,b.y+b.d-8,
+                        b.x+b.w-4,b.y+b.d-8]]
+                     :[[b.x+b.w-8,b.y+4,b.x+b.w-8,corredor[1]-6],
+                       [b.x+b.w-8,corredor[1]+corredor[3]+6,
+                        b.x+b.w-8,b.y+b.d-4]];
+    for(const [x1,y1,x2,y2] of trechos){
+      const a=pt(x1,y1),c=pt(x2,y2);
+      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(c[0],c[1]); g.stroke(); } }
+  /* caminho do portaozinho / calcadao de entrada ate a fachada */
+  {
+    const [ex,ey,ew,ed]=corredor;
+    poly([pt(ex,ey),pt(ex+ew,ey),pt(ex+ew,ey+ed),pt(ex,ey+ed)],
+      verde?"#4a4438":"#3d4148");
     g.strokeStyle="rgba(0,0,0,.25)"; g.lineWidth=1;
-    for(let t=32;t<160;t+=32){
-      const a=sul?pt(b.x+b.w/2-19,b.y+b.d/2+t):pt(b.x+b.w/2+t,b.y+b.d/2-19);
-      const c=sul?pt(b.x+b.w/2+19,b.y+b.d/2+t):pt(b.x+b.w/2+t,b.y+b.d/2+19);
-      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(c[0],c[1]);
-      g.stroke(); } }
-  /* plantas nos cantos do quintal/jardim */
+    for(let t=16;t<recuo;t+=16){
+      const a=sul?pt(ex,ey+t):pt(ex+t,ey);
+      const c=sul?pt(ex+ew,ey+t):pt(ex+t,ey+ed);
+      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(c[0],c[1]); g.stroke(); }
+    /* bordas do caminho + soleira na porta */
+    g.strokeStyle=verde?"rgba(215,200,170,.35)":"rgba(222,230,240,.30)";
+    g.lineWidth=2;
+    const bordas=sul?[[ex,ey,ex,ey+ed],[ex+ew,ey,ex+ew,ey+ed],
+                      [ex-4,ey-3,ex+ew+4,ey-3]]
+                    :[[ex,ey,ex+ew,ey],[ex,ey+ed,ex+ew,ey+ed],
+                      [ex-3,ey-4,ex-3,ey+ed+4]];
+    for(const [x1,y1,x2,y2] of bordas){
+      const a=pt(x1,y1),c=pt(x2,y2);
+      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(c[0],c[1]); g.stroke(); }
+  }
+  /* plantas nos cantos do quintal/jardim, fora do caminho */
   if(verde)for(let i=0;i<7;i++){
     const fx=hash2(b.seed,i,81),fy=hash2(b.seed,i,82);
-    const p=pt(b.x+14+fx*(b.w-28),b.y+14+fy*(b.d-28));
-    g.fillStyle=i%2?"#33512a":"#40662f";
-    g.beginPath(); g.ellipse(p[0],p[1]-5,9+fx*6,7+fy*5,0,0,TAU); g.fill();
-    g.fillStyle="rgba(120,170,90,.5)";
-    g.beginPath(); g.ellipse(p[0]-3,p[1]-9,5,3.4,0,0,TAU); g.fill(); }
-  /* caixas no beco/doca */
+    const wx=b.x+14+fx*(b.w-28),wy=b.y+14+fy*(b.d-28);
+    if(noCorredor(wx-12,wy-12,24,24))continue;
+    const p=pt(wx,wy),rw=11+fx*7,rh=7+fy*4;
+    /* arbusto angular (sem bolinha verde brilhante no quintal) */
+    poly([[p[0]-rw,p[1]],[p[0]-rw*.35,p[1]-rh],[p[0]+rw*.3,p[1]-rh*1.25],
+          [p[0]+rw,p[1]-rh*.3],[p[0]+rw*.4,p[1]+2]],
+      i%2?"#2c4526":"#35522c");
+    poly([[p[0]-rw*.35,p[1]-rh],[p[0]+rw*.3,p[1]-rh*1.25],
+          [p[0]+rw*.15,p[1]-rh*.45],[p[0]-rw*.2,p[1]-rh*.4]],
+      "rgba(105,150,80,.45)"); }
+  /* caixas no beco/doca, fora do corredor de entrada */
   if(b.uso==="beco"||b.uso==="doca")for(let i=0;i<4;i++){
     const fx=hash2(b.seed,i,91),fy=hash2(b.seed,i,92);
     const cx=b.x+16+fx*(b.w-44),cy=b.y+16+fy*(b.d-44),sz=15+fx*9;
+    if(noCorredor(cx,cy,sz,sz))continue;
     const A=pt(cx,cy),B=pt(cx+sz,cy),C=pt(cx+sz,cy+sz),D=pt(cx,cy+sz);
     const up=(p)=>[p[0],p[1]-sz*.62];
     poly([D,C,up(C),up(D)],"#4a3d2c"); poly([C,B,up(B),up(C)],"#3a3023");
@@ -10015,7 +10103,7 @@ function muroCanvas(b){
   } else {
     /* sul: portao no centro (sobrado: no quintal lateral) */
     if(b.portao==="sul"){
-      const gc=b.dono==="sobrado"?x1+281:x1+b.w/2;
+      const gc=x1+b.w/2;
       wall(x1,y2,gc-23,y2,"sul"); wall(gc+23,y2,x2,y2,"sul");
       gate(gc,y2,"sul");
     } else wall(x1,y2,x2,y2,"sul");
@@ -12547,7 +12635,7 @@ playOpeningIntro();
 requestAnimationFrame(frame);
 
 /* API interna de teste (sem cheat visível p/ jogador) */
-window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPorto,setMap,buildMenuMaps,SCREEN_FILTERS,currentFilter,applyScreenFilter,setScreenFilter,postRealista,citySpriteScale,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,spawnBossTeste,BOSS_NUMBER_KEYS,gainXP,hurtPlayer,AudioSys,MEDIA,pointInBuilding,blockBuilding,blockBuildings,buildingsNear,CITY_PLAN,cityBlockType,roadClassV,roadClassH,lataoPerto,selectLatao,damageLatao,dropDoLatao,pegarDrop,bombaDoLatao,DROP_CHANCES,screenToWorld,crosswalkAt,stopArmsAt,buildingSignature,drawDistrictGround,segmentBlocked,hasLineOfSight,losHit,resolveMoveTarget,propsInView,lampsInView,bueiroCount,steerAround,VIEW:{W,H,IX,IY,angleDeg:Math.atan2(IY,IX)*180/Math.PI,get zoom(){return ZOOM}},weaponParams,toggleNovaMode,nearestTarget,buildingAlpha,entityBehindBuilding,moveCollide,buildingOccluders,buildingOcclusionTarget,updateBuildingOcclusion,BUILDING_OCCLUDED_ALPHA,drawBuilding,mapAtlasReady:()=>mapAtlasReady,drawGround,drawLamp,drawProp,shotSettings,SHOT_DEFAULTS,setShotColor,setShotThick,setOptTab,resetOptionDefaults,drawShotPreview,PROJECTILE_MAPS,projectileSprite,drawProjectileSprite,drawEnemyDamageIndicator,
+window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPorto,setMap,buildMenuMaps,SCREEN_FILTERS,currentFilter,applyScreenFilter,setScreenFilter,postRealista,citySpriteScale,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,spawnBossTeste,BOSS_NUMBER_KEYS,gainXP,hurtPlayer,AudioSys,MEDIA,pointInBuilding,blockBuilding,blockBuildings,buildingsNear,CITY_PLAN,cityBlockType,roadClassV,roadClassH,lataoPerto,selectLatao,damageLatao,dropDoLatao,pegarDrop,bombaDoLatao,DROP_CHANCES,screenToWorld,crosswalkAt,stopArmsAt,streetMarkingPlan,markingStop,buildingSignature,drawDistrictGround,segmentBlocked,hasLineOfSight,losHit,resolveMoveTarget,propsInView,lampsInView,bueiroCount,steerAround,VIEW:{W,H,IX,IY,angleDeg:Math.atan2(IY,IX)*180/Math.PI,get zoom(){return ZOOM}},weaponParams,toggleNovaMode,nearestTarget,buildingAlpha,entityBehindBuilding,moveCollide,buildingOccluders,buildingOcclusionTarget,updateBuildingOcclusion,BUILDING_OCCLUDED_ALPHA,drawBuilding,mapAtlasReady:()=>mapAtlasReady,drawGround,drawLamp,drawProp,shotSettings,SHOT_DEFAULTS,setShotColor,setShotThick,setOptTab,resetOptionDefaults,drawShotPreview,PROJECTILE_MAPS,projectileSprite,drawProjectileSprite,drawEnemyDamageIndicator,
   SAVE,TALENTS,SHOP,SHOP_COSTS,talentList,talentCount,talentUnlocked,buyTalent,buyShop,shopSpent,resetShop,resetAccount,defaultSave,vexUnlocked,charLocked,VEX_LOCK_TXT,hasTalent,cheatMoney,
   persistSave,applyPermanent,addPsycho,gainDC,psychoStageOf,diffScale,buildTalents,buildShop,buildEvolucao,playerAnimState,atlasFrameIndex,get playerAtlasReady(){return playerAtlasReady},get enemyAtlasReady(){return enemyAtlasReady},enemyAnimState,drawEnemyFrame,SPR_META,SPR_COMP,composedCanvas,drawComposedFrame,bossAnimState,get enemyAtlas(){return enemyAtlas},
   STATUS_CHIPS,WEAPON_CHIPS,SYNERGIES,CHIP_FAMILY,SYNERGY_INFECT_CHANCE,synergyCount,synergyLevelOf,synergyInfo,applySynergyBonus,STAT_CAPS,clampPlayerStats,chipAvailable,RARITY,rollRarity,rollChipOffers,MUTATORS,rollMutator,tryDash,DASH_CFG,updateAcidPools,chipPoolEntries,openLevelUp,chipPreview,chipPsychoCost,effectiveStats,buildPauseBuild,updateChipBar,registerChip,
@@ -12564,6 +12652,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 cidade-alinhada</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 mapa1-final</div>
 </body>
 </html>
