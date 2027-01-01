@@ -347,6 +347,88 @@
   #accresetcancel:hover{background:rgba(46,230,184,.14)}
   #accresetconfirm{background:#c62828;border:1px solid #ff8a80;color:#fff}
   #accresetconfirm:hover{background:#e53935}
+
+  /* ===== FILTROS DE TELA (filtros-menu): CSS leve sobre o canvas e o
+     fundo do menu; HUD/texto fora do filtro. Sem scanline/pixel art. ===== */
+  #filterfx{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;
+    transition:opacity .18s}
+  #filterfx::before{content:"";position:absolute;inset:0;opacity:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+    mix-blend-mode:overlay}
+  body[data-filter="neon"] #game,body[data-filter="neon"] #menuTitleBg,
+  body[data-filter="neon"] #menuposter,body[data-filter="neon"] #menuvideo,
+  body[data-filter="neon"] #filterpreview{
+    filter:saturate(1.85) contrast(1.28) brightness(1.06)!important}
+  body[data-filter="neon"] #filterfx{opacity:1;mix-blend-mode:screen;
+    background:radial-gradient(ellipse at 50% 42%,transparent 48%,rgba(124,77,255,.20) 82%,rgba(0,229,255,.16) 100%)}
+  body[data-filter="filme"] #game,body[data-filter="filme"] #menuTitleBg,
+  body[data-filter="filme"] #menuposter,body[data-filter="filme"] #menuvideo,
+  body[data-filter="filme"] #filterpreview{
+    filter:saturate(.62) contrast(1.18) brightness(.90) sepia(.18)!important}
+  body[data-filter="filme"] #filterfx{opacity:1;
+    background:radial-gradient(ellipse at center,transparent 38%,rgba(0,0,0,.38) 72%,rgba(0,0,0,.78) 100%)}
+  body[data-filter="filme"] #filterfx::before{opacity:.20}
+  body[data-filter="frio"] #game,body[data-filter="frio"] #menuTitleBg,
+  body[data-filter="frio"] #menuposter,body[data-filter="frio"] #menuvideo,
+  body[data-filter="frio"] #filterpreview{
+    filter:saturate(1.12) contrast(1.12) brightness(.96) hue-rotate(-8deg)!important}
+  body[data-filter="frio"] #filterfx{opacity:1;
+    background:linear-gradient(rgba(24,92,180,.16),rgba(8,36,96,.20)),
+      radial-gradient(ellipse at center,transparent 52%,rgba(2,10,42,.55) 100%)}
+  body[data-filter="quente"] #game,body[data-filter="quente"] #menuTitleBg,
+  body[data-filter="quente"] #menuposter,body[data-filter="quente"] #menuvideo,
+  body[data-filter="quente"] #filterpreview{
+    filter:saturate(1.30) contrast(1.12) brightness(1.02) sepia(.34) hue-rotate(-8deg)!important}
+  body[data-filter="quente"] #filterfx{opacity:1;
+    background:linear-gradient(rgba(190,92,28,.13),rgba(96,42,12,.16)),
+      radial-gradient(ellipse at center,transparent 52%,rgba(42,16,4,.52) 100%)}
+  body[data-filter="pbneon"] #game,body[data-filter="pbneon"] #menuTitleBg,
+  body[data-filter="pbneon"] #menuposter,body[data-filter="pbneon"] #menuvideo,
+  body[data-filter="pbneon"] #filterpreview{filter:url(#fPbNeon)!important}
+  body[data-filter="pbneon"] #filterfx{opacity:1;mix-blend-mode:screen;
+    background:radial-gradient(ellipse at 50% 44%,transparent 55%,rgba(0,229,255,.10) 100%)}
+  .filtergrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+  .filterbtn{pointer-events:auto;cursor:pointer;font-family:inherit;text-align:left;
+    min-height:clamp(76px,11vh,104px);padding:13px 15px;color:#f2e9e4;
+    background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.16);
+    transition:border-color .12s,background .12s,transform .12s}
+  .filterbtn:hover{border-color:rgba(46,230,184,.75);background:rgba(46,230,184,.07);
+    transform:translateY(-1px)}
+  .filterbtn.on{border-color:#2ee6b8;background:rgba(46,230,184,.12);
+    box-shadow:inset 0 0 0 1px rgba(46,230,184,.55),0 0 18px rgba(46,230,184,.22)}
+  .filterbtn .fname{display:block;font-size:clamp(15px,1.55vw,20px);font-weight:bold;
+    letter-spacing:.12em;color:#ff7a6b;margin-bottom:7px}
+  .filterbtn.on .fname{color:#2ee6b8}
+  .filterbtn .fdesc{display:block;font-size:clamp(12px,1.15vw,15px);line-height:1.45;
+    letter-spacing:.03em;color:#e8dcd6}
+  .filterbtn .fsw{display:block;height:10px;margin-top:10px;border:1px solid rgba(255,255,255,.25)}
+  .filterpreviewwrap{margin-top:18px;border:1px solid rgba(46,230,184,.5);
+    background:rgba(10,4,8,.72);padding:14px}
+  .filterpreviewwrap .ptitle{font-size:11px;font-weight:bold;letter-spacing:.3em;
+    color:#2ee6b8;margin-bottom:8px}
+  .filterpreviewbox{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.18);
+    background:#05060f;aspect-ratio:16/9}
+  #filterpreview{display:block;width:100%;height:100%}
+  .filterpreviewbox::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0}
+  body[data-filter="neon"] .filterpreviewbox::after{opacity:1;mix-blend-mode:screen;
+    background:radial-gradient(ellipse at 50% 42%,transparent 48%,rgba(124,77,255,.20) 82%,rgba(0,229,255,.16) 100%)}
+  body[data-filter="filme"] .filterpreviewbox::after{opacity:1;
+    background:radial-gradient(ellipse at center,transparent 38%,rgba(0,0,0,.38) 72%,rgba(0,0,0,.78) 100%)}
+  body[data-filter="frio"] .filterpreviewbox::after{opacity:1;
+    background:linear-gradient(rgba(24,92,180,.16),rgba(8,36,96,.20)),
+      radial-gradient(ellipse at center,transparent 52%,rgba(2,10,42,.55) 100%)}
+  body[data-filter="quente"] .filterpreviewbox::after{opacity:1;
+    background:linear-gradient(rgba(190,92,28,.13),rgba(96,42,12,.16)),
+      radial-gradient(ellipse at center,transparent 52%,rgba(42,16,4,.52) 100%)}
+  body[data-filter="pbneon"] .filterpreviewbox::after{opacity:1;mix-blend-mode:screen;
+    background:radial-gradient(ellipse at 50% 44%,transparent 55%,rgba(0,229,255,.10) 100%)}
+  @media (max-width:1100px){
+    .optbody{grid-template-columns:57% 36%;gap:7%}
+    .filtergrid{gap:9px;padding:10px}
+    .filterbtn{min-height:72px;padding:10px 11px}
+    .filterbtn .fname{font-size:14px;letter-spacing:.07em}
+    .filterbtn .fdesc{font-size:11.5px}}
+
   /* big atualização: psicose, talentos, loja */
   #psychowrap{width:clamp(140px,26vw,250px);height:10px;margin-top:6px;background:rgba(20,4,20,.88);border:2px solid #ff007f;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
   #psychofill{height:100%;width:0%;background:linear-gradient(90deg,#7c4dff,#ff007f,#ff1744);transition:width .2s}
@@ -2837,7 +2919,19 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
 <body>
 <div id="wrap"><div id="stage">
   <canvas id="game" width="1216" height="684"></canvas>
-  <div id="vig"></div>
+  <div id="vig"></div><div id="filterfx"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <filter id="fPbNeon" color-interpolation-filters="sRGB">
+      <feColorMatrix in="SourceGraphic" type="saturate" values="1.9" result="sat"/>
+      <feComponentTransfer in="sat" result="color">
+        <feFuncR type="linear" slope="0.82" intercept="-0.06"/>
+        <feFuncG type="linear" slope="0.82" intercept="-0.06"/>
+        <feFuncB type="linear" slope="0.82" intercept="-0.06"/>
+      </feComponentTransfer>
+      <feColorMatrix in="SourceGraphic" result="gray" values="0.276 0.540 0.104 0 0  0.276 0.540 0.104 0 0  0.276 0.540 0.104 0 0  0 0 0 1 0"/>
+      <feBlend in="color" in2="gray" mode="lighten"/>
+    </filter>
+  </defs></svg>
 
   <div id="hud" class="hidden">
     <div id="xpwrap"><div id="xpfill"></div></div>
@@ -2928,6 +3022,7 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
       <button class="opttab on" data-tab="jogo">JOGO</button>
       <button class="opttab" data-tab="controles">CONTROLES</button>
       <button class="opttab" data-tab="audio">ÁUDIO</button>
+      <button class="opttab" data-tab="filtro">FILTRO</button>
       <button class="optarrow" id="optnext" title="Próxima aba">›</button>
     </div>
     <div class="optbody">
@@ -2976,6 +3071,18 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
           <input type="checkbox" id="optmute" class="hidden">
         </div>
       </div>
+
+      <div class="optpane hidden" id="pane-filtro">
+        <div class="optsec">FILTRO DA TELA</div>
+        <div class="filtergrid" id="filtergrid">
+          <button class="filterbtn" data-filter="none"><span class="fname">SEM FILTRO</span><span class="fdesc">Visual original do jogo.</span><span class="fsw" style="background:linear-gradient(90deg,#26324d,#7df9ff,#ff5fb0)"></span></button>
+          <button class="filterbtn" data-filter="neon"><span class="fname">NEON CYBERPUNK</span><span class="fdesc">Cor e contraste fortes, brilho neon.</span><span class="fsw" style="background:linear-gradient(90deg,#00e5ff,#7c4dff,#ff007f,#ffe600)"></span></button>
+          <button class="filterbtn" data-filter="filme"><span class="fname">FILME ESCURO</span><span class="fdesc">Dessaturado, vinheta e grão de filme.</span><span class="fsw" style="background:linear-gradient(90deg,#050505,#4a423c,#9a8d82,#050505)"></span></button>
+          <button class="filterbtn" data-filter="frio"><span class="fname">FRIO NOTURNO</span><span class="fdesc">Azulado, clima de noite gelada.</span><span class="fsw" style="background:linear-gradient(90deg,#04122e,#1565c0,#7df9ff)"></span></button>
+          <button class="filterbtn" data-filter="quente"><span class="fname">QUENTE FERRUGEM</span><span class="fdesc">Tom quente de ferrugem, cara do porto.</span><span class="fsw" style="background:linear-gradient(90deg,#3a1606,#b85c1e,#ffb300)"></span></button>
+          <button class="filterbtn" data-filter="pbneon"><span class="fname">P&amp;B + NEON</span><span class="fdesc">Preto e branco com o neon aceso.</span><span class="fsw" style="background:linear-gradient(90deg,#111,#888,#eee 55%,#00e5ff 56%,#ff007f)"></span></button>
+        </div>
+      </div>
       <div class="optdesc">
         <h3 id="optdesctitle">COR DO TIRO</h3>
         <p id="optdesctext"></p>
@@ -2991,6 +3098,10 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
           </div>
           <div class="hexrow"><input id="shothex" maxlength="7" spellcheck="false">
             <button id="shotok">OK</button></div>
+        </div>
+        <div class="filterpreviewwrap" id="filterpreviewwrap" style="display:none">
+          <div class="ptitle">PRÉVIA AO VIVO</div>
+          <div class="filterpreviewbox"><canvas id="filterpreview" width="640" height="360"></canvas></div>
         </div>
       </div>
     </div>
@@ -3962,7 +4073,7 @@ function defaultSave(){ return {version:2,dc:0,carga:0,
   talents:{kai:{},nova:{},bucho:{},vex:{}},shop:{assinatura:0,projetil:0,cano:0,ciclo:0,carregador:0,dasharma:0},
   records:{bestPhase:0,bestTime:0,bestKills:0,runs:0,wins:0,bestWinTime:0},
   flags:{onboardingDone:false,firstBossDC:false,psychoStage2DC:false,
-    vexUnlocked:false,mapId:"cidade"}}; }
+    vexUnlocked:false,mapId:"cidade",filter:"none"}}; }
 function validSave(o){ if(!o||typeof o!=="object")return null;
   const d=defaultSave(),num=(v,max)=>clamp(Math.floor(+v||0),0,max);
   d.dc=num(o.dc,1e9); d.carga=num(o.carga,1e6);
@@ -3977,7 +4088,8 @@ function validSave(o){ if(!o||typeof o!=="object")return null;
   d.flags={onboardingDone:!!f.onboardingDone,firstBossDC:!!f.firstBossDC,
     psychoStage2DC:!!f.psychoStage2DC,
     vexUnlocked:!!f.vexUnlocked||d.records.wins>0,
-    mapId:f.mapId==="porto"?"porto":"cidade"};
+    mapId:f.mapId==="porto"?"porto":"cidade",
+    filter:["neon","filme","frio","quente","pbneon"].includes(f.filter)?f.filter:"none"};
   /* migração segura: save antigo de quem já jogou não recebe onboarding;
      quem já passou da fase 1 já matou boss (sem bônus retroativo) */
   if(o.flags===undefined&&d.records.runs>0)d.flags.onboardingDone=true;
@@ -4036,7 +4148,8 @@ function shopSpent(){ let total=0;
    automatico. Zera o save inteiro e limpa backup/recorde legado
    pra nada ressuscitar no proximo load. */
 function resetAccount(){
-  const fresh=defaultSave();
+  const keepFilter=currentFilter();
+  const fresh=defaultSave(); fresh.flags.filter=keepFilter;
   for(const k of Object.keys(SAVE))delete SAVE[k];
   Object.assign(SAVE,fresh);
   try{ localStorage.removeItem("horda404_save_bak");
@@ -11160,7 +11273,9 @@ function frame(now){
     const [px,py]=proj(cx,cy); G.cam.x=lerp(G.cam.x,px,.02); G.cam.y=lerp(G.cam.y,py,.02);
     if(Math.random()<dt*2)spawnParticles(cx+rand(-400,400),cy+rand(-400,400),2,"#00e5ff",40,.8,2);
     if(G.state==="options"&&optTab==="jogo")drawShotPreview(G.time);
-    updateFx(dt); render(); return;
+    updateFx(dt); render();
+    if(G.state==="options"&&optTab==="filtro")drawFilterPreview();
+    return;
   }
   if(G.state==="playing"){ updateXPOrbs(dt); updateDrops(dt);
     for(const arr of _blockCache.values())
@@ -11239,8 +11354,35 @@ function updateFx(dt){
       decals.splice(i,1); }
 }
 
-/* ===== tela de opções v11: abas JOGO | CONTROLES | ÁUDIO ===== */
-const OPT_TABS=["jogo","controles","audio"];
+
+/* ===== filtros de tela: escolha salva, troca na hora ===== */
+const SCREEN_FILTERS={
+  none:["SEM FILTRO","Visual original do jogo, sem nenhum filtro por cima."],
+  neon:["NEON CYBERPUNK","Saturação e contraste fortes com brilho neon. O visual mais cyberpunk dos seis."],
+  filme:["FILME ESCURO","Cor dessaturada, vinheta forte e grão de filme. Clima de cinema escuro."],
+  frio:["FRIO NOTURNO","Tom azulado de noite gelada, com vinheta leve nas bordas."],
+  quente:["QUENTE FERRUGEM","Tom quente de ferrugem e poeira — combina com o porto industrial."],
+  pbneon:["P&B + NEON","O mundo em preto e branco e só o neon continua aceso."]};
+function currentFilter(){ const f=SAVE.flags&&SAVE.flags.filter;
+  return SCREEN_FILTERS[f]?f:"none"; }
+function applyScreenFilter(id,persist){
+  if(!SCREEN_FILTERS[id])id="none";
+  document.body.dataset.filter=id;
+  if(SAVE.flags)SAVE.flags.filter=id;
+  for(const b of document.querySelectorAll(".filterbtn"))
+    b.classList.toggle("on",b.dataset.filter===id);
+  if(persist)persistSave(true);
+  return id; }
+function setScreenFilter(id){ AudioSys.init(); AudioSys.sfx("click");
+  applyScreenFilter(id,true);
+  setOptDesc("filtro"); drawFilterPreview(); }
+function drawFilterPreview(){ const cv=$("filterpreview"); if(!cv||!canvas.width)return;
+  const g=cv.getContext("2d"),sw=canvas.width,sh=canvas.height;
+  const cropH=Math.min(sh,sw*9/16),cropW=cropH*16/9;
+  g.drawImage(canvas,(sw-cropW)/2,(sh-cropH)/2,cropW,cropH,0,0,cv.width,cv.height); }
+
+/* ===== tela de opções: abas JOGO | CONTROLES | ÁUDIO | FILTRO ===== */
+const OPT_TABS=["jogo","controles","audio","filtro"];
 let optTab="jogo", optChar="kai";
 const OPT_DESC={
   personagem:["ARMA","Escolha de qual arma é o tiro que você quer pintar. Cada arma guarda a própria cor e espessura."],
@@ -11249,7 +11391,8 @@ const OPT_DESC={
   musica:["MÚSICA","Volume das trilhas do Suno: menu, horda e boss. Aplica na hora e o loop continua sem emenda."],
   efeitos:["EFEITOS","Volume dos tiros, impactos, recargas e demais efeitos sonoros do jogo."],
   narrador:["NARRADOR","Volume da voz do locutor. Enquanto ele fala, a música abaixa sozinha pra não cobrir a fala."],
-  mudo:["MUDO GERAL","Desliga todo o som do jogo. É o mesmo mudo da tecla M e do botão de som no HUD."]};
+  mudo:["MUDO GERAL","Desliga todo o som do jogo. É o mesmo mudo da tecla M e do botão de som no HUD."],
+  filtro:["FILTRO DA TELA","Muda o visual da partida e do fundo do menu na hora. O HUD e os textos ficam sem filtro pra continuar legível. A escolha fica salva."]};
 const CONTROLS_ROWS=[
   ["Andar","CLIQUE DIREITO","Clique direito no mapa para andar, igual LoL. Segure para continuar andando na direção do cursor."],
   ["Psicose","F","Com a vida abaixo de 20%, F ativa a ciberpsicose por 7s: +35% de dano, +30% de cadência, dash recarregando 2,5× mais rápido e cura gradual somando até 20% da vida máxima. A tela distorce durante. Recarga de 40s depois."],
@@ -11266,8 +11409,10 @@ function setOptTab(tab){ optTab=tab;
     b.classList.toggle("on",b.dataset.tab===tab);
   for(const t of OPT_TABS)$("pane-"+t).classList.toggle("hidden",t!==tab);
   $("shotpicker").style.display=tab==="jogo"?"":"none";
+  $("filterpreviewwrap").style.display=tab==="filtro"?"":"none";
   if(tab==="jogo"){ setOptDesc("cor"); syncShotUI(); }
   else if(tab==="audio"){ setOptDesc("musica"); AudioSys.syncAudioUI(); }
+  else if(tab==="filtro"){ setOptDesc("filtro"); applyScreenFilter(currentFilter(),false); drawFilterPreview(); }
   else setControlsDesc(0); }
 function setControlsDesc(i){ const r=CONTROLS_ROWS[i];
   $("optdesctitle").textContent=r[0].toUpperCase(); $("optdesctext").textContent=r[2];
@@ -11357,6 +11502,7 @@ function resetOptionDefaults(){
   saveShotSettings();
   AudioSys.setMuted(false);
   AudioSys.setVolumes({music:.2,sfx:.5,voice:.2});
+  applyScreenFilter("none",true);
   syncOptionsUI(); }
 function pickerDrag(el,fn){ let down=false;
   const pos=e=>{ const r=el.getBoundingClientRect();
@@ -11403,6 +11549,9 @@ function wireOptions(){
     setState("menu"); showRecord();
     toast("CONTA RESETADA — ◆ 0 DC • ⚡ 0 CARGA. BOA PRIMEIRA RUN!",3400); };
   $("optback").onclick=()=>setState("menu");
+  for(const b of document.querySelectorAll(".filterbtn")){
+    b.addEventListener("mouseenter",()=>setOptDesc("filtro"));
+    b.onclick=()=>setScreenFilter(b.dataset.filter); }
   buildControlsList(); buildPalette(); }
 
 
@@ -12418,13 +12567,14 @@ document.addEventListener("pointerdown",()=>{AudioSys.init();AudioSys.resume();
 /* ================= init ================= */
 document.title=GAME_TITLE;
 AudioSys.loadSettings();
+applyScreenFilter(currentFilter(),false);
 buildCards(); fitStage(); setupMenuVideo();
 { const [px,py]=proj(ORIGIN,ORIGIN); G.cam.x=px;G.cam.y=py; }
 playOpeningIntro();
 requestAnimationFrame(frame);
 
 /* API interna de teste (sem cheat visível p/ jogador) */
-window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPorto,setMap,buildMenuMaps,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,spawnBossTeste,BOSS_NUMBER_KEYS,gainXP,hurtPlayer,AudioSys,MEDIA,pointInBuilding,blockBuilding,blockBuildings,buildingsNear,CITY_PLAN,cityBlockType,roadClassV,roadClassH,lataoPerto,selectLatao,damageLatao,dropDoLatao,pegarDrop,bombaDoLatao,DROP_CHANCES,screenToWorld,crosswalkAt,stopArmsAt,buildingSignature,drawDistrictGround,segmentBlocked,hasLineOfSight,losHit,resolveMoveTarget,propsInView,lampsInView,bueiroCount,steerAround,VIEW:{W,H,IX,IY,angleDeg:Math.atan2(IY,IX)*180/Math.PI,get zoom(){return ZOOM}},weaponParams,toggleNovaMode,nearestTarget,buildingAlpha,entityBehindBuilding,moveCollide,buildingOccluders,buildingOcclusionTarget,updateBuildingOcclusion,BUILDING_OCCLUDED_ALPHA,drawBuilding,mapAtlasReady:()=>mapAtlasReady,drawGround,drawLamp,drawProp,shotSettings,SHOT_DEFAULTS,setShotColor,setShotThick,setOptTab,resetOptionDefaults,drawShotPreview,PROJECTILE_MAPS,projectileSprite,drawProjectileSprite,drawEnemyDamageIndicator,
+window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPorto,setMap,buildMenuMaps,SCREEN_FILTERS,currentFilter,applyScreenFilter,setScreenFilter,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,spawnBossTeste,BOSS_NUMBER_KEYS,gainXP,hurtPlayer,AudioSys,MEDIA,pointInBuilding,blockBuilding,blockBuildings,buildingsNear,CITY_PLAN,cityBlockType,roadClassV,roadClassH,lataoPerto,selectLatao,damageLatao,dropDoLatao,pegarDrop,bombaDoLatao,DROP_CHANCES,screenToWorld,crosswalkAt,stopArmsAt,buildingSignature,drawDistrictGround,segmentBlocked,hasLineOfSight,losHit,resolveMoveTarget,propsInView,lampsInView,bueiroCount,steerAround,VIEW:{W,H,IX,IY,angleDeg:Math.atan2(IY,IX)*180/Math.PI,get zoom(){return ZOOM}},weaponParams,toggleNovaMode,nearestTarget,buildingAlpha,entityBehindBuilding,moveCollide,buildingOccluders,buildingOcclusionTarget,updateBuildingOcclusion,BUILDING_OCCLUDED_ALPHA,drawBuilding,mapAtlasReady:()=>mapAtlasReady,drawGround,drawLamp,drawProp,shotSettings,SHOT_DEFAULTS,setShotColor,setShotThick,setOptTab,resetOptionDefaults,drawShotPreview,PROJECTILE_MAPS,projectileSprite,drawProjectileSprite,drawEnemyDamageIndicator,
   SAVE,TALENTS,SHOP,SHOP_COSTS,talentList,talentCount,talentUnlocked,buyTalent,buyShop,shopSpent,resetShop,resetAccount,defaultSave,vexUnlocked,charLocked,VEX_LOCK_TXT,hasTalent,cheatMoney,
   persistSave,applyPermanent,addPsycho,gainDC,psychoStageOf,diffScale,buildTalents,buildShop,buildEvolucao,playerAnimState,atlasFrameIndex,get playerAtlasReady(){return playerAtlasReady},get enemyAtlasReady(){return enemyAtlasReady},enemyAnimState,drawEnemyFrame,SPR_META,SPR_COMP,composedCanvas,drawComposedFrame,bossAnimState,get enemyAtlas(){return enemyAtlas},
   STATUS_CHIPS,WEAPON_CHIPS,SYNERGIES,CHIP_FAMILY,SYNERGY_INFECT_CHANCE,synergyCount,synergyLevelOf,synergyInfo,applySynergyBonus,STAT_CAPS,clampPlayerStats,chipAvailable,RARITY,rollRarity,rollChipOffers,MUTATORS,rollMutator,tryDash,DASH_CFG,updateAcidPools,chipPoolEntries,openLevelUp,chipPreview,chipPsychoCost,effectiveStats,buildPauseBuild,updateChipBar,registerChip,
@@ -12441,6 +12591,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 porto-textura</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 filtros-menu</div>
 </body>
 </html>
