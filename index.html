@@ -4208,45 +4208,25 @@ const QUARANTINE={blocks:12,minX:ORIGIN-6*BLOCK,maxX:ORIGIN+6*BLOCK,
 /* PORTO OCTOGONO (2027-01-01, ordem do Alisson): mesmo tamanho
    7200x7200 da cidade, mas octogono regular cercado, 1 portao so
    (norte, fechado, estrada depois dele) e agua alem das cercas. */
-const PORT_OCT={cx:ORIGIN,cy:ORIGIN,half:6*BLOCK,a:6*BLOCK*(Math.SQRT2-1)};
+const PORT_OCT={cx:ORIGIN,cy:ORIGIN,half:6*BLOCK,
+  a:6*BLOCK*(Math.SQRT2-1)}; /* a = meia-largura dos lados retos */
 PORT_OCT.lim=PORT_OCT.half+PORT_OCT.a;
-PORT_OCT.verts=null; /* cerca organica do mapa MCP (lazy: PORTO_CERCA) */
-PORT_OCT.gate={x:-1752,y:828}; /* portao unico oeste, fechado, pier depois */
-function portVerts(){ if(!PORT_OCT.verts)PORT_OCT.verts=PORTO_CERCA;
-  return PORT_OCT.verts; }
-function portDistCerca(x,y){ const V=portVerts(); let best=1e18;
-  for(let i=0;i<V.length;i++){ const [x1,y1]=V[i],
-      [x2,y2]=V[(i+1)%V.length];
-    const dx=x2-x1,dy=y2-y1,L2=dx*dx+dy*dy||1;
-    const t=clamp(((x-x1)*dx+(y-y1)*dy)/L2,0,1);
-    const px=x1+dx*t,py=y1+dy*t;
-    best=Math.min(best,Math.hypot(x-px,y-py)); }
-  return best; }
-function insidePortOct(x,y,pad=0){
-  /* dentro da cerca organica, com folga pad da grade */
-  const V=portVerts(); let dentro=false;
-  for(let i=0,j=V.length-1;i<V.length;j=i++){
-    const [xi,yi]=V[i],[xj,yj]=V[j];
-    if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)dentro=!dentro; }
-  if(!dentro)return pad<0&&portDistCerca(x,y)<-pad;
-  return pad<=0||portDistCerca(x,y)>=pad; }
-function clampPortOctPoint(x,y,pad=0){
-  if(insidePortOct(x,y,pad))return [x,y];
-  /* projeta no ponto da cerca mais perto e empurra pra dentro */
-  const V=portVerts(); let best=null,bd=1e18;
-  for(let i=0;i<V.length;i++){ const [x1,y1]=V[i],
-      [x2,y2]=V[(i+1)%V.length];
-    const dx=x2-x1,dy=y2-y1,L2=dx*dx+dy*dy||1;
-    const t=clamp(((x-x1)*dx+(y-y1)*dy)/L2,0,1);
-    const px=x1+dx*t,py=y1+dy*t,d=Math.hypot(x-px,y-py);
-    if(d<bd){bd=d;best=[px,py];} }
-  let [px,py]=best;
-  const cx=ORIGIN+300,cy=ORIGIN+300;
-  const dl=Math.hypot(cx-px,cy-py)||1;
-  const push=Math.max(0,pad)+6;
-  px+=(cx-px)/dl*push; py+=(cy-py)/dl*push;
-  if(!insidePortOct(px,py,0)){ px=cx; py=cy; }
-  return [px,py]; }
+PORT_OCT.verts=(()=>{ const {cx,cy,half:h,a}=PORT_OCT; return [
+  [cx-a,cy-h],[cx+a,cy-h],[cx+h,cy-a],[cx+h,cy+a],
+  [cx+a,cy+h],[cx-a,cy+h],[cx-h,cy+a],[cx-h,cy-a]]; })();
+PORT_OCT.gate={x:ORIGIN,y:ORIGIN-6*BLOCK};
+function insidePortOct(x,y,pad=0){ const o=PORT_OCT;
+  const dx=Math.abs(x-o.cx),dy=Math.abs(y-o.cy);
+  return dx<=o.half-pad&&dy<=o.half-pad&&
+    dx+dy<=o.lim-pad*Math.SQRT2; }
+function clampPortOctPoint(x,y,pad=0){ const o=PORT_OCT;
+  x=clamp(x,o.cx-o.half+pad,o.cx+o.half-pad);
+  y=clamp(y,o.cy-o.half+pad,o.cy+o.half-pad);
+  const dx=x-o.cx,dy=y-o.cy,lim=o.lim-pad*Math.SQRT2;
+  const soma=Math.abs(dx)+Math.abs(dy);
+  if(soma>lim){ const ex=(soma-lim)/2;
+    x-=Math.sign(dx)*ex; y-=Math.sign(dy)*ex; }
+  return [x,y]; }
 function insideQuarantine(x,y,pad=0){ const q=QUARANTINE;
   if(isPorto())return insidePortOct(x,y,pad);
   return x>=q.minX+pad&&x<=q.maxX-pad&&y>=q.minY+pad&&y<=q.maxY-pad; }
@@ -4282,15 +4262,15 @@ function clampQuarantine(e,feedback=false){ const pad=e.r||0;
 /* t do segmento ate a barreira (null se nao cruza) */
 function barrierHitT(x1,y1,x2,y2){ const q=QUARANTINE;
   if(insideQuarantine(x2,y2))return null;
-  if(isPorto()){ /* cerca organica: cruza o poligono = para na grade */
-    const V=portVerts(),dx=x2-x1,dy=y2-y1; let tHit=null;
-    for(let i=0;i<V.length;i++){ const [x3,y3]=V[i],
-        [x4,y4]=V[(i+1)%V.length];
-      const den=dx*(y4-y3)-dy*(x4-x3); if(Math.abs(den)<1e-9)continue;
-      const t=((x3-x1)*(y4-y3)-(y3-y1)*(x4-x3))/den;
-      const u=((x3-x1)*dy-(y3-y1)*dx)/den;
-      if(t>0&&t<=1&&u>=0&&u<=1&&(tHit===null||t<tHit))tHit=t; }
-    return tHit; }
+  if(isPorto()){ /* cerca do octogono: semiplanos (Cyrus-Beck) */
+    const o=PORT_OCT,dx=x2-x1,dy=y2-y1; let tExit=1;
+    const planos=[[1,0,o.cx+o.half],[-1,0,-(o.cx-o.half)],
+      [0,1,o.cy+o.half],[0,-1,-(o.cy-o.half)],
+      [1,1,o.cx+o.cy+o.lim],[1,-1,o.cx-o.cy+o.lim],
+      [-1,1,-o.cx+o.cy+o.lim],[-1,-1,-o.cx-o.cy+o.lim]];
+    for(const [nx,ny,b] of planos){ const den=nx*dx+ny*dy;
+      if(den>1e-9)tExit=Math.min(tExit,(b-(nx*x1+ny*y1))/den); }
+    return clamp(tExit,0,1); }
   const dx=x2-x1,dy=y2-y1; let t=1;
   if(dx>1e-9)t=Math.min(t,(q.maxX-x1)/dx);
   else if(dx<-1e-9)t=Math.min(t,(q.minX-x1)/dx);
@@ -4371,7 +4351,7 @@ const CITY_PLAN=[
    W agua (borda sul; doca na borda leste). Estruturas Blockbench em
    art/blockbench/estruturas/porto-* (build_porto_industrial.py). */
 const MAPS={cidade:{name:"MAPA 1 — CIDADE",sub:"QUARENTENA URBANA • PRAÇA 404"},
-  porto:{name:"MAPA 2 — PORTO",sub:"PORTO ORGÂNICO CERCADO • UM PORTÃO • MAR EM VOLTA"}};
+  porto:{name:"MAPA 2 — PORTO",sub:"OCTÓGONO CERCADO • UM PORTÃO • MAR EM VOLTA"}};
 const PORT_PLAN=[
   "KGSRTGKOSGRG",
   "GKOTKGSRGTKG",
@@ -4505,104 +4485,6 @@ function poolStructure(distrito,roll){
    espaco morto. Colisao/LOS pelo mesmo retangulo de sempre; agua e
    doca baixas nao bloqueiam tiro (semLOS), mas bloqueiam passagem. */
 const PORT_CORES=["#2e5f7a","#3f6b4f","#8a3b34","#9a6b2f","#5d6670","#5a4a72"];
-
-/* ===== MAPA PORTO ORGANICO (pacote MCP, edicao do Alisson) =====
-   mapa-porto-final-editado.bbmodel: layout livre fora da grade,
-   caminhos largos, cerca organica = limite jogavel, 1 portao oeste
-   fechado com pier depois, navio/farol na agua, sem faixa de rua.
-   Estruturas sprite renderizado + colisao pelo footprint; chao
-   renderizado (terra/ruas curvas/patios/cerca) sobre o mar animado. */
-const PORTO_MAPA_SRC="assets/img/porto-mapa-2b7b7f2c.webp";
-const PORTO_CHAO_SRC="assets/img/porto-chao-9e6c982e.webp";
-const PORTO_CHAO={ax:2059.3,ay:1835.2,escala:0.7000000000000001,w:4185,h:3730};
-const PORTO_ESTRUTURAS=[{"nome": "porto-portao-principal", "rect": [1175, 1952, 543, 564], "ancora": [250.0, 357.8], "ancoraWorld": [-1752.0, 828.0], "footprint": [-1818.6, 528.1, 129.6, 604.7], "h": 113, "semColisao": false}, {"nome": "porto-navio", "rect": [0, 0, 594, 1237], "ancora": [300.9, 997.6], "ancoraWorld": [2520.0, -2190.0], "footprint": [2102.0, -2418.3, 825.9, 408.5], "h": 422, "semColisao": true}, {"nome": "porto-farol", "rect": [1832, 0, 336, 868], "ancora": [158.6, 727.7], "ancoraWorld": [3972.0, -732.0], "footprint": [3828.4, -839.0, 336.9, 209.6], "h": 430, "semColisao": true}, {"nome": "porto-doca-3", "rect": [1907, 1241, 599, 639], "ancora": [301.3, 405.6], "ancoraWorld": [3432.0, -228.0], "footprint": [3081.0, -572.5, 682.8, 674.0], "h": 60, "semColisao": true}, {"nome": "porto-guindaste", "rect": [1165, 0, 663, 901], "ancora": [333.1, 756.4], "ancoraWorld": [2868.0, 72.0], "footprint": [2589.3, -96.1, 553.1, 350.5], "h": 305, "semColisao": false}, {"nome": "porto-guindaste-menor-5", "rect": [2510, 1241, 190, 618], "ancora": [94.7, 461.7], "ancoraWorld": [3744.0, 648.0], "footprint": [3590.0, 484.2, 287.9, 328.0], "h": 211, "semColisao": false}, {"nome": "porto-alfandega", "rect": [2172, 0, 574, 837], "ancora": [277.9, 673.2], "ancoraWorld": [-1128.0, 108.0], "footprint": [-1374.4, -136.4, 460.0, 449.9], "h": 251, "semColisao": false}, {"nome": "porto-armazem-7", "rect": [2750, 0, 667, 764], "ancora": [327.4, 512.5], "ancoraWorld": [-168.0, 1788.0], "footprint": [-446.9, 1497.4, 582.5, 570.4], "h": 81, "semColisao": false}, {"nome": "porto-armazem-8", "rect": [0, 1952, 539, 587], "ancora": [265.6, 395.0], "ancoraWorld": [1428.0, 2808.0], "footprint": [1139.5, 2523.1, 557.8, 554.5], "h": 60, "semColisao": false}, {"nome": "porto-conteineres-9", "rect": [2704, 1241, 588, 616], "ancora": [277.4, 420.7], "ancoraWorld": [2088.0, 288.0], "footprint": [1814.2, 1.1, 542.2, 523.8], "h": 60, "semColisao": false}, {"nome": "porto-conteineres-10", "rect": [2259, 1952, 509, 528], "ancora": [252.8, 362.2], "ancoraWorld": [1008.0, -132.0], "footprint": [767.4, -383.1, 453.0, 468.9], "h": 60, "semColisao": false}, {"nome": "porto-conteineres-b-11", "rect": [3421, 0, 581, 742], "ancora": [289.7, 469.2], "ancoraWorld": [3192.0, 1512.0], "footprint": [2921.7, 1268.6, 527.4, 457.0], "h": 141, "semColisao": false}, {"nome": "porto-conteineres-b-12", "rect": [1030, 1241, 449, 651], "ancora": [197.3, 414.1], "ancoraWorld": [-708.0, 2628.0], "footprint": [-972.9, 2334.2, 524.3, 562.3], "h": 60, "semColisao": false}, {"nome": "porto-conteineres-b-13", "rect": [0, 2543, 517, 428], "ancora": [261.8, 289.2], "ancoraWorld": [2232.0, 2052.0], "footprint": [1963.7, 1827.1, 516.1, 452.4], "h": 60, "semColisao": false}, {"nome": "porto-silos-14", "rect": [0, 1241, 470, 707], "ancora": [236.9, 554.6], "ancoraWorld": [372.0, -648.0], "footprint": [187.8, -805.8, 383.6, 302.8], "h": 250, "semColisao": false}, {"nome": "porto-tanques-15", "rect": [474, 1241, 552, 657], "ancora": [276.1, 431.1], "ancoraWorld": [-372.0, 48.0], "footprint": [-643.9, -213.3, 543.7, 522.7], "h": 60, "semColisao": false}, {"nome": "porto-chamine-16", "rect": [598, 0, 563, 957], "ancora": [287.1, 797.9], "ancoraWorld": [-1344.0, 1812.0], "footprint": [-1577.3, 1649.5, 447.4, 321.2], "h": 412, "semColisao": false}, {"nome": "porto-vagao-17", "rect": [1722, 1952, 533, 544], "ancora": [243.7, 394.6], "ancoraWorld": [732.0, 3228.0], "footprint": [479.3, 3100.2, 495.4, 207.7], "h": 112, "semColisao": false}, {"nome": "porto-vagao-18", "rect": [3296, 1241, 463, 598], "ancora": [202.1, 414.3], "ancoraWorld": [2028.0, 3348.0], "footprint": [1785.1, 3229.6, 493.3, 225.3], "h": 148, "semColisao": false}, {"nome": "porto-casa-sobrado-19", "rect": [1483, 1241, 420, 645], "ancora": [192.7, 467.4], "ancoraWorld": [3312.0, 2448.0], "footprint": [3117.9, 2246.2, 408.6, 375.4], "h": 155, "semColisao": false}, {"nome": "porto-casa-terrea-20", "rect": [3158, 1952, 413, 463], "ancora": [217.7, 280.5], "ancoraWorld": [3720.0, 2100.0], "footprint": [3565.3, 1920.3, 325.3, 379.7], "h": 60, "semColisao": false}, {"nome": "porto-casa-terrea-21", "rect": [521, 2543, 354, 376], "ancora": [181.9, 274.3], "ancoraWorld": [2748.0, 3192.0], "footprint": [2564.8, 3017.0, 346.4, 360.3], "h": 60, "semColisao": false}, {"nome": "porto-sucata-22", "rect": [543, 1952, 628, 576], "ancora": [314.1, 334.7], "ancoraWorld": [1032.0, 948.0], "footprint": [818.5, 758.9, 425.3, 377.8], "h": 91, "semColisao": false}, {"nome": "porto-sucata-23", "rect": [3575, 1952, 466, 454], "ancora": [232.7, 262.5], "ancoraWorld": [672.0, 2232.0], "footprint": [444.4, 1996.4, 455.5, 471.0], "h": 60, "semColisao": false}, {"nome": "porto-props-24", "rect": [1412, 2543, 546, 335], "ancora": [287.8, 230.3], "ancoraWorld": [312.0, 672.0], "footprint": [65.1, 521.5, 471.3, 384.0], "h": 60, "semColisao": true}, {"nome": "porto-props-25", "rect": [2772, 1952, 382, 511], "ancora": [213.0, 307.9], "ancoraWorld": [3684.0, 1512.0], "footprint": [3427.4, 1289.1, 447.7, 400.5], "h": 60, "semColisao": true}, {"nome": "porto-empilhadeira-26", "rect": [1098, 2543, 310, 336], "ancora": [145.8, 273.5], "ancoraWorld": [2508.0, 1290.0], "footprint": [2424.2, 1149.5, 217.5, 276.3], "h": 60, "semColisao": false}, {"nome": "porto-empilhadeira-27", "rect": [879, 2543, 215, 341], "ancora": [129.9, 229.6], "ancoraWorld": [-888.0, 2976.0], "footprint": [-973.5, 2869.6, 190.8, 245.9], "h": 72, "semColisao": false}];
-const PORTO_CERCA=[[-1807.2, 614.3], [-1690.0, 312.5], [-1572.8, 10.7], [-1455.5, -291.1], [-1151.5, -483.4], [-847.4, -675.7], [-543.3, -868.0], [-229.7, -930.7], [84.0, -993.4], [397.6, -1056.1], [711.2, -1118.7], [1036.7, -1074.2], [1362.1, -1029.6], [1687.6, -985.0], [2013.0, -940.4], [2307.1, -1041.1], [2601.2, -1141.7], [2895.3, -1242.4], [3189.3, -1343.0], [3503.2, -1159.5], [3817.0, -975.9], [4130.8, -792.4], [4247.1, -470.1], [4363.4, -147.7], [4479.7, 174.7], [4348.5, 486.8], [4217.2, 799.0], [4086.0, 1111.2], [4187.3, 1442.5], [4288.5, 1773.8], [4389.8, 2105.2], [4228.2, 2338.5], [4066.7, 2571.9], [3905.1, 2805.2], [3743.6, 3038.6], [3479.9, 3183.1], [3216.2, 3327.7], [2952.5, 3472.2], [2688.9, 3616.8], [2361.1, 3689.1], [2033.3, 3761.4], [1705.5, 3833.7], [1377.8, 3906.0], [1097.9, 3871.9], [818.0, 3837.7], [538.1, 3803.6], [258.2, 3769.4], [-21.7, 3735.3], [-322.4, 3598.3], [-623.1, 3461.3], [-923.9, 3324.3], [-1224.6, 3187.3], [-1393.4, 2924.3], [-1562.1, 2661.3], [-1730.9, 2398.3], [-1899.7, 2135.3], [-1828.5, 1862.0], [-1757.3, 1588.7], [-1686.1, 1315.4]];
-const portoMapaImg=new Image(); let portoMapaReady=false;
-portoMapaImg.onload=()=>{portoMapaReady=true;};
-portoMapaImg.src=PORTO_MAPA_SRC;
-const portoChaoImg=new Image(); let portoChaoReady=false;
-portoChaoImg.onload=()=>{portoChaoReady=true;};
-portoChaoImg.src=PORTO_CHAO_SRC;
-let _portoBuildings=null;
-function portoBuildings(){
-  if(_portoBuildings)return _portoBuildings;
-  _portoBuildings=PORTO_ESTRUTURAS.map((e,i)=>{
-    const [x,y,w,d]=e.footprint;
-    return {bx:Math.floor((x+w/2)/BLOCK),by:Math.floor((y+d/2)/BLOCK),
-      distrito:"K",tipo:e.nome,x,y,w,d,h:e.h,tintIdx:0,
-      tint:BUILD_TINTS[0],flip:false,roof:0,neon:"#22d3ee",sign:null,
-      seed:9000+i,portoMapa:e,semColisao:e.semColisao,
-      semLOS:e.semColisao,sortD:x+w+y+d}; });
-  /* lataos destrutiveis em pontos abertos do mapa novo */
-  for(const [lx,ly] of [[1500,1250],[-600,900],[2400,700],[900,2600],
-      [3000,2100],[-900,-100]]){
-    if(pointInBuildingRaw(lx,ly,60))continue;
-    _portoBuildings.push({bx:Math.floor(lx/BLOCK),by:Math.floor(ly/BLOCK),
-      distrito:"K",tipo:"latao",x:lx-38,y:ly-22,w:76,d:44,h:50,
-      tintIdx:0,tint:BUILD_TINTS[0],flip:false,roof:0,neon:"#22d3ee",
-      sign:null,seed:9100+lx,render:"prop",sprite:"latao",
-      hp:160,maxHp:160,r:38,destrutivel:true,dead:false,carcacaT:0,
-      flash:0,shake:0,id:"latao:porto:"+lx+":"+ly,sortD:lx+ly+120}); }
-  return _portoBuildings; }
-function pointInBuildingRaw(x,y,pad=0){
-  for(const b of _portoBuildings||[]){
-    if(b.semColisao||b.tipo==="latao")continue;
-    if(x>b.x-pad&&x<b.x+b.w+pad&&y>b.y-pad&&y<b.y+b.d+pad)return true; }
-  return false; }
-function drawPortoMapaBuilding(b){
-  const e=b.portoMapa, alpha=buildingAlpha(b);
-  if(!portoMapaReady)return;
-  const [sx,sy]=w2s(e.ancoraWorld[0],e.ancoraWorld[1]);
-  const k=1/1.25; /* px atlas -> raw */
-  ctx.save(); ctx.globalAlpha=alpha;
-  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
-  ctx.drawImage(portoMapaImg,e.rect[0],e.rect[1],e.rect[2],e.rect[3],
-    sx-e.ancora[0]*k,sy-e.ancora[1]*k,e.rect[2]*k,e.rect[3]*k);
-  ctx.restore(); ctx.globalAlpha=1; }
-function drawPortoChao(){
-  /* mar animado por baixo (drawPortOutside desenha depois, fora da
-     cerca); aqui a terra renderizada com recorte da vista */
-  const vb=viewBoundsRaw(60);
-  ctx.fillStyle="#17384a";ctx.fillRect(vb.x0,vb.y0,vb.x1-vb.x0,vb.y1-vb.y0);
-  if(!portoChaoReady)return;
-  const [ox,oy]=w2s(ORIGIN,ORIGIN), k=1/PORTO_CHAO.escala;
-  const dx=ox-PORTO_CHAO.ax*k, dy=oy-PORTO_CHAO.ay*k;
-  const dw=PORTO_CHAO.w*k, dh=PORTO_CHAO.h*k;
-  /* recorta a fonte p/ area visivel (imagem grande, FPS) */
-  const vx0=Math.max(dx,vb.x0), vy0=Math.max(dy,vb.y0);
-  const vx1=Math.min(dx+dw,vb.x1), vy1=Math.min(dy+dh,vb.y1);
-  if(vx1<=vx0||vy1<=vy0)return;
-  ctx.save(); ctx.imageSmoothingEnabled=true;
-  ctx.imageSmoothingQuality="high";
-  ctx.drawImage(portoChaoImg,
-    (vx0-dx)/k,(vy0-dy)/k,(vx1-vx0)/k,(vy1-vy0)/k,
-    vx0,vy0,vx1-vx0,vy1-vy0);
-  ctx.restore();
-  /* refino do patio: junta de concreto + grao gasto deterministico
-     dentro da cerca (sem bolinha/elipse, sem faixa de rua) */
-  ctx.save(); ctx.beginPath();
-  portVerts().forEach(([vx,vy],i)=>{ const [sx,sy]=w2s(vx,vy);
-    if(i===0)ctx.moveTo(sx,sy);else ctx.lineTo(sx,sy); });
-  ctx.closePath(); ctx.clip();
-  const v=visibleCells(120);
-  ctx.strokeStyle="rgba(30,26,20,.16)"; ctx.lineWidth=1.4;
-  ctx.beginPath();
-  for(let x=Math.floor(v.minX/300)*300;x<v.maxX;x+=300){
-    const [ax,ay]=w2s(x,v.minY),[bx,by]=w2s(x,v.maxY);
-    ctx.moveTo(ax,ay);ctx.lineTo(bx,by); }
-  for(let y=Math.floor(v.minY/300)*300;y<v.maxY;y+=300){
-    const [ax,ay]=w2s(v.minX,y),[bx,by]=w2s(v.maxX,y);
-    ctx.moveTo(ax,ay);ctx.lineTo(bx,by); }
-  ctx.stroke();
-  ctx.fillStyle="rgba(40,34,26,.20)";
-  for(let x=Math.floor(v.minX/150)*150;x<v.maxX;x+=150)
-    for(let y=Math.floor(v.minY/150)*150;y<v.maxY;y+=150){
-      const wx=x+hash2(x,y,5100)*130, wy=y+hash2(x,y,5101)*130;
-      if(!insidePortOct(wx,wy,10))continue;
-      const [sx,sy]=w2s(wx,wy);
-      ctx.fillRect(sx,sy,2.4,1.6); }
-  ctx.restore(); }
-
 function portBlockBuildings(bx,by,distrito,mk,H2,arr){
   /* marco unico (Alisson 2027-01-01: "vi umas 5 alfandegas"):
      alfandega so no lote (3,-4) perto do portao; os outros lotes O
@@ -4753,11 +4635,7 @@ function blockBuildings(bx,by){
       neon:SIGN_NEON[Math.floor(H2(503+arr.length*13)*SIGN_NEON.length)],
       sign:null,seed:Math.floor(H2(504+arr.length*13)*99999)+1,...extra};
     arr.push(b); return b; };
-  if(isPorto()){ /* mapa organico MCP: estrutura nasce no bloco do centro */
-    const arr2=portoBuildings().filter(b=>b.bx===bx&&b.by===by);
-    if(_blockCache.size>400)_blockCache.clear();
-    _blockCache.set(key,arr2); return arr2; }
-  if(false&&portBlockBuildings(bx,by,distrito,mk,H2,arr)){
+  if(isPorto()&&portBlockBuildings(bx,by,distrito,mk,H2,arr)){
     if(_blockCache.size>400)_blockCache.clear();
     _blockCache.set(key,arr); return arr; }
   if(distrito==="P"){ arr.push({...PRACA_TOWER});
@@ -4944,16 +4822,13 @@ function blockBuildings(bx,by){
 }
 function blockBuilding(bx,by){ const a=blockBuildings(bx,by); return a.length?a[0]:null; }
 function buildingsNear(x,y){
-  if(isPorto())return portoBuildings();
   const out=[], bx=Math.floor(x/BLOCK), by=Math.floor(y/BLOCK);
   for(let i=bx-1;i<=bx+1;i++)for(let j=by-1;j<=by+1;j++)
     for(const b of blockBuildings(i,j))out.push(b);
   return out;
 }
 function pointInBuilding(x,y,pad=0){
-  const lista=isPorto()?portoBuildings()
-    :blockBuildings(Math.floor(x/BLOCK),Math.floor(y/BLOCK));
-  for(const b of lista){
+  for(const b of blockBuildings(Math.floor(x/BLOCK),Math.floor(y/BLOCK))){
     if(b.semColisao||b.arenaBroken||b.tipo==="latao"||b.dead)continue;
     if(x>b.x-pad&&x<b.x+b.w+pad&&y>b.y-pad&&y<b.y+b.d+pad)return true; }
   return false;
@@ -4993,12 +4868,9 @@ function losHit(x1,y1,x2,y2,pad=0){
   const minx=Math.min(x1,x2)-pad,maxx=Math.max(x1,x2)+pad;
   const miny=Math.min(y1,y2)-pad,maxy=Math.max(y1,y2)+pad;
   let best=null;
-  const blocos=isPorto()?[portoBuildings()]
-    :(()=>{ const r=[]; for(let bx=Math.floor(minx/BLOCK);bx<=Math.floor(maxx/BLOCK);bx++)
-      for(let by=Math.floor(miny/BLOCK);by<=Math.floor(maxy/BLOCK);by++)
-        r.push(blockBuildings(bx,by)); return r; })();
-  for(const bloco of blocos)
-    for(const b of bloco){
+  for(let bx=Math.floor(minx/BLOCK);bx<=Math.floor(maxx/BLOCK);bx++)
+  for(let by=Math.floor(miny/BLOCK);by<=Math.floor(maxy/BLOCK);by++)
+    for(const b of blockBuildings(bx,by)){
       if(b.semColisao||b.semLOS||b.arenaBroken||b.tipo==="latao"||b.dead)continue; /* prop baixo/muro nao bloqueia tiro */
       if(b.x+b.w+pad<minx||b.x-pad>maxx||b.y+b.d+pad<miny||b.y-pad>maxy)continue;
       const t=segmentRectT(x1,y1,x2,y2,b,pad);
@@ -5034,12 +4906,9 @@ function solidRectsNear(x1,y1,x2,y2,pad){
   const minx=Math.min(x1,x2)-pad,maxx=Math.max(x1,x2)+pad;
   const miny=Math.min(y1,y2)-pad,maxy=Math.max(y1,y2)+pad;
   const out=[];
-  const blocos2=isPorto()?[portoBuildings()]
-    :(()=>{ const r=[]; for(let bx=Math.floor(minx/BLOCK);bx<=Math.floor(maxx/BLOCK);bx++)
-      for(let by=Math.floor(miny/BLOCK);by<=Math.floor(maxy/BLOCK);by++)
-        r.push(blockBuildings(bx,by)); return r; })();
-  for(const bloco of blocos2)
-    for(const b of bloco){
+  for(let bx=Math.floor(minx/BLOCK);bx<=Math.floor(maxx/BLOCK);bx++)
+  for(let by=Math.floor(miny/BLOCK);by<=Math.floor(maxy/BLOCK);by++)
+    for(const b of blockBuildings(bx,by)){
       if(b.semColisao||b.arenaBroken||b.dead)continue;
       if(b.x+b.w<minx||b.x>maxx||b.y+b.d<miny||b.y>maxy)continue;
       out.push(b); }
@@ -5440,7 +5309,33 @@ function drawPortGate(){
     ctx.fillRect(qx+4,qy-PH+16,5,34); }
   ctx.restore();
 }
-function portFenceDrawables(){ return []; /* cerca do modelo, no chao */ }
+function portFenceDrawables(){
+  /* cerca procedural em TODA a volta do octogono (sem sprite de
+     frente), UM portao so no norte, fechado, estrada depois. */
+  const q=QUARANTINE,o=PORT_OCT,out=[];
+  const seg=(x1,y1,x2,y2)=>out.push({d:(x1+x2+y1+y2)/2+2,
+    f:()=>drawPortFenceSegment(x1,y1,x2,y2,false)});
+  const trecho=(x1,y1,x2,y2)=>{
+    const n=Math.max(1,Math.round(Math.hypot(x2-x1,y2-y1)/300));
+    for(let k=0;k<n;k++)
+      seg(x1+(x2-x1)*k/n,y1+(y2-y1)*k/n,
+          x1+(x2-x1)*(k+1)/n,y1+(y2-y1)*(k+1)/n); };
+  const g=o.gate, meia=334;
+  /* norte: cerca ate os pilares, portao no meio */
+  trecho(o.cx-o.a,q.minY,g.x-meia,q.minY);
+  trecho(g.x+meia,q.minY,o.cx+o.a,q.minY);
+  out.push({d:g.x+g.y+2,f:()=>drawPortGate()});
+  /* sul */
+  trecho(o.cx-o.a,q.maxY,o.cx+o.a,q.maxY);
+  /* oeste/leste */
+  trecho(q.minX,o.cy-o.a,q.minX,o.cy+o.a);
+  trecho(q.maxX,o.cy-o.a,q.maxX,o.cy+o.a);
+  /* diagonais */
+  const V=o.verts;
+  for(const [i1,i2] of [[1,2],[3,4],[5,6],[7,0]])
+    trecho(V[i1][0],V[i1][1],V[i2][0],V[i2][1]);
+  return out;
+}
 function drawPortOutside(){
   /* alem das cercas e TUDO agua (so visual): mar animado em volta
      do octogono inteiro + estrada de concreto saindo do portao
@@ -5448,14 +5343,14 @@ function drawPortOutside(){
   const v=visibleCells(420),o=PORT_OCT,g=o.gate;
   const vb0=viewBoundsRaw(90);
   const outer=[[vb0.x0,vb0.y0],[vb0.x1,vb0.y0],[vb0.x1,vb0.y1],[vb0.x0,vb0.y1]];
-  const oct=portVerts().map(([x,y])=>w2s(x,y));
+  const oct=o.verts.map(([x,y])=>w2s(x,y));
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(outer[0][0],outer[0][1]);
   for(let i=1;i<4;i++)ctx.lineTo(outer[i][0],outer[i][1]);
   ctx.closePath();
   ctx.moveTo(oct[0][0],oct[0][1]);
-  for(let i=1;i<oct.length;i++)ctx.lineTo(oct[i][0],oct[i][1]);
+  for(let i=1;i<8;i++)ctx.lineTo(oct[i][0],oct[i][1]);
   ctx.closePath();
   ctx.clip("evenodd");
   /* mar animado (Alisson 2027-01-01: "agua tbm n tem animacao"):
@@ -5522,13 +5417,52 @@ function drawPortOutside(){
     ctx.lineWidth=lw*(0.85+0.3*pulso);
     ctx.setLineDash([46,30]);ctx.lineDashOffset=-t*36-off*2.2;
     ctx.beginPath();
-    const oo=PORT_OCT,esc=1+off/2600;
-    const pts=portVerts().map(([vx,vy])=>
-      w2s(oo.cx+300+(vx-oo.cx-300)*esc,oo.cy+300+(vy-oo.cy-300)*esc));
+    const oo=PORT_OCT,esc=1+off/Math.max(1,oo.half);
+    const pts=oo.verts.map(([vx,vy])=>
+      w2s(oo.cx+(vx-oo.cx)*esc,oo.cy+(vy-oo.cy)*esc));
     ctx.moveTo(pts[0][0],pts[0][1]);
-    for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+    for(let i=1;i<8;i++)ctx.lineTo(pts[i][0],pts[i][1]);
     ctx.closePath();ctx.stroke(); }
   ctx.setLineDash([]);
+  /* estrada depois do portao: pier de concreto GASTO sobre o mar
+     (Alisson 2027-01-01 "isso aq ta meio?"): placa com junta,
+     rachadura, grao e meio-fio; sem poste, sem bolinha, sem
+     cinza liso. Faixa central gasta e so a da estrada. */
+  isoPoly(g.x-196,g.y-2050,392,2050,"#2c2f33",null);      /* ombro */
+  isoPoly(g.x-158,g.y-2050,316,2050,"#3d4148",null);      /* placa */
+  isoPoly(g.x-158,g.y-2050,316,2050,null,"rgba(0,0,0,.4)",0,2);
+  for(let y=g.y-2050;y<g.y;y+=205){                       /* placas */
+    isoPoly(g.x-158,y,316,205,
+      (Math.round((g.y-y)/205)%2)?"rgba(255,255,255,.035)"
+        :"rgba(0,0,0,.05)",null);
+    linhaMundo(g.x-158,y,g.x+158,y,"rgba(8,10,12,.55)",3.4);
+    linhaMundo(g.x-158,y+3,g.x+158,y+3,"rgba(210,220,230,.10)",1.4); }
+  linhaMundo(g.x,g.y-2050,g.x,g.y,"rgba(8,10,12,.35)",2.4);
+  for(let y=g.y-1960;y<g.y-120;y+=250)                    /* centro gasto */
+    linhaMundo(g.x,y,g.x,y+105,"rgba(216,190,110,.34)",5);
+  for(let i=0;i<46;i++){                                  /* grao/rachadura */
+    const px=g.x-150+hash2(i,7,4400)*300;
+    const py=g.y-2020+hash2(i,7,4401)*1980;
+    const [sx,sy]=w2s(px,py); if(!inViewRaw(sx,sy,40))continue;
+    if(i%3){ ctx.fillStyle=i%2?"rgba(0,0,0,.20)":"rgba(220,228,240,.10)";
+      ctx.fillRect(sx,sy,3.2,2); }
+    else linhaMundo(px,py,px+26-hash2(i,7,4402)*52,
+      py+34+hash2(i,7,4403)*40,"rgba(10,12,14,.4)",1.6); }
+  for(const lado of [-1,1]){                              /* meio-fio */
+    const ex=g.x+lado*172;
+    isoPoly(ex-14,g.y-2050,28,2050,"#4a4f55",null);
+    linhaMundo(ex+lado*14,g.y-2050,ex+lado*14,g.y,
+      "rgba(215,225,235,.30)",2.6);
+    linhaMundo(ex-lado*14,g.y-2050,ex-lado*14,g.y,
+      "rgba(0,0,0,.45)",2.6);
+    for(let y=g.y-2050;y<g.y;y+=205)
+      linhaMundo(ex-14,y,ex+14,y,"rgba(8,10,12,.5)",2.6); }
+  /* escurece um pouco o fora (dentro e a area da batalha) */
+  ctx.fillStyle="rgba(0,0,0,.13)";
+  { const vb=viewBoundsRaw(90);
+    ctx.fillRect(vb.x0,vb.y0,vb.x1-vb.x0,vb.y1-vb.y0); }
+  /* vista toda: sem faixa preta vertical (fillRect 0,0,W,H dentro
+     do zoom virava retangulo cortando o mar) */
   ctx.restore();
 }
 function barrierDrawables(){
@@ -5749,7 +5683,6 @@ function drawDistrictGround(bx,by,x0,y0,bs){
       `rgba(216,172,30,${.30*fa})`,0,2); }
 }
 function drawGround(){
-  if(isPorto()){ drawPortoChao(); return; }
   syncChaoPalette();
   const vb=viewBoundsRaw(0);
   ctx.fillStyle="#1d2326";ctx.fillRect(vb.x0,vb.y0,vb.x1-vb.x0,vb.y1-vb.y0);
@@ -5913,7 +5846,13 @@ function propsInView(){
         !insidePortOct(x0+dx,y0+dy,26))return;
       out.push({x:x0+dx,y:y0+dy,kind,
         seed:Math.floor(hash2(bx,by,83+dx)*9999)}); };
-    if(isPorto())continue; /* props ja estao no modelo do mapa */
+    if(isPorto()){
+      if(distrito==="D"){ add(424,190,"bollard"); add(424,300,"bollard");
+        add(424,410,"bollard"); }
+      else if(distrito==="K"||distrito==="T"||distrito==="R"){
+        if(hash2(bx,by,1240)<.8)add(300,141,"barrel");
+        if(hash2(bx,by,1241)<.6)add(141,300,"crate"); }
+      continue; }
     if(distrito==="P"){
       /* Praca livre (pedido do Alisson 2026-12-30): fora as 4
          arvores internas dos meios dos lados, encostadas na torre
@@ -6045,7 +5984,7 @@ let keys={};
 
 function newPlayer(charId){
   const c=CHARS[charId];
-  return {charId,x:isPorto()?1380:ORIGIN,y:isPorto()?540:ORIGIN,vx:0,vy:0,r:16,tx:null,ty:null,faceX:1,faceY:0,walk:0,moving:false,
+  return {charId,x:ORIGIN,y:ORIGIN,vx:0,vy:0,r:16,tx:null,ty:null,faceX:1,faceY:0,walk:0,moving:false,
     hp:c.hp,maxHp:c.hp,speed:c.speed,dmg:c.dmg,rate:c.rate,range:c.range,ranges:c.ranges?{...c.ranges}:null,crit:c.crit,critDmg:c.critDmg,
     projSpeed:c.projSpeed,spread:c.spread,pellets:c.pellets,magSize:c.mag,ammo:c.mag===Infinity?Infinity:c.mag,
     reloadTime:c.reload,reloading:0,fireCd:0,shotCount:0,autoTarget:null,
@@ -6086,7 +6025,7 @@ function startRun(charId){
   $("hud").classList.remove("hidden"); $("bosswrap").classList.add("hidden");
   $("charinfo").textContent=CHARS[charId].name;
   document.body.classList.toggle("nova",charId==="nova"&&G.player.supreme);
-  showBanner("FASE 1"); toast(isPorto()?"Sobreviva 6:00 e derrote o CAPITÃO FERRUGEM — porto orgânico cercado, clique direito anda, ESPAÇO dash":"Sobreviva 6:00 e destrua a MAMA-CORE — quarentena 12×12, clique direito anda, ESPAÇO dash");
+  showBanner("FASE 1"); toast(isPorto()?"Sobreviva 6:00 e derrote o CAPITÃO FERRUGEM — porto industrial abandonado, clique direito anda, ESPAÇO dash":"Sobreviva 6:00 e destrua a MAMA-CORE — quarentena 12×12, clique direito anda, ESPAÇO dash");
   startTutorial();
   AudioSys.init();AudioSys.resume();AudioSys.resetVoice();AudioSys.voice("horde");
   AudioSys.music("horde"); updateHUD();
@@ -8738,13 +8677,13 @@ function drawMinimap(){ const el=$("minimap"); if(!el||!G.player)return;
   { const [x0,y0]=toMap(q.minX,q.minY),[x1,y1]=toMap(q.maxX,q.maxY);
     if(isPorto()){ /* terra = octogono; em volta, mar */
       c.fillStyle="#211d18";c.beginPath();
-      portVerts().forEach(([vx,vy],i)=>{ const [mx,my]=toMap(vx,vy);
+      PORT_OCT.verts.forEach(([vx,vy],i)=>{ const [mx,my]=toMap(vx,vy);
         if(i===0)c.moveTo(mx,my);else c.lineTo(mx,my); });
       c.closePath();c.fill();
       /* estrada saindo do portao unico */
       const [gx,gy]=toMap(PORT_OCT.gate.x,PORT_OCT.gate.y);
       c.strokeStyle="rgba(200,210,220,.55)";c.lineWidth=3;
-      c.beginPath();c.moveTo(gx,gy);c.lineTo(gx-90*scale*10,gy);c.stroke(); }
+      c.beginPath();c.moveTo(gx,gy);c.lineTo(gx,gy-90*scale*10);c.stroke(); }
     else { c.fillStyle="#101A30";c.fillRect(x0,y0,x1-x0,y1-y0); }
     /* bancos de fog fora do limite (so cidade) */
     c.save(); c.beginPath();c.rect(0,0,S,S);
@@ -8760,7 +8699,7 @@ function drawMinimap(){ const el=$("minimap"); if(!el||!G.player)return;
      azul, estacionamento cinza, mercado laranja, praca/campinho
      verde, galpao oliva */
   if(isPorto()){ c.save();c.beginPath();
-    portVerts().forEach(([vx,vy],i)=>{ const [mx,my]=toMap(vx,vy);
+    PORT_OCT.verts.forEach(([vx,vy],i)=>{ const [mx,my]=toMap(vx,vy);
       if(i===0)c.moveTo(mx,my);else c.lineTo(mx,my); });
     c.closePath();c.clip(); }
   { const USE_COL={H:"rgba(120,140,170,.16)",C:"rgba(96,165,250,.30)",
@@ -8771,22 +8710,14 @@ function drawMinimap(){ const el=$("minimap"); if(!el||!G.player)return;
       K:"rgba(45,140,180,.40)",S:"rgba(190,200,212,.40)",T:"rgba(216,172,30,.38)",
       O:"rgba(200,160,110,.40)",F:"rgba(255,120,60,.42)",R:"rgba(150,90,60,.42)",
       N:"rgba(255,176,46,.55)",D:"rgba(80,180,200,.45)",W:"rgba(20,90,130,.65)"};
-    if(isPorto()){ /* estruturas do mapa organico, sem grade */
-      for(const b of portoBuildings()){
-        if(b.tipo==="latao")continue;
-        const [mx,my]=toMap(b.x,b.y),[mx2,my2]=toMap(b.x+b.w,b.y+b.d);
-        if(mx2<0||my2<0||mx>S||my>S)continue;
-        c.fillStyle=b.semColisao?"rgba(80,180,200,.45)"
-          :"rgba(216,172,30,.42)";
-        c.fillRect(mx,my,Math.max(2,mx2-mx),Math.max(2,my2-my)); } }
-    else for(let bx=-4;bx<=7;bx++)for(let by=-4;by<=7;by++){
+    for(let bx=-4;bx<=7;bx++)for(let by=-4;by<=7;by++){
       const [mx,my]=toMap(bx*BLOCK+150,by*BLOCK+150);
       const [mx2,my2]=toMap(bx*BLOCK+450,by*BLOCK+450);
       if(mx2<0||my2<0||mx>S||my>S)continue;
       c.fillStyle=USE_COL[cityBlockType(bx,by)]||"rgba(120,160,210,.2)";
       c.fillRect(mx,my,mx2-mx,my2-my); } }
   /* malha viaria: ruas nos eixos dos quarteiroes, so dentro */
-  for(let b=-4;!isPorto()&&b<=8;b++){
+  for(let b=-4;b<=8;b++){
     const vx=b*BLOCK, hy=b*BLOCK;
     const clsV=roadClassV(b), clsH=roadClassH(b);
     const drawRoad=(cls,xa,ya,xb,yb)=>{
@@ -8799,8 +8730,8 @@ function drawMinimap(){ const el=$("minimap"); if(!el||!G.player)return;
     drawRoad(clsH,q.minX,hy,q.maxX,hy); }
   if(isPorto())c.restore();
   /* Praca 404 */
-  { const [mx,my]=isPorto()?toMap(2865,80):toMap(900,1500);
-    if(isPorto()){ /* guindaste-marco do mapa novo */
+  { const [mx,my]=toMap(900,1500);
+    if(isPorto()){ /* guindaste-marco no lugar da praca */
       if(Math.hypot(mx-C,my-C)<C-12){
         c.fillStyle="rgba(255,176,46,.95)";c.strokeStyle="#3a2403";c.lineWidth=1.4;
         c.beginPath();c.moveTo(mx,my-9);c.lineTo(mx+8,my+7);c.lineTo(mx-8,my+7);
@@ -8816,7 +8747,7 @@ function drawMinimap(){ const el=$("minimap"); if(!el||!G.player)return;
     if(isPorto()){ /* cerca do octogono + portao unico no norte */
       c.strokeStyle="rgba(217,164,65,.95)";c.lineWidth=3;
       c.beginPath();
-      portVerts().forEach(([vx,vy],i)=>{ const [mx,my]=toMap(vx,vy);
+      PORT_OCT.verts.forEach(([vx,vy],i)=>{ const [mx,my]=toMap(vx,vy);
         if(i===0)c.moveTo(mx,my);else c.lineTo(mx,my); });
       c.closePath();c.stroke();
       const [gx,gy]=toMap(PORT_OCT.gate.x,PORT_OCT.gate.y);
@@ -10220,7 +10151,6 @@ function muroCanvas(b){
   return cv; }
 function drawBuilding(b){
   if(b.tipo==="agua")return;
-  if(b.portoMapa){ drawPortoMapaBuilding(b); return; }
   if(b.arenaBroken){ if(b._collapse)drawCollapsingBuilding(b);
     else drawRubble(b); return; }
   if(b.render==="lote"||b.render==="muro"){
@@ -10820,14 +10750,13 @@ function drawBoss(b){
     ctx.beginPath();ctx.arc(sx,sy-bobH-165,20,0,TAU);ctx.fill();
     ctx.fillStyle="#fff";ctx.beginPath();
     ctx.arc(sx,sy-bobH-165,7,0,TAU);ctx.fill();ctx.restore(); }
-  drawEnemyDamageIndicator(b,340,bobH,true);
+  drawEnemyDamageIndicator(b,292,bobH,true);
   if(b.shield>0){ ctx.strokeStyle="rgba(0,240,255,.85)";ctx.lineWidth=2;
     ctx.beginPath();ctx.ellipse(sx,sy-138,168,156,0,0,TAU);ctx.stroke();
     ctx.fillStyle="rgba(0,240,255,.10)";ctx.fill(); }
   if(Math.random()<.3)spawnParticles(b.x+rand(-70,70),b.y+rand(-30,16),1,
     "#c084fc",70,.3,1.8);
 }
-
 /* ===== sprites do jogador: mesmo atlas novo (SPR_META) ===== */
 const ATLAS_CELL=SPR_CELL;
 function atlasFrameIndex(charId,anim,frame,dir){ return sprIndex(charId,anim,frame,dir); }
@@ -11270,15 +11199,12 @@ function render(){
   const drawables=[];
   const visibleBuildings=[];
   { const v=visibleCells(360);
-    const listas=isPorto()?[portoBuildings()]
-      :(()=>{ const r=[]; for(let bx=v.bx0;bx<=v.bx1;bx++)
-          for(let by=v.by0;by<=v.by1;by++){
-            if(bx<-4||bx>7||by>7)continue;
-            r.push(blockBuildings(bx,by)); } return r; })();
-    for(const lista of listas){
-      for(const b of lista){
+    for(let bx=v.bx0;bx<=v.bx1;bx++)for(let by=v.by0;by<=v.by1;by++){
+      if(bx<-4||bx>7||by>7||(by<-4&&!(isPorto()&&bx===3&&by===-5)))
+        continue; /* fora: fog/mar, sem predio (navio do porto entra) */
+      for(const b of blockBuildings(bx,by)){
         const [sx,sy]=w2s(b.x+b.w/2,b.y+b.d/2);
-        if(inViewRaw(sx,sy,isPorto()?900:380)){ visibleBuildings.push(b);
+        if(inViewRaw(sx,sy,380)){ visibleBuildings.push(b);
           const layer=b.render==="lote"||
             (b.render==="muro"&&b.parte==="fundo")?0
             :b.render==="muro"?3:2;
@@ -12858,7 +12784,7 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
   persistSave,applyPermanent,addPsycho,gainDC,psychoStageOf,diffScale,buildTalents,buildShop,buildEvolucao,playerAnimState,atlasFrameIndex,vexPalmOffset,HERO_IDENTITY,get playerAtlasReady(){return playerAtlasReady},get enemyAtlasReady(){return enemyAtlasReady},enemyAnimState,drawEnemyFrame,SPR_META,SPR_COMP,composedCanvas,drawComposedFrame,bossAnimState,get enemyAtlas(){return enemyAtlas},
   STATUS_CHIPS,WEAPON_CHIPS,SYNERGIES,CHIP_FAMILY,SYNERGY_INFECT_CHANCE,synergyCount,synergyLevelOf,synergyInfo,applySynergyBonus,STAT_CAPS,clampPlayerStats,chipAvailable,RARITY,rollRarity,rollChipOffers,MUTATORS,rollMutator,tryDash,DASH_CFG,updateAcidPools,chipPoolEntries,openLevelUp,chipPreview,chipPsychoCost,effectiveStats,buildPauseBuild,updateChipBar,registerChip,
   damageEnemy,PSYCHO_CFG,tryPsychosis,psychoReady,psychoHealTotal,QUARANTINE,PORT_OCT,insidePortOct,insideQuarantine,clampQuarantine,clampQuarantinePoint,barrierHitT,PRACA_TOWER,drawPracaTower,endRun,BOSS_DEFS,MUTATOR_BOSS,bossKindForPhase,pingAcquireRange,botnetSummon,spawnPingCopy,spawnBossDrone,updateMutBoss,OBJECTIVE_CFG,objectiveReward,objectiveMax,spawnObjective,updateObjectives,completeObjective,expireObjective,drawMinimap,TUTORIAL_STEPS,startTutorial,advanceTutorial,finishTutorial,grantMilestone,blockedTarget,ENEMY_MARK,
-  get capitaoReady(){return capitaoReady},drawCapitaoFrame,updateCapitao,capitaoEntryPoint,get mama2000Ready(){return mama2000Ready},get filhoteReady(){return filhoteReady},drawFilhoteFrame,portoBuildings,portVerts,get portoMapaReady(){return portoMapaReady},get portoChaoReady(){return portoChaoReady},get mamaDeathReady(){return mamaDeathReady},drawMamaFrame,setupMamaArena,breakMamaArena,updateMamaArenaFx,drawCollapsingBuilding,clampArena,drawArenaGround,mamaSkillPool,mamaStartSkill,updateMamaSpider,
+  get capitaoReady(){return capitaoReady},drawCapitaoFrame,updateCapitao,capitaoEntryPoint,get mama2000Ready(){return mama2000Ready},get filhoteReady(){return filhoteReady},drawFilhoteFrame,get mamaDeathReady(){return mamaDeathReady},drawMamaFrame,setupMamaArena,breakMamaArena,updateMamaArenaFx,drawCollapsingBuilding,clampArena,drawArenaGround,mamaSkillPool,mamaStartSkill,updateMamaSpider,
   camera:()=>({height:"medio",zoom:ZOOM,radius:Math.round(worstRadius(ZOOM))}),
   proportion:()=>{ const playerH=SPR.kai.height*CHARS.kai.scale*ZOOM;
     const buildingW=(150+150)*IX*ZOOM;
@@ -12870,6 +12796,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 pacote-mcp</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 porto-antigo</div>
 </body>
 </html>
