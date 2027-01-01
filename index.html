@@ -2808,6 +2808,30 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
 #levelup .chip .tcgCost{font-size:clamp(13px,1.6vh,16.5px)!important}
 #levelup .screenSub{font-size:15px!important;letter-spacing:.16em;
   color:#dff6ff!important}
+
+  /* ===== mapa-porto-2: seletor de mapa no topo (2026-12-31) ===== */
+  #select{justify-content:flex-start;overflow-y:auto;padding-top:26px;padding-bottom:26px}
+  #select .screenTitle{margin-bottom:10px}
+  .mapPickLabel{margin:0 0 8px;font-family:'Chakra Petch','Arial Narrow',Arial,sans-serif;
+    font-size:18px;font-weight:700;letter-spacing:.4em;color:#ffd27a;
+    text-shadow:0 2px 10px #000}
+  .mapPickHint{margin:8px 0 16px;font-family:'Chakra Petch','Arial Narrow',Arial,sans-serif;
+    font-size:12.5px;font-weight:700;letter-spacing:.26em;color:#8fd8ff;
+    text-shadow:0 2px 8px #000}
+  #select .menuMaps{width:min(1040px,96%);gap:16px;margin:0 auto}
+  #select .menuMap{min-height:74px;padding:14px 18px;border-width:2px}
+  #select .menuMap .mmName{font-size:23px}
+  #select .menuMap .mmSub{font-size:13px;margin-top:4px}
+  @media (max-height:900px){
+    #select{padding-top:14px}
+    #select .screenTitle{font-size:34px!important;margin-bottom:6px}
+    .mapPickLabel{font-size:16px;margin-bottom:6px}
+    #select .menuMap{min-height:62px;padding:10px 14px}
+    #select .menuMap .mmName{font-size:20px}
+    .mapPickHint{margin:6px 0 10px}
+    #cards .card{min-height:0}
+    .card img{width:104px;height:90px}
+  }
 </style>
 </head>
 <body>
@@ -3025,9 +3049,10 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
   </div></div>
   <div id="select" class="overlay hidden">
     <h2 class="screenTitle">ESCOLHA SEU PERSONAGEM</h2>
-    <div id="cards"></div>
-    <p style="margin:14px 0 8px;font-family:'Chakra Petch','Arial Narrow',Arial,sans-serif;font-size:15px;font-weight:700;letter-spacing:.34em;color:#8fd8ff">ESCOLHA O MAPA</p>
+    <p class="mapPickLabel">ESCOLHA O MAPA</p>
     <div class="menuMaps" id="menuMaps"></div>
+    <p class="mapPickHint">CLIQUE NO MAPA, DEPOIS NO PERSONAGEM PRA ENTRAR</p>
+    <div id="cards"></div>
     <button class="btn small" id="selback" style="margin-top:14px">VOLTAR</button>
   </div>
 
@@ -5572,7 +5597,7 @@ function setState(s){ G.state=s;
     if(!showMenuBg&&!menuVideoEl.paused)menuVideoEl.pause(); }
   if(menuPosterEl)menuPosterEl.style.display=showMenuBg?"":"none";
   $("select").classList.toggle("hidden",s!=="select");
-  if(s==="select")buildCards(); /* VEX pode ter desbloqueado */
+  if(s==="select"){buildCards();buildMenuMaps();} /* VEX pode ter desbloqueado */
   if(s==="menu"&&typeof buildMenuChars==="function"){buildMenuChars();buildMenuMaps();}
   $("how").classList.toggle("hidden",s!=="how");
   $("options").classList.toggle("hidden",s!=="options");
@@ -11901,6 +11926,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,currentMapId,isPorto,setMap,buildMenuM
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-31 mapa-porto</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2026-12-31 mapa-porto-2</div>
 </body>
 </html>
