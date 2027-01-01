@@ -10354,7 +10354,7 @@ function drawProp(pr){
 /* arte Blockbench V4-300 2026-12-29: jogáveis de 300 cubos (kai/nova/bucho/vex), mesmos índices; inimigos/bosses V1 */
 /* arte Blockbench V4-300 + pés no chão/pernas 2026-12-29: base dos frames normalizada, pernas do andar nos índices 1104+ p/ composição sem braço duplicado; inimigos/bosses V1 */
 const MAMA2000_SRC="assets/img/mama2000-bf959d15.webp";
-const SPR_ATLAS_SRC="assets/img/spr-atlas-4880ecd4.webp";
+const SPR_ATLAS_SRC="assets/img/spr-atlas-33c885e1.webp";
 const CAPITAO_SRC="assets/img/capitao-99a0bbf3.webp";
 mama2000Img.src=MAMA2000_SRC; capitaoImg.src=CAPITAO_SRC;
 const MAMA_DEATH_SRC="assets/img/mama-death-9ddf12ad.webp";
@@ -10712,7 +10712,7 @@ function playerAnimState(p){
   return {anim:"idle",frame:Math.floor(G.time*2)%4};
 }
 /* renders V4-300 (3/4) pros cards de seleção/menu, 2026-12-29 */
-const CARD_ART={kai:"assets/img/card-kai-3f948526.webp",nova:"assets/img/card-nova-96e7e6e0.webp",bucho:"assets/img/card-bucho-f4623a07.webp",vex:"assets/img/card-vex-c5e69317.webp"};
+const CARD_ART={kai:"assets/img/card-kai-3f948526.webp",nova:"assets/img/card-nova-96e7e6e0.webp",bucho:"assets/img/card-bucho-f4623a07.webp",vex:"assets/img/card-vex-d4fc7f41.webp"};
 function atlasCardURL(charId){
   if(CARD_ART[charId])return CARD_ART[charId];
   if(!playerAtlasReady)return null;
@@ -11992,7 +11992,7 @@ function buildShop(){
 const EVO_CHARS={kai:{name:"KAI",color:"#19e3ff"},nova:{name:"NOVA",color:"#ff2fb3"},
   bucho:{name:"BUCHO",color:"#ffb020"},vex:{name:VEX_NAME,color:"#2ee68c"}};
 /* retratos V4-300 (tres_quartos, recorte de busto) do card do operador */
-const EVO_PORTRAITS={kai:"assets/img/evo-kai-58c414f8.webp",nova:"assets/img/evo-nova-edfa734a.webp",bucho:"assets/img/evo-bucho-8f067b63.webp",vex:"assets/img/evo-vex-75283e43.webp"};
+const EVO_PORTRAITS={kai:"assets/img/evo-kai-58c414f8.webp",nova:"assets/img/evo-nova-edfa734a.webp",bucho:"assets/img/evo-bucho-8f067b63.webp",vex:"assets/img/evo-vex-049363b0.webp"};
 const EVO_HUB=[{x:25,y:40},{x:75,y:40},{x:25,y:60}];
 const EVO_SHOPHUB={x:75,y:60},EVO_CENTER={x:50,y:50},EVO_SUP={x:50,y:13.5};
 let evoSel=null,evoLinks=[];
@@ -12653,6 +12653,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 vex-nova</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 vex-ereta</div>
 </body>
 </html>
