@@ -2367,6 +2367,15 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
   font-size:clamp(30px,5.4vh,52px);letter-spacing:.14em;color:#f5c518;
   text-shadow:0 0 26px rgba(245,197,24,.65),0 3px 4px #000;pointer-events:none}
 #levelup .chip.wipe h3{white-space:normal!important}
+/* carta Tomo de Dano: arte cheia aprovada, selo de raridade na placa do topo */
+#levelup .chip.dano-card{padding:0!important;overflow:hidden;background:#000!important;
+  border:none!important}
+#levelup .chip.dano-card img{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;display:block;pointer-events:none}
+#levelup .chip.dano-card .dano-rar{position:absolute;top:1.6%;left:50%;z-index:3;
+  transform:translateX(-50%);font-family:"Orbitron","Rajdhani",sans-serif;font-weight:900;
+  font-size:clamp(10px,1.7vh,15px);letter-spacing:.22em;color:#201503;white-space:nowrap;
+  text-shadow:0 1px 0 rgba(255,255,255,.55);pointer-events:none}
 @media (max-width:900px){
   .evo-wipe-banner{top:auto;bottom:2%;transform:translateX(-50%);
     font-size:14px;padding:8px 14px}}
@@ -3179,7 +3188,7 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
 
   <div id="levelup" class="overlay hidden" style="background:rgba(3,2,16,.55)">
     <h2 class="screenTitle gold">NÍVEL <span id="newlvl">2</span> — ESCOLHA 1</h2>
-    <div class="screenSub">WIPE EM DESENVOLVIMENTO — CLIQUE NUMA CARTA PRA CONTINUAR</div>
+    <div class="screenSub">TOMO DE DANO LIBERADO — AS OUTRAS CARTAS SEGUEM EM WIPE</div>
     <div id="chips"></div>
   </div>
 
@@ -6636,7 +6645,7 @@ const LATAO_HP=160, DROP_CHANCES=[["bomba",.15],["ima",.15],
   ["carta",.15],["surto",.15],["creditos",.40]];
 const DROP_INFO={bomba:{nome:"BOMBA",cor:"#ff7043",glifo:"✹"},
   ima:{nome:"ÍMÃ DE XP",cor:"#40c4ff",glifo:"∩"},
-  carta:{nome:"WIPE EM DESENVOLVIMENTO",cor:"#ffd54f",glifo:"▭"},
+  carta:{nome:"CARTA — TOMO DE DANO",cor:"#ffd54f",glifo:"▭"},
   surto:{nome:"SURTO",cor:"#ff2e88",glifo:"⚡"},
   creditos:{nome:"CRÉDITOS",cor:"#69f0ae",glifo:"◆"}};
 function lataoPerto(x,y,pad=30){
@@ -6727,8 +6736,8 @@ function pegarDrop(d){
     AudioSys.sfx("magnet");
   } else if(d.kind==="carta"){
     G.pendingLevels++; G._levelUpQueued=true;
-    floater(p.x,p.y-44,"▭ WIPE EM DESENVOLVIMENTO",info.cor,true);
-    toast("WIPE EM DESENVOLVIMENTO",2200);
+    floater(p.x,p.y-44,"▭ CARTA — TOMO DE DANO",info.cor,true);
+    toast("Carta do latão: escolha o Tomo de Dano ou passe no wipe",2200);
     AudioSys.sfx("levelup");
   } else if(d.kind==="surto"){
     G.surtoT=8;
@@ -8614,7 +8623,7 @@ function completeObjective(o){ const cfg=OBJECTIVE_CFG[o.type],p=G.player;
   AudioSys.sfx("levelup");
   if(o.type==="cache"){ G.pendingLevels++; G._levelUpQueued=true;
     showBanner("▣ CACHE ABERTO — ESCOLHA 1 CARTA",2400);
-    toast("Cache de Dados: WIPE EM DESENVOLVIMENTO",3600);
+    toast("Cache de Dados: escolha 1 carta",3600);
     updateHUD(); return; }
   const rw=objectiveReward(o.type);
   gainDC(rw.dc); spawnXPOrbs(o.x,o.y,rw.xp,"elite");
@@ -9062,7 +9071,7 @@ function buildPauseBuild(){ const p=G.player,box=$("pausebuild"); if(!p||!box)re
     ["Bônus de Dados",fmtPct(p.dcMul-1)],
     ["Saldo","◆ "+fmtBR(Math.floor(SAVE.dc))+" DC • ⚡ "+SAVE.carga+" CARGA"],
     ["Mutador",G.mutator?G.mutator.icon+" "+G.mutator.name:"nenhum"],
-    ["Cartas","WIPE EM DESENVOLVIMENTO"]];
+    ["Cartas",G.chipInstalled.length?G.chipInstalled.map(r=>r.chip.name+" ×"+r.total).join(" • "):"nenhuma nesta run"]];
   if(p.charId==="kai")rows.push(["Ricochetes",p.ricochet+" • "+fmtPct(p.ricochetDmg)+" do dano"],
     ["Perfuração",p.pierce+" inimigo(s)"],["Tiro duplo",doubleText(p.doubleEvery)],
     ["Suprema",p.supreme?"TRIPLO 300 • "+(p.shotCount%3)+"/3":"bloqueada"]);
@@ -9119,32 +9128,48 @@ function buildPauseBuild(){ const p=G.player,box=$("pausebuild"); if(!p||!box)re
 }
 /* 24 artes individuais dos tomos (aprovadas 2026-12-29) */
 const TOMO_ART={tomo_dano:"url(assets/img/tomo-dano-d4ed8d89.webp)",tomo_cooldown:"url(assets/img/tomo-cooldown-4b41954d.webp)",tomo_precisao:"url(assets/img/tomo-precisao-689cdca3.webp)",tomo_quantidade:"url(assets/img/tomo-quantidade-dbe3fdb7.webp)",tomo_tamanho:"url(assets/img/tomo-tamanho-fe028ad0.webp)",tomo_repulsao:"url(assets/img/tomo-repulsao-e59810e2.webp)",tomo_boss:"url(assets/img/tomo-boss-99c3329f.webp)",tomo_vida:"url(assets/img/tomo-vida-2fe11149.webp)",tomo_regen:"url(assets/img/tomo-regen-c7e601c0.webp)",tomo_escudo:"url(assets/img/tomo-escudo-def94f64.webp)",tomo_armadura:"url(assets/img/tomo-armadura-808c8ccc.webp)",tomo_esquiva:"url(assets/img/tomo-esquiva-3ae68198.webp)",tomo_sangue:"url(assets/img/tomo-sangue-f888da13.webp)",tomo_espinhos:"url(assets/img/tomo-espinhos-b9477cda.webp)",tomo_agilidade:"url(assets/img/tomo-agilidade-be607931.webp)",tomo_atracao:"url(assets/img/tomo-atracao-3aad5d39.webp)",tomo_dash:"url(assets/img/tomo-dash-6048fe85.webp)",tomo_xp:"url(assets/img/tomo-xp-68f5a731.webp)",tomo_dourado:"url(assets/img/tomo-dourado-ec3a2454.webp)",tomo_prata:"url(assets/img/tomo-prata-6fe5b112.webp)",tomo_sorte:"url(assets/img/tomo-sorte-153d80bd.webp)",tomo_maldito:"url(assets/img/tomo-maldito-f98482f3.webp)",tomo_caos:"url(assets/img/tomo-caos-7259189f.webp)",tomo_psicose:"url(assets/img/tomo-psicose-7e376a37.webp)"};
+const DANO_TIER_ART=["assets/img/carta-dano-normal-6e771467.webp","assets/img/carta-dano-comum-3c52a689.webp","assets/img/carta-dano-incomum-23916d9f.webp","assets/img/carta-dano-raro-90799857.webp","assets/img/carta-dano-lendario-ae5665b2.webp","assets/img/carta-dano-cromatico-0746bb1c.webp"];
 function openLevelUp(announce=true,forcedOffers=null){
-  /* WIPE EM DESENVOLVIMENTO: os 24 tomos sairam; a tela de cartas
-     (estrutura/animacao/tamanho) fica com 3 cartas wipe. Clicar
-     consome 1 pendingLevel sem efeito nenhum e a run continua —
-     vale pra level-up, drop carta do latao e cache de dados. */
+  /* Tomo de Dano liberado (6 tiers, arte aprovada); as outras cartas
+     seguem WIPE. Oferta: 1 dano (raridade sorteada) + 2 wipe, posicao
+     sorteada. forcedOffers (teste): array de 3, numero=raridade do dano,
+     "wipe"=carta wipe. Vale level-up, drop carta do latao e cache. */
   if(G.state!=="playing")return;
   setState("levelup"); AudioSys.sfx("levelup"); if(announce)AudioSys.voice("levelup");
   const lu=$("levelup"); lu.classList.remove("enter"); void lu.offsetWidth;
-  lu.classList.add("enter"); /* re-dispara a animacao de entrada */
+  lu.classList.add("enter");
   $("newlvl").textContent=G.player.level;
   const box=$("chips"); box.innerHTML=""; box.classList.remove("picking");
-  for(let oi=0;oi<3;oi++){
+  let offers;
+  if(Array.isArray(forcedOffers)&&forcedOffers.length===3)offers=forcedOffers.slice();
+  else{ offers=["wipe","wipe","wipe"]; offers[irand(0,2)]=rollRarity(); }
+  const danoChip=STATUS_CHIPS.find(c=>c.id==="tomo_dano");
+  offers.forEach((offer,oi)=>{
     const div=document.createElement("div");
-    div.className="chip wipe"; div.style.setProperty("--i",oi);
-    div.dataset.wipe="1";
-    div.innerHTML=`<div class="tcgType">WIPE</div>
-      <div class="wipe-art">WIPE</div>
-      <div class="tcgFoil"></div><div class="tcgSparks">${"<i></i>".repeat(12)}</div><div class="tcgBurst"></div>
-      <div class="tcgBody">
-        <h3>WIPE EM DESENVOLVIMENTO</h3>
-        <div class="tcgBox"><div class="effect">SEM EFEITO POR ENQUANTO</div>
-          <p>Clique pra fechar e continuar a run. Nada muda no personagem.</p>
-        </div>
-        <div class="tcgFoot"><span>WIPE EM DESENVOLVIMENTO</span>
-        <span class="num">H404-WIPE</span></div>
-      </div>`;
+    div.style.setProperty("--i",oi);
+    if(offer==="wipe"){
+      div.className="chip wipe"; div.dataset.wipe="1";
+      div.innerHTML=`<div class="tcgType">WIPE</div>
+        <div class="wipe-art">WIPE</div>
+        <div class="tcgFoil"></div><div class="tcgSparks">${"<i></i>".repeat(12)}</div><div class="tcgBurst"></div>
+        <div class="tcgBody">
+          <h3>WIPE EM DESENVOLVIMENTO</h3>
+          <div class="tcgBox"><div class="effect">SEM EFEITO POR ENQUANTO</div>
+            <p>Clique pra fechar e continuar a run. Nada muda no personagem.</p>
+          </div>
+          <div class="tcgFoot"><span>WIPE EM DESENVOLVIMENTO</span>
+          <span class="num">H404-WIPE</span></div>
+        </div>`;
+    }else{
+      const rarity=Math.max(0,Math.min(5,offer|0)), rar=RARITY[rarity];
+      div.className="chip dano-card "+rar.id;
+      div.dataset.chip="tomo_dano"; div.dataset.rarity=rarity;
+      div.title=danoChip.name+" "+rar.label+" — "+danoChip.desc(rarity);
+      div.innerHTML=`<img src="${DANO_TIER_ART[rarity]}" alt="${danoChip.name} ${rar.label} ${danoChip.effect(rarity)}">
+        <div class="dano-rar">${rar.label}</div>
+        <div class="tcgFoil"></div><div class="tcgSparks">${"<i></i>".repeat(12)}</div><div class="tcgBurst"></div>`;
+      div._offer={chip:danoChip,weapon:false,rarity,infected:false};
+    }
     div.onmousemove=e=>{ if(box.classList.contains("picking"))return;
       const r=div.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
       div.style.setProperty("--mx",((x+.5)*100)+"%"); div.style.setProperty("--my",((y+.5)*100)+"%");
@@ -9153,13 +9178,17 @@ function openLevelUp(announce=true,forcedOffers=null){
     div.onclick=e=>{ if(e.button!==0||box.classList.contains("picking"))return;
       box.classList.add("picking"); div.classList.add("chosen");
       AudioSys.init(); AudioSys.sfx("chip");
+      const o=div._offer;
       setTimeout(()=>{ box.classList.remove("picking");
         G.pendingLevels=Math.max(0,G.pendingLevels-1);
-        toast("WIPE EM DESENVOLVIMENTO — run continua",1800);
+        if(o){ o.chip.apply(G.player,o.rarity); registerChip(o);
+          floater(G.player.x,G.player.y-52,o.chip.effect(o.rarity),"#ffd54f",true);
+          toast(o.chip.name+" "+RARITY[o.rarity].label+": "+o.chip.effect(o.rarity)+" nesta run",2400); }
+        else toast("WIPE EM DESENVOLVIMENTO — run continua",1800);
         updateHUD();
         if(G.pendingLevels>0)openLevelUpForce();
         else setState("playing"); },650); };
-    box.appendChild(div); }
+    box.appendChild(div); });
 }
 function openLevelUpForce(){ G.state="playing"; openLevelUp(false); } /* lote: sem repetir a fala */
 
@@ -12710,6 +12739,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 evolucao-trilhas</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 carta-dano</div>
 </body>
 </html>
