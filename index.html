@@ -691,6 +691,17 @@
   .card-nova{border-top-color:#ff5fb0}.card-nova:hover{box-shadow:0 22px 48px rgba(0,0,0,.7),0 0 34px rgba(255,95,176,.5)}
   .card-bucho{border-top-color:#ffb300}.card-bucho:hover{box-shadow:0 22px 48px rgba(0,0,0,.7),0 0 34px rgba(255,179,0,.5)}
   .card.locked{cursor:not-allowed;filter:grayscale(.85) brightness(.62)}
+  .card.undiscovered{border-top-color:#3a4152;filter:none}
+  .card.undiscovered .cardArt{background:radial-gradient(ellipse at 50% 78%,rgba(150,165,195,.30),transparent 68%)}
+  .card.undiscovered img{filter:brightness(0) drop-shadow(0 0 3px rgba(170,185,215,.65)) drop-shadow(0 10px 16px rgba(0,0,0,.9))}
+  .card.undiscovered h3{color:#8b93a5}
+  .card.undiscovered .tags span{color:#8b93a5;border-color:rgba(139,147,165,.5);background:rgba(139,147,165,.08)}
+  .card.undiscovered .desc{color:#8b93a5}
+  .card.undiscovered .supLine{color:#8b93a5}
+  .card.undiscovered .stat b{color:#6d7587}
+  .card.undiscovered .bar i{background:transparent}
+  .menuChar.undiscovered img{filter:brightness(0) drop-shadow(0 0 3px rgba(170,185,215,.65))}
+  .menuChar.undiscovered .mcName,.menuChar.undiscovered .mcRole{color:#8b93a5}
   .card.locked:hover{transform:none;border-color:#2b3f9e;box-shadow:none}
   .card .lockBadge{margin:6px 0 2px;padding:7px 10px;border:1px solid #ff5a4e;
     color:#ffb0a5;background:rgba(198,40,40,.18);font-size:11px;font-weight:800;
@@ -4324,8 +4335,17 @@ function persistSave(force){ const now=Date.now();
 /* VEX so desbloqueia ao derrotar a MAMA-CORE (vitoria) */
 function vexUnlocked(){ return !!(SAVE.flags&&SAVE.flags.vexUnlocked)
   ||SAVE.records.wins>0; }
-function charLocked(id){ return id==="vex"&&!vexUnlocked(); }
+/* SNIPER (nova) e SHOTGUN (bucho): nao descobertos, silhueta preta
+   total, nome ???, bloqueados de verdade em todos os caminhos.
+   Save intacto: talentos/progresso deles ficam guardados. */
+const UNDISCOVERED={nova:true,bucho:true};
+function charUndiscovered(id){ return !!UNDISCOVERED[id]; }
+function charLocked(id){ return charUndiscovered(id)
+  ||(id==="vex"&&!vexUnlocked()); }
 const VEX_LOCK_TXT="🔒 DESBLOQUEIA AO DERROTAR A MAMA-CORE";
+const UNDISCOVERED_TXT="🔒 NÃO DESCOBERTO";
+function charLockTxt(id){ return charUndiscovered(id)
+  ?UNDISCOVERED_TXT:VEX_LOCK_TXT; }
 function hasTalent(weapon,id){ return !!(SAVE.talents[weapon]&&SAVE.talents[weapon][id]); }
 function talentCount(weapon){ return Object.keys(SAVE.talents[weapon]||{}).length; }
 function talentUnlocked(weapon,node){ if(hasTalent(weapon,node.id))return false;
@@ -6241,7 +6261,7 @@ function newPlayer(charId){
 function xpForLevel(l){return Math.round(24+17*(l-1)+1.8*(l-1)*(l-1))} /* medido 2026-12-29: ~nivel 11 no boss com coleta realista */
 
 function startRun(charId){
-  if(charLocked(charId)){ toast(VEX_LOCK_TXT,2600); return false; }
+  if(charLocked(charId)){ toast(charLockTxt(charId),2600); return false; }
   G.charId=charId; G.player=applyPermanent(newPlayer(charId));
   G.enemies.length=0;G.bullets.length=0;G.ebullets.length=0;G.particles.length=0;G.beams=[];
   G.floaters.length=0;G.telegraphs.length=0;G.boss=null;decals.length=0;
@@ -12873,10 +12893,10 @@ function buildEvolucao(){
     const locked=charLocked(id);
     b.className=(id===w?"on":"")+(locked?" locked":""); b.dataset.weapon=id;
     b.style.setProperty("--cc",EVO_CHARS[id].color);
-    b.innerHTML="<b>"+EVO_CHARS[id].name+"</b><span>"
-      +(locked?VEX_LOCK_TXT:"WIPE EM DESENVOLVIMENTO")+"</span>";
+    b.innerHTML="<b>"+(charUndiscovered(id)?"???":EVO_CHARS[id].name)+"</b><span>"
+      +(locked?charLockTxt(id):"WIPE EM DESENVOLVIMENTO")+"</span>";
     b.onclick=()=>{ if(locked){ AudioSys.init();AudioSys.sfx("click");
-        toast(VEX_LOCK_TXT,2600); return; }
+        toast(charLockTxt(id),2600); return; }
       if(talentWeapon===id)return; talentWeapon=id; evoSel=null;
       AudioSys.init(); AudioSys.sfx("click"); buildEvolucao(); };
     tabs.appendChild(b); }
@@ -13003,18 +13023,20 @@ function buildCards(){
       nova:{tags:["ALCANCE 620","PERFURA","ATRAVESSA PRÉDIO"],sup:"Suprema: RAJADA no Q"},
       bucho:{tags:["ALCANCE 260","ÁREA","EMPURRÃO"],sup:"Suprema: mortos explodem"},
       vex:{tags:["ALCANCE 500","FEIXE PERFURANTE","BRAÇO MECÂNICO"],sup:"Suprema: 5º feixe = SOBRECARGA 200%"}}[id];
-    const locked=charLocked(id);
-    div.className="card card-"+id+(locked?" locked":"");
-    div.innerHTML=`<div class="cardArt"><img src="${atlasCardURL(id)||spriteDataURL(SPR[c.spr])}" alt="${c.name}"></div>
+    const locked=charLocked(id),und=charUndiscovered(id);
+    div.className="card card-"+id+(locked?" locked":"")+(und?" undiscovered":"");
+    const qBars=Object.keys(c.bars).map(k=>
+      `<div class="stat"><b>${k}</b><div class="bar"><i style="width:0%"></i></div></div>`).join("");
+    div.innerHTML=`<div class="cardArt"><img src="${atlasCardURL(id)||spriteDataURL(SPR[c.spr])}" alt="${und?"???":c.name}"></div>
       <div class="recBadge${id==="kai"?"":" ghost"}">★ RECOMENDADA PRA COMEÇAR</div>
-      <h3>${c.name}</h3>
-      <div class="tags">${SHORT.tags.map(t=>`<span>${t}</span>`).join("")}</div>
-      <div class="desc">“${c.quote}”</div>
-      <div class="supLine">${SHORT.sup}</div>${bars}
-      ${locked?`<div class="lockBadge">${VEX_LOCK_TXT}</div>`:""}
-      <button class="btn small cardBtn">${locked?"🔒 BLOQUEADA":"ENTRAR NA RUA"}</button>`;
+      <h3>${und?"???":c.name}</h3>
+      <div class="tags">${(und?["???","???","???"]:SHORT.tags).map(t=>`<span>${t}</span>`).join("")}</div>
+      <div class="desc">${und?"Ainda não descoberto.":"“"+c.quote+"”"}</div>
+      <div class="supLine">${und?"Suprema: ???":SHORT.sup}</div>${und?qBars:bars}
+      ${locked?`<div class="lockBadge">${charLockTxt(id)}</div>`:""}
+      <button class="btn small cardBtn" ${locked?"disabled":""}>${locked?"🔒 BLOQUEADA":"ENTRAR NA RUA"}</button>`;
     div.onclick=()=>{ AudioSys.init();AudioSys.resume();AudioSys.sfx("click");
-      if(locked){ toast(VEX_LOCK_TXT,2600); return; }
+      if(locked){ toast(charLockTxt(id),2600); return; }
       startRun(id); };
     box.appendChild(div); }
 }
@@ -13048,17 +13070,18 @@ function buildMenuChars(){
   const box=$("menuChars"); if(!box)return; box.innerHTML="";
   Object.keys(CHARS).forEach((id,i)=>{ const c=CHARS[id],m=MENU_CHARS[id];
     const b=document.createElement("button");
-    const locked=charLocked(id);
+    const locked=charLocked(id),und=charUndiscovered(id);
+    if(und&&G.charId===id)G.charId="kai";
     b.className="menuChar"+(G.charId===id&&!locked?" sel":"")
-      +(locked?" locked":""); b.dataset.char=id;
-    b.style.setProperty("--cc",m.color); b.style.setProperty("--i",i);
+      +(locked?" locked":"")+(und?" undiscovered":""); b.dataset.char=id;
+    b.style.setProperty("--cc",und?"#3a4152":m.color); b.style.setProperty("--i",i);
     b.setAttribute("aria-pressed",G.charId===id?"true":"false");
     b.innerHTML=`<span class="mcTop"><img src="${atlasCardURL(id)||spriteDataURL(SPR[c.spr])}" alt="">
-      <span><span class="mcName">${m.name}</span><span class="mcWeapon" style="display:block">${c.name}</span></span></span>
-      <span class="mcRole">${m.line}</span>
-      <span class="mcTag">${locked?VEX_LOCK_TXT:G.charId===id?"● SELECIONADO":"○ "+c.rangeLabel}</span>`;
+      <span><span class="mcName">${und?"???":m.name}</span><span class="mcWeapon" style="display:block">${und?"???":c.name}</span></span></span>
+      <span class="mcRole">${und?"Ainda não descoberto.":m.line}</span>
+      <span class="mcTag">${locked?charLockTxt(id):G.charId===id?"● SELECIONADO":"○ "+c.rangeLabel}</span>`;
     b.onclick=()=>{ AudioSys.init();AudioSys.sfx("click");
-      if(locked){ toast(VEX_LOCK_TXT,2600); return; }
+      if(locked){ toast(charLockTxt(id),2600); return; }
       G.charId=id; buildMenuChars(); };
     box.appendChild(b); });
 }
@@ -13209,7 +13232,7 @@ requestAnimationFrame(frame);
 
 /* API interna de teste (sem cheat visível p/ jogador) */
 window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPorto,setMap,buildMenuMaps,SCREEN_FILTERS,currentFilter,applyScreenFilter,setScreenFilter,postRealista,citySpriteScale,w2s,w2sView,isVisible,startRun,spawnEnemy,spawnBoss,spawnBossTeste,BOSS_NUMBER_KEYS,gainXP,hurtPlayer,AudioSys,MEDIA,pointInBuilding,blockBuilding,blockBuildings,buildingsNear,CITY_PLAN,cityBlockType,roadClassV,roadClassH,lataoPerto,selectLatao,damageLatao,dropDoLatao,pegarDrop,bombaDoLatao,DROP_CHANCES,screenToWorld,crosswalkAt,stopArmsAt,streetMarkingPlan,markingStop,buildingSignature,drawDistrictGround,segmentBlocked,hasLineOfSight,losHit,resolveMoveTarget,propsInView,lampsInView,bueiroCount,steerAround,VIEW:{W,H,IX,IY,angleDeg:Math.atan2(IY,IX)*180/Math.PI,get zoom(){return ZOOM}},weaponParams,toggleNovaMode,nearestTarget,buildingAlpha,entityBehindBuilding,moveCollide,buildingOccluders,buildingOcclusionTarget,updateBuildingOcclusion,BUILDING_OCCLUDED_ALPHA,BUILDING_OCCLUDED_ALPHA_PLAYER,drawPlayerOccludedMarker,drawBuilding,mapAtlasReady:()=>mapAtlasReady,drawGround,drawLamp,drawProp,shotSettings,SHOT_DEFAULTS,setShotColor,setShotThick,setOptTab,resetOptionDefaults,drawShotPreview,PROJECTILE_MAPS,projectileSprite,drawProjectileSprite,drawEnemyDamageIndicator,
-  SAVE,TALENTS,SHOP,SHOP_COSTS,talentList,talentCount,talentUnlocked,buyTalent,buyShop,shopSpent,resetShop,resetAccount,defaultSave,vexUnlocked,charLocked,VEX_LOCK_TXT,hasTalent,cheatMoney,
+  SAVE,TALENTS,SHOP,SHOP_COSTS,talentList,talentCount,talentUnlocked,buyTalent,buyShop,shopSpent,resetShop,resetAccount,defaultSave,vexUnlocked,charLocked,charUndiscovered,charLockTxt,VEX_LOCK_TXT,UNDISCOVERED_TXT,hasTalent,cheatMoney,
   persistSave,applyPermanent,addPsycho,gainDC,psychoStageOf,diffScale,buildTalents,buildShop,buildEvolucao,playerAnimState,atlasFrameIndex,vexPalmOffset,HERO_IDENTITY,get playerAtlasReady(){return playerAtlasReady},get enemyAtlasReady(){return enemyAtlasReady},enemyAnimState,drawEnemyFrame,SPR_META,SPR_COMP,composedCanvas,drawComposedFrame,bossAnimState,get enemyAtlas(){return enemyAtlas},
   STATUS_CHIPS,WEAPON_CHIPS,SYNERGIES,CHIP_FAMILY,SYNERGY_INFECT_CHANCE,synergyCount,synergyLevelOf,synergyInfo,applySynergyBonus,STAT_CAPS,clampPlayerStats,chipAvailable,RARITY,rollRarity,rollChipOffers,MUTATORS,rollMutator,tryDash,DASH_CFG,updateAcidPools,chipPoolEntries,openLevelUp,chipPreview,chipPsychoCost,effectiveStats,buildPauseBuild,updateChipBar,registerChip,
   damageEnemy,PSYCHO_CFG,tryPsychosis,psychoReady,psychoHealTotal,QUARANTINE,PORT_OCT,insidePortOct,insideQuarantine,clampQuarantine,clampQuarantinePoint,barrierHitT,PRACA_TOWER,drawPracaTower,endRun,BOSS_DEFS,MUTATOR_BOSS,bossKindForPhase,pingAcquireRange,botnetSummon,spawnPingCopy,spawnBossDrone,updateMutBoss,OBJECTIVE_CFG,objectiveReward,objectiveMax,spawnObjective,updateObjectives,completeObjective,expireObjective,drawMinimap,TUTORIAL_STEPS,startTutorial,advanceTutorial,finishTutorial,grantMilestone,blockedTarget,ENEMY_MARK,
@@ -13225,6 +13248,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 kai-arma</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 nao-descobertos</div>
 </body>
 </html>
