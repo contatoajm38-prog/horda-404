@@ -3028,6 +3028,108 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
  #levelup.enter .chip,#levelup.enter .chip.infected,
  #chips.picking .chip.chosen{animation:none!important}}
 
+
+/* ===== CARTA BUG/GLITCH (2027-01-01) =====
+   Entrada materializando como bug digital e escolha dissolvendo em
+   glitch. Tecnica PowerGlitch/glitch-js (slices clip-path, RGB split,
+   flicker steps), codigo proprio. A carta inteira nao treme: quem
+   desloca sao as fatias/camadas RGB. */
+/* camadas RGB duplicadas da arte (mesmo recorte do atlas) */
+.glitch-l,.glitch-r{position:absolute;inset:0;width:100%;height:100%;
+  border-radius:14px;pointer-events:none;opacity:0;mix-blend-mode:screen}
+#levelup .chip .carta-arte,#levelup .chip .glitch-l,
+#levelup .chip .glitch-r{position:absolute!important;flex:none}
+.glitch-l{filter:hue-rotate(-55deg) saturate(3) brightness(1.3)}
+.glitch-r{filter:hue-rotate(130deg) saturate(3) brightness(1.3)}
+/* entrada BUG: flicker de materializacao + fatias revelando */
+#levelup.enter .chip{animation:cartaBugIn .72s steps(1,end) backwards;
+  animation-delay:calc(var(--i,0)*.16s)}
+@keyframes cartaBugIn{
+ 0%{opacity:0;clip-path:inset(46% 0 46% 0);filter:brightness(2.6) saturate(3)}
+ 10%{opacity:.85;clip-path:inset(18% 0 62% 0);filter:brightness(2) hue-rotate(40deg)}
+ 18%{opacity:.15;clip-path:inset(64% 0 8% 0)}
+ 28%{opacity:1;clip-path:inset(0 0 38% 0);filter:brightness(1.7) saturate(2.2)}
+ 38%{opacity:.35;clip-path:inset(30% 0 30% 0)}
+ 50%{opacity:1;clip-path:inset(6% 0 0 0);filter:brightness(1.35) hue-rotate(-24deg)}
+ 62%{opacity:.7;clip-path:inset(0 0 14% 0)}
+ 74%{opacity:1;clip-path:inset(0);filter:brightness(1.18) saturate(1.5)}
+ 86%{opacity:.88;filter:brightness(1.3) hue-rotate(14deg)}
+ 100%{opacity:1;clip-path:inset(0);filter:brightness(1)}}
+/* fatias RGB deslocando durante a entrada (so as camadas) */
+#levelup.enter .chip .glitch-l{animation:glitchSliceL .72s steps(1,end) backwards;
+  animation-delay:calc(var(--i,0)*.16s)}
+#levelup.enter .chip .glitch-r{animation:glitchSliceR .72s steps(1,end) backwards;
+  animation-delay:calc(var(--i,0)*.16s)}
+@keyframes glitchSliceL{
+ 0%,100%{opacity:0;transform:none;clip-path:none}
+ 12%{opacity:.8;transform:translateX(-14px);clip-path:inset(14% 0 58% 0)}
+ 30%{opacity:.65;transform:translateX(10px);clip-path:inset(52% 0 20% 0)}
+ 52%{opacity:.55;transform:translateX(-8px);clip-path:inset(72% 0 6% 0)}
+ 72%{opacity:.4;transform:translateX(5px);clip-path:inset(30% 0 44% 0)}
+ 88%{opacity:0}}
+@keyframes glitchSliceR{
+ 0%,100%{opacity:0;transform:none;clip-path:none}
+ 12%{opacity:.8;transform:translateX(14px);clip-path:inset(58% 0 16% 0)}
+ 30%{opacity:.65;transform:translateX(-10px);clip-path:inset(8% 0 66% 0)}
+ 52%{opacity:.55;transform:translateX(8px);clip-path:inset(38% 0 36% 0)}
+ 72%{opacity:.4;transform:translateX(-5px);clip-path:inset(66% 0 10% 0)}
+ 88%{opacity:0}}
+#levelup.enter .chip.infected{animation:cartaBugIn .72s steps(1,end) backwards,
+  infectPulse 1.15s ease-in-out 1.3s infinite alternate;
+  animation-delay:calc(var(--i,0)*.16s),1.3s}
+/* raridade nao sobrescreve a entrada BUG (glow continua depois) */
+#levelup.enter .chip.raro,#levelup.enter .chip.lendario{
+  animation:cartaBugIn .72s steps(1,end) backwards,
+   rareGlow 2.2s ease-in-out .9s infinite alternate;
+  animation-delay:calc(var(--i,0)*.16s),.9s}
+#levelup.enter .chip.cromatico{
+  animation:cartaBugIn .72s steps(1,end) backwards,
+   chromaShift 3.2s linear .9s infinite;
+  animation-delay:calc(var(--i,0)*.16s),.9s}
+/* escolha: escolhida dissolve em glitch; irmas somem em glitch tambem */
+#chips.picking .chip{pointer-events:none}
+#chips.picking .chip.chosen{animation:cartaGlitchOut .9s steps(1,end) forwards;z-index:6}
+@keyframes cartaGlitchOut{
+ 0%{opacity:1;clip-path:inset(0);filter:brightness(1.5) saturate(1.8)}
+ 14%{opacity:1;clip-path:inset(0 0 22% 0);filter:brightness(2) hue-rotate(36deg)}
+ 26%{opacity:.85;clip-path:inset(34% 0 0 0)}
+ 40%{opacity:1;clip-path:inset(12% 0 44% 0);filter:brightness(1.8) saturate(2.6)}
+ 54%{opacity:.55;clip-path:inset(58% 0 18% 0)}
+ 68%{opacity:.8;clip-path:inset(24% 0 52% 0);filter:brightness(2.2) hue-rotate(-40deg)}
+ 82%{opacity:.3;clip-path:inset(70% 0 12% 0)}
+ 100%{opacity:0;clip-path:inset(48% 0 48% 0);filter:brightness(2.6) saturate(3)}}
+#chips.picking .chip:not(.chosen){animation:cartaGlitchOutIrma .6s steps(1,end) forwards;
+  transition:none;transform:none!important}
+@keyframes cartaGlitchOutIrma{
+ 0%{opacity:1;clip-path:inset(0);filter:brightness(.8) saturate(1.4)}
+ 22%{opacity:.7;clip-path:inset(0 0 34% 0);filter:hue-rotate(30deg)}
+ 44%{opacity:.9;clip-path:inset(42% 0 10% 0)}
+ 66%{opacity:.4;clip-path:inset(18% 0 56% 0);filter:brightness(1.6) saturate(2.4)}
+ 100%{opacity:0;clip-path:inset(50% 0 50% 0)}}
+#chips.picking .chip .glitch-l{animation:glitchOutL .9s steps(1,end) forwards}
+#chips.picking .chip .glitch-r{animation:glitchOutR .9s steps(1,end) forwards}
+#chips.picking .chip:not(.chosen) .glitch-l,
+#chips.picking .chip:not(.chosen) .glitch-r{animation-duration:.6s}
+@keyframes glitchOutL{
+ 0%{opacity:0;transform:none}
+ 16%{opacity:.9;transform:translateX(-18px);clip-path:inset(10% 0 62% 0)}
+ 38%{opacity:.75;transform:translateX(13px);clip-path:inset(48% 0 24% 0)}
+ 60%{opacity:.6;transform:translateX(-10px);clip-path:inset(70% 0 8% 0)}
+ 82%{opacity:.45;transform:translateX(7px);clip-path:inset(30% 0 46% 0)}
+ 100%{opacity:0;transform:translateX(-22px);clip-path:inset(46% 0 46% 0)}}
+@keyframes glitchOutR{
+ 0%{opacity:0;transform:none}
+ 16%{opacity:.9;transform:translateX(18px);clip-path:inset(62% 0 12% 0)}
+ 38%{opacity:.75;transform:translateX(-13px);clip-path:inset(16% 0 58% 0)}
+ 60%{opacity:.6;transform:translateX(10px);clip-path:inset(40% 0 38% 0)}
+ 82%{opacity:.45;transform:translateX(-7px);clip-path:inset(8% 0 68% 0)}
+ 100%{opacity:0;transform:translateX(22px);clip-path:inset(46% 0 46% 0)}}
+@media (prefers-reduced-motion:reduce){
+ #levelup.enter .chip,#levelup.enter .chip .glitch-l,
+ #levelup.enter .chip .glitch-r,#chips.picking .chip.chosen,
+ #chips.picking .chip:not(.chosen),#chips.picking .chip .glitch-l,
+ #chips.picking .chip .glitch-r{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -9248,7 +9350,7 @@ function openLevelUp(announce=true,forcedOffers=null){
     div.className="chip dano-card "+rar.id;
     div.dataset.chip=offer.id; div.dataset.rarity=rarity;
     div.title=chip.name+" "+rar.label+" — "+chip.desc(rarity);
-    div.innerHTML=`<div class="carta-arte" role="img" aria-label="${chip.name} ${rar.label} ${chip.effect(rarity)}" style="${arte}"></div>
+    div.innerHTML=`<div class="carta-arte" role="img" aria-label="${chip.name} ${rar.label} ${chip.effect(rarity)}" style="${arte}"></div><div class="glitch-l" aria-hidden="true" style="${arte}"></div><div class="glitch-r" aria-hidden="true" style="${arte}"></div>
       <div class="dano-rar">${rar.label}</div>
       <div class="tcgFoil"></div><div class="tcgSparks">${"<i></i>".repeat(12)}</div><div class="tcgBurst"></div>`;
     div._offer={chip,weapon:false,rarity,infected:false};
@@ -9270,6 +9372,7 @@ function openLevelUp(announce=true,forcedOffers=null){
     div.onmouseleave=()=>{ const t=div._tilt; t.on=false; t.tx=0; t.ty=0;
       if(!t.raf)t.raf=requestAnimationFrame(tiltStep); };
     div.onclick=e=>{ if(e.button!==0||box.classList.contains("picking"))return;
+      box.querySelectorAll(".chip").forEach(c=>{c.style.transform="";if(c._tilt){c._tilt.on=false;c._tilt.tx=0;c._tilt.ty=0;}});
       box.classList.add("picking"); div.classList.add("chosen");
       AudioSys.init(); AudioSys.sfx("chip");
       const o=div._offer;
@@ -12833,6 +12936,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 cartas-completas</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 carta-glitch</div>
 </body>
 </html>
