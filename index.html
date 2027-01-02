@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>HORDA 404</title>
-<link rel="icon" href="assets/img/card-kai-1b55d7d1.webp">
+<link rel="icon" href="assets/img/card-kai-38df2f46.webp">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{width:100%;height:100%;background:#05060f;overflow:hidden;font-family:"Courier New",monospace;color:#d8f6ff;user-select:none;-webkit-user-select:none}
@@ -10887,7 +10887,7 @@ function drawProp(pr){
 /* arte Blockbench V4-300 2026-12-29: jogáveis de 300 cubos (kai/nova/bucho/vex), mesmos índices; inimigos/bosses V1 */
 /* arte Blockbench V4-300 + pés no chão/pernas 2026-12-29: base dos frames normalizada, pernas do andar nos índices 1104+ p/ composição sem braço duplicado; inimigos/bosses V1 */
 const MAMA2000_SRC="assets/img/mama-mcp-8b9ff3ba.webp";
-const SPR_ATLAS_SRC="assets/img/spr-atlas-e65beb48.webp";
+const SPR_ATLAS_SRC="assets/img/spr-atlas-308fb62c.webp";
 const CAPITAO_SRC="assets/img/capitao-99a0bbf3.webp";
 mama2000Img.src=MAMA2000_SRC; capitaoImg.src=CAPITAO_SRC;
 const MAMA_DEATH_SRC="assets/img/mama-mcp-8b9ff3ba.webp";
@@ -11282,7 +11282,7 @@ function playerAnimState(p){
   return {anim:"idle",frame:Math.floor(G.time*2)%4};
 }
 /* renders V4-300 (3/4) pros cards de seleção/menu, 2026-12-29 */
-const CARD_ART={kai:"assets/img/card-kai-1b55d7d1.webp",nova:"assets/img/card-nova-cca3195d.webp",bucho:"assets/img/card-bucho-e62c45cf.webp",vex:"assets/img/card-vex-eaf745b3.webp"};
+const CARD_ART={kai:"assets/img/card-kai-38df2f46.webp",nova:"assets/img/card-nova-cca3195d.webp",bucho:"assets/img/card-bucho-e62c45cf.webp",vex:"assets/img/card-vex-eaf745b3.webp"};
 function atlasCardURL(charId){
   if(CARD_ART[charId])return CARD_ART[charId];
   if(!playerAtlasReady)return null;
@@ -12635,7 +12635,7 @@ function buildShop(){
 const EVO_CHARS={kai:{name:"KAI",color:"#19e3ff"},nova:{name:"NOVA",color:"#ff2fb3"},
   bucho:{name:"BUCHO",color:"#ffb020"},vex:{name:VEX_NAME,color:"#2ee68c"}};
 /* retratos V4-300 (tres_quartos, recorte de busto) do card do operador */
-const EVO_PORTRAITS={kai:"assets/img/card-kai-1b55d7d1.webp",nova:"assets/img/card-nova-cca3195d.webp",bucho:"assets/img/card-bucho-e62c45cf.webp",vex:"assets/img/card-vex-eaf745b3.webp"};
+const EVO_PORTRAITS={kai:"assets/img/card-kai-38df2f46.webp",nova:"assets/img/card-nova-cca3195d.webp",bucho:"assets/img/card-bucho-e62c45cf.webp",vex:"assets/img/card-vex-eaf745b3.webp"};
 const EVO_HUB=[{x:25,y:40},{x:75,y:40},{x:25,y:60}];
 const EVO_SHOPHUB={x:75,y:60},EVO_CENTER={x:50,y:50},EVO_SUP={x:50,y:13.5};
 let evoSel=null,evoLinks=[];
@@ -13210,6 +13210,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 perigo-rework</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 kai-v3</div>
 </body>
 </html>
