@@ -8844,11 +8844,79 @@ function updateObjectives(dt){ const p=G.player; if(!p||p.dead)return;
     if(o.type==="cache"){ if(d<60)completeObjective(o); continue; }
     if(d<o.r)o.progress+=dt; else o.progress=Math.max(0,o.progress-cfg.decay*dt);
     if(o.progress>=o.need)completeObjective(o); } }
+/* Zona de captura tech (2027-01-01): anel segmentado girando +
+   progresso acendendo segmento a segmento, circuito no chao
+   pulsando, particulas de dados subindo (teto fixo, deterministicas).
+   So visual — regra da captura intacta. */
+function drawCapturaTech(o,sx,sy,rx,ry){
+  const p=G.player, dentro=p&&Math.hypot(p.x-o.x,p.y-o.y)<o.r;
+  const prog=clamp(o.progress/(o.need||1),0,1);
+  const t=G.time, pulso=.5+.5*Math.sin(t*(dentro?5.2:2.6)+o.id);
+  const base=dentro?1:.62; /* fora: apagada, leitura dentro/fora */
+  /* chao: vidro escuro + brilho radial */
+  const g=ctx.createRadialGradient(sx,sy,4,sx,sy,rx);
+  g.addColorStop(0,"rgba(16,60,44,"+(.34*base+.18*prog)+")");
+  g.addColorStop(.75,"rgba(10,44,34,"+(.26*base)+")");
+  g.addColorStop(1,"rgba(8,34,28,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(sx,sy,rx,ry,0,0,TAU);ctx.fill();
+  /* circuito: aneis internos + trilhas com dobra + nos, pulsando */
+  ctx.save();ctx.beginPath();ctx.ellipse(sx,sy,rx*.97,ry*.97,0,0,TAU);ctx.clip();
+  const corCirc="rgba(105,240,174,"+((.16+.30*pulso+.25*prog)*base)+")";
+  ctx.strokeStyle=corCirc;ctx.lineWidth=1.4;
+  for(const k of [.34,.58,.82]){ ctx.beginPath();
+    ctx.ellipse(sx,sy,rx*k,ry*k,0,0,TAU);ctx.stroke(); }
+  for(let i=0;i<10;i++){ const a=i/10*TAU+o.id;
+    const x1=sx+Math.cos(a)*rx*.2,y1=sy+Math.sin(a)*ry*.2;
+    const x2=sx+Math.cos(a)*rx*.58,y2=sy+Math.sin(a)*ry*.58;
+    const a2=a+.42,x3=sx+Math.cos(a2)*rx*.82,y3=sy+Math.sin(a2)*ry*.82;
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineTo(x3,y3);ctx.stroke();
+    ctx.fillStyle="rgba(190,255,220,"+((.35+.5*pulso)*base)+")";
+    ctx.beginPath();ctx.arc(x3,y3,2.1,0,TAU);ctx.fill();
+    ctx.beginPath();ctx.arc(x2,y2,1.6,0,TAU);ctx.fill(); }
+  /* nucleo central */
+  ctx.strokeStyle="rgba(220,255,235,"+((.5+.4*pulso)*base)+")";ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(sx,sy,rx*.13,ry*.13,0,0,TAU);ctx.stroke();
+  ctx.fillStyle="rgba(220,255,235,"+((.55+.45*pulso)*base)+")";
+  ctx.beginPath();ctx.arc(sx,sy,3,0,TAU);ctx.fill();
+  ctx.restore();
+  /* anel externo tech: ticks segmentados girando devagar */
+  const giro=t*.22+o.id, NT=48;
+  ctx.lineCap="butt";
+  for(let i=0;i<NT;i++){ const a0=giro+i/NT*TAU,a1=a0+TAU/NT*.58;
+    const forte=i%6===0;
+    ctx.strokeStyle=forte?"rgba(190,255,220,"+(.9*base)+")"
+      :"rgba(105,240,174,"+(.45*base)+")";
+    ctx.lineWidth=forte?4.5:2.6;
+    ctx.beginPath();ctx.ellipse(sx,sy,rx,ry,0,a0,a1);ctx.stroke(); }
+  /* progresso: 36 segmentos fixos do topo, acendem um a um */
+  const NS=36, acesos=Math.round(prog*NS);
+  for(let i=0;i<NS;i++){ const a0=-Math.PI/2+i/NS*TAU,a1=a0+TAU/NS*.72;
+    const on=i<acesos, cabeca=i===acesos-1;
+    ctx.strokeStyle=on?(cabeca?"#ffffff":"#69f0ae")
+      :"rgba(105,240,174,"+(.16*base)+")";
+    ctx.globalAlpha=on?(cabeca?.75+.25*pulso:1):1;
+    ctx.lineWidth=on?5.5:3.4;
+    ctx.beginPath();ctx.ellipse(sx,sy,rx*.9,ry*.9,0,a0,a1);ctx.stroke(); }
+  ctx.globalAlpha=1;
+  /* particulas de dados subindo: 26 fixas, ciclo deterministico */
+  for(let i=0;i<26;i++){ const h1=Math.sin(i*127.1+o.id*311.7)*43758.5453;
+    const h2=Math.sin(i*269.5+o.id*183.3)*28001.8384;
+    const fx=h1-Math.floor(h1),fy=h2-Math.floor(h2);
+    const ciclo=(t*(.14+fy*.1)+fx)%1;
+    const ang=fx*TAU,rad=Math.sqrt(fy)*.88;
+    const px=sx+Math.cos(ang)*rx*rad+Math.sin(t*2+i)*2;
+    const py=sy+Math.sin(ang)*ry*rad-ciclo*86;
+    const al=Math.sin(ciclo*Math.PI)*.85*base;
+    ctx.fillStyle=i%5===0?"rgba(255,255,255,"+al+")"
+      :"rgba(140,255,195,"+al+")";
+    const tam=i%4===0?3:2;
+    ctx.fillRect(px-tam/2,py-tam/2,tam,tam); } }
 function drawObjectivesGround(){ if(!G.objectives)return;
   for(const o of G.objectives){ const cfg=OBJECTIVE_CFG[o.type];
     const [sx,sy]=w2s(o.x,o.y);
     if(!inViewRaw(sx,sy,900))continue;
     const rx=o.r*IX*1.414,ry=o.r*IY*1.414;
+    if(o.type==="captura"){ drawCapturaTech(o,sx,sy,rx,ry); continue; }
     const pulse=.75+.25*Math.sin(G.time*4+o.id);
     ctx.fillStyle=cfg.color+(o.type==="perigo"?"2e":"1f");
     ctx.beginPath();ctx.ellipse(sx,sy,rx,ry,0,0,TAU);ctx.fill();
@@ -8888,6 +8956,38 @@ function drawObjectiveMarkers(){ if(!G.objectives)return;
       ctx.shadowBlur=9;ctx.fillStyle="#ff8a80";ctx.beginPath();
       ctx.arc(px+18,py-30,2.8,0,TAU);ctx.fill();ctx.restore(); }
     const bob=Math.sin(G.time*5+o.id)*3;
+    if(o.type==="captura"){
+      /* pilares de luz nas bordas: barreira de energia (8 fixos) */
+      const rx=o.r*IX*1.414,ry=o.r*IY*1.414;
+      const p=G.player,dentro=p&&Math.hypot(p.x-o.x,p.y-o.y)<o.r;
+      const base=dentro?1:.6, NP=8, tops=[];
+      for(let i=0;i<NP;i++){ const a=i/NP*TAU+Math.PI/NP;
+        const px=sx+Math.cos(a)*rx,py=sy+Math.sin(a)*ry;
+        const alt=78+16*Math.sin(G.time*2.2+i*1.7+o.id);
+        tops.push([px,py-alt]);
+        const grad=ctx.createLinearGradient(px,py,px,py-alt);
+        grad.addColorStop(0,"rgba(140,255,195,"+(.85*base)+")");
+        grad.addColorStop(1,"rgba(105,240,174,0)");
+        ctx.fillStyle=grad;ctx.fillRect(px-2.2,py-alt,4.4,alt);
+        ctx.fillStyle="rgba(220,255,235,"+(.9*base)+")";
+        ctx.beginPath();ctx.arc(px,py-alt,2.4,0,TAU);ctx.fill();
+        ctx.beginPath();ctx.ellipse(px,py,5,2.4,0,0,TAU);ctx.fill(); }
+      /* veu da barreira entre os topos */
+      ctx.strokeStyle="rgba(105,240,174,"+(.22*base)+")";ctx.lineWidth=1.4;
+      ctx.beginPath();
+      tops.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));
+      ctx.closePath();ctx.stroke();
+      /* selo pequeno: tempo + % legivel em cima */
+      const label="◎ CAPTURA "+Math.ceil(o.life)+"s • "+
+        Math.floor(clamp(o.progress/(o.need||1),0,1)*100)+"%";
+      ctx.font="bold 11px monospace";ctx.textAlign="center";
+      const w=ctx.measureText(label).width+16, ly=sy-ry-58+bob;
+      ctx.fillStyle="rgba(4,18,14,.82)";
+      ctx.strokeStyle=dentro?"#69f0ae":"rgba(105,240,174,.55)";
+      ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.roundRect(sx-w/2,ly-11,w,20,5);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#eafff3";ctx.fillText(label,sx,ly+3);
+      continue; }
     ctx.font="bold 26px monospace";ctx.textAlign="center";
     ctx.fillStyle="#000";ctx.fillText(cfg.icon,sx+2,sy-30+bob+2);
     ctx.fillStyle=cfg.color;ctx.fillText(cfg.icon,sx,sy-30+bob);
@@ -12942,6 +13042,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 carta-glitch-rapida</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 zona-tech</div>
 </body>
 </html>
