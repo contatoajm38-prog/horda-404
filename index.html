@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>HORDA 404</title>
-<link rel="icon" href="assets/img/card-kai-38df2f46.webp">
+<link rel="icon" href="assets/img/card-kai-9721d60b.webp">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{width:100%;height:100%;background:#05060f;overflow:hidden;font-family:"Courier New",monospace;color:#d8f6ff;user-select:none;-webkit-user-select:none}
@@ -6800,7 +6800,7 @@ function shootOnce(wp,angleOff=0,dmgF=1){
   const baseA=Math.atan2(p.aimY??p.faceY,p.aimX??p.faceX)+angleOff;
   for(let i=0;i<wp.pellets;i++){
     const a=baseA+rand(-wp.spread,wp.spread)+(wp.pellets>1?(i/(wp.pellets-1)-.5)*wp.spread*1.6:0);
-    G.bullets.push({x:p.x+p.faceX*22,y:p.y+p.faceY*22,
+    G.bullets.push({x:p.x+p.faceX*(p.charId==="kai"?30:22),y:p.y+p.faceY*(p.charId==="kai"?30:22),
       vx:Math.cos(a)*wp.projSpeed,vy:Math.sin(a)*wp.projSpeed,
       dmg:wp.dmg*p.dmgMul*dmgF*((p.charId==="kai"&&p.supreme&&p.shotCount%3===0)?3:1),
       range:wp.range*p.rangeMul,travel:0,
@@ -10887,7 +10887,7 @@ function drawProp(pr){
 /* arte Blockbench V4-300 2026-12-29: jogáveis de 300 cubos (kai/nova/bucho/vex), mesmos índices; inimigos/bosses V1 */
 /* arte Blockbench V4-300 + pés no chão/pernas 2026-12-29: base dos frames normalizada, pernas do andar nos índices 1104+ p/ composição sem braço duplicado; inimigos/bosses V1 */
 const MAMA2000_SRC="assets/img/mama-mcp-8b9ff3ba.webp";
-const SPR_ATLAS_SRC="assets/img/spr-atlas-308fb62c.webp";
+const SPR_ATLAS_SRC="assets/img/spr-atlas-22b7d03f.webp";
 const CAPITAO_SRC="assets/img/capitao-99a0bbf3.webp";
 mama2000Img.src=MAMA2000_SRC; capitaoImg.src=CAPITAO_SRC;
 const MAMA_DEATH_SRC="assets/img/mama-mcp-8b9ff3ba.webp";
@@ -11282,7 +11282,7 @@ function playerAnimState(p){
   return {anim:"idle",frame:Math.floor(G.time*2)%4};
 }
 /* renders V4-300 (3/4) pros cards de seleção/menu, 2026-12-29 */
-const CARD_ART={kai:"assets/img/card-kai-38df2f46.webp",nova:"assets/img/card-nova-cca3195d.webp",bucho:"assets/img/card-bucho-e62c45cf.webp",vex:"assets/img/card-vex-eaf745b3.webp"};
+const CARD_ART={kai:"assets/img/card-kai-9721d60b.webp",nova:"assets/img/card-nova-cca3195d.webp",bucho:"assets/img/card-bucho-e62c45cf.webp",vex:"assets/img/card-vex-eaf745b3.webp"};
 function atlasCardURL(charId){
   if(CARD_ART[charId])return CARD_ART[charId];
   if(!playerAtlasReady)return null;
@@ -11347,6 +11347,19 @@ function drawPlayer(){
   const gx=sx+Math.cos(aimScreenA)*12, gy=sy-16+bob*-1+Math.sin(aimScreenA)*7;
   if(!usedAtlas){ ctx.strokeStyle="#0b0d12";ctx.lineWidth=3;ctx.beginPath();
   ctx.moveTo(sx,sy-16);ctx.lineTo(gx,gy);ctx.stroke(); }
+  if(usedAtlas&&p.charId==="kai"&&p.muzzle>0){
+    /* ponta da pistola por direcao (medido nas celulas shoot) */
+    let tip=pdir==="side"?[31,-41]:pdir==="up"?[24,-42]
+      :((p.shotCount||0)%2?[-24,-37]:[23,-30]);
+    const tx2=sx+tip[0]*(flip?-1:1),ty2=sy+tip[1];
+    const mr=7*p.muzzle;
+    ctx.save();ctx.globalAlpha=Math.min(1,p.muzzle);
+    ctx.fillStyle="#00e5ff";ctx.beginPath();
+    ctx.moveTo(tx2+mr*1.7,ty2);ctx.lineTo(tx2,ty2-mr*.55);
+    ctx.lineTo(tx2-mr*.8,ty2);ctx.lineTo(tx2,ty2+mr*.55);
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle="#ffffff";ctx.beginPath();
+    ctx.arc(tx2,ty2,mr*.42,0,TAU);ctx.fill();ctx.restore(); }
   if(!usedAtlas&&p.muzzle>0){ ctx.fillStyle="#fff8e1";ctx.beginPath();
     ctx.arc(gx+Math.cos(aimScreenA)*5,gy+Math.sin(aimScreenA)*5,4.4*p.muzzle,0,TAU);ctx.fill();
     ctx.fillStyle="#ffb300";ctx.beginPath();
@@ -11781,15 +11794,17 @@ function render(){
     const bl=Math.hypot(b.vx,b.vy)||1, th=(b.thick||3)*.75;
     const kind=b.spriteKind||b.charId||"kai";
     const trail=kind==="nova"?42:kind==="bucho"?18:30;
+    /* kai: bala sai na altura do cano e desce pro corpo do alvo */
+    const bh=kind==="kai"?Math.max(26,38-(b.travel||0)*.06):18;
     const [tx,ty]=w2s(b.x-b.vx/bl*trail,b.y-b.vy/bl*trail);
     ctx.strokeStyle=b.color;ctx.globalAlpha=.24;ctx.lineWidth=th*2.4;
-    ctx.beginPath();ctx.moveTo(tx,ty-18);ctx.lineTo(sx,sy-18);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(tx,ty-bh-3);ctx.lineTo(sx,sy-bh);ctx.stroke();
     ctx.globalAlpha=.55;ctx.lineWidth=Math.max(1,th*.75);
-    ctx.beginPath();ctx.moveTo(tx,ty-18);ctx.lineTo(sx,sy-18);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(tx,ty-bh-3);ctx.lineTo(sx,sy-bh);ctx.stroke();
     ctx.globalAlpha=1;
     const baseW=kind==="nova"?46:kind==="novaRajada"?32:kind==="bucho"?21:32;
     const width=baseW*(.72+Math.max(1,Math.min(10,b.thick||3))*.11);
-    drawProjectileSprite(ctx,kind,b.color,sx,sy-18,
+    drawProjectileSprite(ctx,kind,b.color,sx,sy-bh,
       projectileScreenAngle(b.x,b.y,b.vx,b.vy),width); }
   for(const b of G.ebullets){ const [sx,sy]=w2s(b.x,b.y);
     const bl=Math.hypot(b.vx,b.vy)||1;
@@ -12635,7 +12650,7 @@ function buildShop(){
 const EVO_CHARS={kai:{name:"KAI",color:"#19e3ff"},nova:{name:"NOVA",color:"#ff2fb3"},
   bucho:{name:"BUCHO",color:"#ffb020"},vex:{name:VEX_NAME,color:"#2ee68c"}};
 /* retratos V4-300 (tres_quartos, recorte de busto) do card do operador */
-const EVO_PORTRAITS={kai:"assets/img/card-kai-38df2f46.webp",nova:"assets/img/card-nova-cca3195d.webp",bucho:"assets/img/card-bucho-e62c45cf.webp",vex:"assets/img/card-vex-eaf745b3.webp"};
+const EVO_PORTRAITS={kai:"assets/img/card-kai-9721d60b.webp",nova:"assets/img/card-nova-cca3195d.webp",bucho:"assets/img/card-bucho-e62c45cf.webp",vex:"assets/img/card-vex-eaf745b3.webp"};
 const EVO_HUB=[{x:25,y:40},{x:75,y:40},{x:25,y:60}];
 const EVO_SHOPHUB={x:75,y:60},EVO_CENTER={x:50,y:50},EVO_SUP={x:50,y:13.5};
 let evoSel=null,evoLinks=[];
@@ -13210,6 +13225,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 kai-v3</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 kai-arma</div>
 </body>
 </html>
