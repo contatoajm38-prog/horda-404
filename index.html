@@ -2967,6 +2967,8 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
   content:none!important;display:none!important}
 #levelup .chip.dano-card img{inset:0;width:100%;height:100%;
   object-fit:fill;border-radius:14px}
+.dano-card .carta-arte{position:absolute;inset:0;width:100%;height:100%;
+  border-radius:14px;pointer-events:none}
 #levelup .chip.dano-card:hover{
   box-shadow:0 38px 80px rgba(0,0,0,.85),
    0 0 52px color-mix(in srgb,var(--rar,#ffd54f) 55%,transparent)}
@@ -3262,7 +3264,7 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
 
   <div id="levelup" class="overlay hidden" style="background:rgba(3,2,16,.55)">
     <h2 class="screenTitle gold">NÍVEL <span id="newlvl">2</span> — ESCOLHA 1</h2>
-    <div class="screenSub">TOMO DE DANO LIBERADO — AS OUTRAS CARTAS SEGUEM EM WIPE</div>
+    <div class="screenSub">ESCOLHA 1 CARTA — VALE NESTA RUN</div>
     <div id="chips"></div>
   </div>
 
@@ -3958,8 +3960,8 @@ const STATUS_CHIPS=[
  mkChip({id:"tomo_precisao",icon:"◎",name:"TOMO DE PRECISÃO",attr:"crit",v:[2,3,4,5,7,10],view:["crit"],
   effect:v=>"+"+v+"% CRÍTICO",desc:v=>"+"+v+" pontos de chance de crítico (teto 100%).",
   apply:(p,v)=>p.crit+=v/100}),
- mkChip({id:"tomo_quantidade",icon:"✚",name:"TOMO DE QUANTIDADE",attr:"extra",v:[6,8,10,13,17,22],
-  effect:v=>"+"+v+"% PROJÉTIL EXTRA",desc:v=>"+"+v+" pontos de chance de projétil extra (45% do dano; shotgun: 2 pellets; laser: feixe fino). Teto 60%.",
+ mkChip({id:"tomo_quantidade",icon:"✚",name:"CHANCE TIRO EXTRA",attr:"extra",v:[6,8,10,13,17,22],
+  effect:v=>"+"+v+"% CHANCE TIRO EXTRA",desc:v=>"Chance de dar 1 tiro extra: +" +v+" pontos (45% do dano; shotgun: 2 pellets; laser: feixe fino). Teto 60%.",
   apply:(p,v)=>p.extraProj=(p.extraProj||0)+v/100}),
  mkChip({id:"tomo_tamanho",icon:"⬢",name:"TOMO DE TAMANHO",attr:"size",v:[6,8,10,13,17,24],
   effect:v=>"+"+v+"% TAMANHO DO TIRO",desc:v=>"Projéteis e feixe "+v+"% maiores, com raio de acerto real maior — pega quem passaria raspando.",
@@ -6719,7 +6721,7 @@ const LATAO_HP=160, DROP_CHANCES=[["bomba",.15],["ima",.15],
   ["carta",.15],["surto",.15],["creditos",.40]];
 const DROP_INFO={bomba:{nome:"BOMBA",cor:"#ff7043",glifo:"✹"},
   ima:{nome:"ÍMÃ DE XP",cor:"#40c4ff",glifo:"∩"},
-  carta:{nome:"CARTA — TOMO DE DANO",cor:"#ffd54f",glifo:"▭"},
+  carta:{nome:"CARTA",cor:"#ffd54f",glifo:"▭"},
   surto:{nome:"SURTO",cor:"#ff2e88",glifo:"⚡"},
   creditos:{nome:"CRÉDITOS",cor:"#69f0ae",glifo:"◆"}};
 function lataoPerto(x,y,pad=30){
@@ -6810,8 +6812,8 @@ function pegarDrop(d){
     AudioSys.sfx("magnet");
   } else if(d.kind==="carta"){
     G.pendingLevels++; G._levelUpQueued=true;
-    floater(p.x,p.y-44,"▭ CARTA — TOMO DE DANO",info.cor,true);
-    toast("Carta do latão: escolha o Tomo de Dano ou passe no wipe",2200);
+    floater(p.x,p.y-44,"▭ CARTA",info.cor,true);
+    toast("Carta do latão: escolha 1 carta",2200);
     AudioSys.sfx("levelup");
   } else if(d.kind==="surto"){
     G.surtoT=8;
@@ -9202,48 +9204,54 @@ function buildPauseBuild(){ const p=G.player,box=$("pausebuild"); if(!p||!box)re
 }
 /* 24 artes individuais dos tomos (aprovadas 2026-12-29) */
 const TOMO_ART={tomo_dano:"url(assets/img/tomo-dano-d4ed8d89.webp)",tomo_cooldown:"url(assets/img/tomo-cooldown-4b41954d.webp)",tomo_precisao:"url(assets/img/tomo-precisao-689cdca3.webp)",tomo_quantidade:"url(assets/img/tomo-quantidade-dbe3fdb7.webp)",tomo_tamanho:"url(assets/img/tomo-tamanho-fe028ad0.webp)",tomo_repulsao:"url(assets/img/tomo-repulsao-e59810e2.webp)",tomo_boss:"url(assets/img/tomo-boss-99c3329f.webp)",tomo_vida:"url(assets/img/tomo-vida-2fe11149.webp)",tomo_regen:"url(assets/img/tomo-regen-c7e601c0.webp)",tomo_escudo:"url(assets/img/tomo-escudo-def94f64.webp)",tomo_armadura:"url(assets/img/tomo-armadura-808c8ccc.webp)",tomo_esquiva:"url(assets/img/tomo-esquiva-3ae68198.webp)",tomo_sangue:"url(assets/img/tomo-sangue-f888da13.webp)",tomo_espinhos:"url(assets/img/tomo-espinhos-b9477cda.webp)",tomo_agilidade:"url(assets/img/tomo-agilidade-be607931.webp)",tomo_atracao:"url(assets/img/tomo-atracao-3aad5d39.webp)",tomo_dash:"url(assets/img/tomo-dash-6048fe85.webp)",tomo_xp:"url(assets/img/tomo-xp-68f5a731.webp)",tomo_dourado:"url(assets/img/tomo-dourado-ec3a2454.webp)",tomo_prata:"url(assets/img/tomo-prata-6fe5b112.webp)",tomo_sorte:"url(assets/img/tomo-sorte-153d80bd.webp)",tomo_maldito:"url(assets/img/tomo-maldito-f98482f3.webp)",tomo_caos:"url(assets/img/tomo-caos-7259189f.webp)",tomo_psicose:"url(assets/img/tomo-psicose-7e376a37.webp)"};
-const DANO_TIER_ART=["assets/img/carta-dano-normal-6e771467.webp","assets/img/carta-dano-comum-3c52a689.webp","assets/img/carta-dano-incomum-23916d9f.webp","assets/img/carta-dano-raro-90799857.webp","assets/img/carta-dano-lendario-ae5665b2.webp","assets/img/carta-dano-cromatico-0746bb1c.webp"];
+/* 19 cartas x 6 tiers em 6 atlas (um por tier, grade 5x4):
+   recorte por background-position, sem 114 arquivos soltos. */
+const CARTA_ATLAS=["assets/img/cartas-atlas-normal-5b189f04.webp", "assets/img/cartas-atlas-comum-fc7cdc0b.webp", "assets/img/cartas-atlas-incomum-ca3b36c2.webp", "assets/img/cartas-atlas-raro-f394abec.webp", "assets/img/cartas-atlas-lendario-abb93518.webp", "assets/img/cartas-atlas-cromatico-b0fbd126.webp"];
+const CARTA_ATLAS_ORDER=["tomo_dano", "tomo_cooldown", "tomo_quantidade", "tomo_repulsao", "tomo_boss", "tomo_vida", "tomo_regen", "tomo_esquiva", "tomo_sangue", "tomo_agilidade", "tomo_atracao", "tomo_dash", "tomo_psicose", "tomo_xp", "tomo_dourado", "tomo_prata", "tomo_sorte", "tomo_maldito", "tomo_caos"];
+function cartaArteStyle(id,rarity){
+  const i=Math.max(0,CARTA_ATLAS_ORDER.indexOf(id));
+  const col=i%5,row=(i/5)|0;
+  return `background-image:url(${CARTA_ATLAS[rarity]});`
+    +`background-size:500% 400%;background-repeat:no-repeat;`
+    +`background-position:${col*25}% ${row*(100/3)}%`;}
+
 function openLevelUp(announce=true,forcedOffers=null){
-  /* Tomo de Dano liberado (6 tiers, arte aprovada); as outras cartas
-     seguem WIPE. Oferta: 1 dano (raridade sorteada) + 2 wipe, posicao
-     sorteada. forcedOffers (teste): array de 3, numero=raridade do dano,
-     "wipe"=carta wipe. Vale level-up, drop carta do latao e cache. */
+  /* 19 cartas completas (6 tiers de arte cada): oferta = 3 tomos
+     distintos sorteados, raridade sorteada por carta (rollRarity).
+     FORA pra sempre: precisao, tamanho, escudo, armadura, espinhos.
+     forcedOffers (teste): [{id,rarity} x3] ou numero=raridade do dano.
+     Vale level-up, drop carta do latao e cache. */
   if(G.state!=="playing")return;
   setState("levelup"); AudioSys.sfx("levelup"); if(announce)AudioSys.voice("levelup");
   const lu=$("levelup"); lu.classList.remove("enter"); void lu.offsetWidth;
   lu.classList.add("enter");
   $("newlvl").textContent=G.player.level;
   const box=$("chips"); box.innerHTML=""; box.classList.remove("picking");
+  const POOL=["tomo_dano","tomo_cooldown","tomo_quantidade","tomo_repulsao",
+    "tomo_boss","tomo_vida","tomo_regen","tomo_esquiva","tomo_sangue",
+    "tomo_agilidade","tomo_atracao","tomo_dash","tomo_psicose","tomo_xp",
+    "tomo_dourado","tomo_prata","tomo_sorte","tomo_maldito","tomo_caos"];
   let offers;
-  if(Array.isArray(forcedOffers)&&forcedOffers.length===3)offers=forcedOffers.slice();
-  else{ offers=["wipe","wipe","wipe"]; offers[irand(0,2)]=rollRarity(); }
-  const danoChip=STATUS_CHIPS.find(c=>c.id==="tomo_dano");
+  if(Array.isArray(forcedOffers)&&forcedOffers.length===3)
+    offers=forcedOffers.map(o=>typeof o==="number"?{id:"tomo_dano",rarity:o}:o);
+  else{
+    const ids=POOL.slice();
+    for(let i=ids.length-1;i>0;i--){const j=irand(0,i);[ids[i],ids[j]]=[ids[j],ids[i]];}
+    offers=ids.slice(0,3).map(id=>({id,rarity:rollRarity()}));
+  }
   offers.forEach((offer,oi)=>{
     const div=document.createElement("div");
     div.style.setProperty("--i",oi);
-    if(offer==="wipe"){
-      div.className="chip wipe"; div.dataset.wipe="1";
-      div.innerHTML=`<div class="tcgType">WIPE</div>
-        <div class="wipe-art">WIPE</div>
-        <div class="tcgFoil"></div><div class="tcgSparks">${"<i></i>".repeat(12)}</div><div class="tcgBurst"></div>
-        <div class="tcgBody">
-          <h3>WIPE EM DESENVOLVIMENTO</h3>
-          <div class="tcgBox"><div class="effect">SEM EFEITO POR ENQUANTO</div>
-            <p>Clique pra fechar e continuar a run. Nada muda no personagem.</p>
-          </div>
-          <div class="tcgFoot"><span>WIPE EM DESENVOLVIMENTO</span>
-          <span class="num">H404-WIPE</span></div>
-        </div>`;
-    }else{
-      const rarity=Math.max(0,Math.min(5,offer|0)), rar=RARITY[rarity];
-      div.className="chip dano-card "+rar.id;
-      div.dataset.chip="tomo_dano"; div.dataset.rarity=rarity;
-      div.title=danoChip.name+" "+rar.label+" — "+danoChip.desc(rarity);
-      div.innerHTML=`<img src="${DANO_TIER_ART[rarity]}" alt="${danoChip.name} ${rar.label} ${danoChip.effect(rarity)}">
-        <div class="dano-rar">${rar.label}</div>
-        <div class="tcgFoil"></div><div class="tcgSparks">${"<i></i>".repeat(12)}</div><div class="tcgBurst"></div>`;
-      div._offer={chip:danoChip,weapon:false,rarity,infected:false};
-    }
+    const chip=STATUS_CHIPS.find(c=>c.id===offer.id);
+    const rarity=Math.max(0,Math.min(5,offer.rarity|0)), rar=RARITY[rarity];
+    const arte=cartaArteStyle(offer.id,rarity);
+    div.className="chip dano-card "+rar.id;
+    div.dataset.chip=offer.id; div.dataset.rarity=rarity;
+    div.title=chip.name+" "+rar.label+" — "+chip.desc(rarity);
+    div.innerHTML=`<div class="carta-arte" role="img" aria-label="${chip.name} ${rar.label} ${chip.effect(rarity)}" style="${arte}"></div>
+      <div class="dano-rar">${rar.label}</div>
+      <div class="tcgFoil"></div><div class="tcgSparks">${"<i></i>".repeat(12)}</div><div class="tcgBurst"></div>`;
+    div._offer={chip,weapon:false,rarity,infected:false};
     /* tilt com mola (tecnica pokemon-cards-css, codigo proprio):
        alvo segue o ponteiro, posicao persegue com spring no rAF */
     div._tilt={x:0,y:0,tx:0,ty:0,on:false,raf:0};
@@ -9270,7 +9278,7 @@ function openLevelUp(announce=true,forcedOffers=null){
         if(o){ o.chip.apply(G.player,o.rarity); registerChip(o);
           floater(G.player.x,G.player.y-52,o.chip.effect(o.rarity),"#ffd54f",true);
           toast(o.chip.name+" "+RARITY[o.rarity].label+": "+o.chip.effect(o.rarity)+" nesta run",2400); }
-        else toast("WIPE EM DESENVOLVIMENTO — run continua",1800);
+
         updateHUD();
         if(G.pendingLevels>0)openLevelUpForce();
         else setState("playing"); },950); };
@@ -12825,6 +12833,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 carta-animacao</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 cartas-completas</div>
 </body>
 </html>
