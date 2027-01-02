@@ -3212,7 +3212,7 @@ html,body{font-family:"Rajdhani","Segoe UI",sans-serif!important}
       <li><b>Sinergias de família</b>: cada chip pertence a uma família — <span style="color:#ff7043"><b>✦ EXECUÇÃO</b></span> (dano/crítico/elite/boss), <span style="color:#40c4ff"><b>» FLUXO</b></span> (cadência/velocidade/dash), <span style="color:#69f0ae"><b>▦ BLINDAGEM</b></span> (vida/armadura/regen) e <span style="color:#b388ff"><b>⬢ SOBRECARGA</b></span> (XP/Dados/psicose). Cada carta oferecida tem <b>15% de chance</b> de vir <b>INFECTADA</b> pela família dela — só carta infectada escolhida conta pra sinergia; carta comum dá só o atributo, sem tag de família. Instalar <b>2 infectadas</b> da mesma família ativa o bônus de conjunto; <b>4</b> ativa o segundo nível. Repetir o mesmo chip infectado conta. A carta infectada vem com selo e glitch na cor da família, mostra o progresso e avisa <b>ATIVA SINERGIA!</b> quando a escolha fecha o nível. Bônus respeitam os caps e valem só na run.</li>
       <li>São <b>dois mapas</b> no menu: <b>CIDADE</b> e <b>PORTO INDUSTRIAL ABANDONADO</b> (contêineres, guindaste e doca). A <b>CIDADE</b> é uma quarentena de <b>12×12 quarteirões</b> fechada pela <b>barreira de energia da MAMA-CORE</b>. O <b>PORTO</b> não tem domo: é uma <b>área privada em octógono</b> do mesmo tamanho, com <b>cerca em toda a volta, um único portão fechado</b> e <b>mar além das cercas</b> — ninguém sai, nem tiro de sniper. Derrotar a <b>MAMA-CORE encerra a partida com vitória</b>.</li>
       <li><b>👑 Bosses de mutador</b> — Fase 1 é a MAMA-CORE. Da Fase 2 em diante, o boss é o dono do mutador: <b>BSOD</b> (Blackout, quase invisível, só os olhos), <b>FIREWALL GRÁTIS</b> (Escudados, bolha com vida + drones), <b>OVERCLOCK</b> (Sobrecarga, fica mais forte se sua psicose estiver ativa), <b>BOTNET</b> (Caçada, chama elites sem XP/Dados e paga +600 DC) e <b>PING 999</b> (Névoa, só mira de perto — 380, ou 300 abaixo de 50% — sniper idem por causa da névoa; cópias falsas somem com 1 tiro e o auto-ataque prefere o real). Chuva Ácida mantém a MAMA-CORE. Todos com timer de 4:00 + fúria, e prédio bloqueia os tiros deles.</li>
-<li><b>Minimapa</b> no canto: você no centro, inimigos em vermelho, boss grande e <b>objetivos</b> com ícone — objetivo longe vira <b>seta na borda</b> apontando a direção. Objetivos surgem longe (~50s o primeiro, depois a cada ~65–85s; 2 por vez da Fase 3) e <b>somem no boss</b>: <b>zona de captura</b> (fique dentro 6s; sair faz o progresso decair rápido), <b>cache de Dados</b> (toque em até 40s e escolha 1 de 3 cartas, sem custo de psicose), <b>terminal</b> (fique perto 8s; longe o progresso decai devagar) e <b>zona de perigo móvel</b> (cresce e machuca dentro — sobreviva fora dela). Recompensa: XP e Dados; captura/terminal têm 20% de dar <b>+1 CARGA</b> extra, no máximo 1 por fase e 3 por run.</li>
+<li><b>Minimapa</b> no canto: você no centro, inimigos em vermelho, boss grande e <b>objetivos</b> com ícone — objetivo longe vira <b>seta na borda</b> apontando a direção. Objetivos surgem longe (~50s o primeiro, depois a cada ~65–85s; 2 por vez da Fase 3) e <b>somem no boss</b>: <b>zona de captura</b> (fique dentro 6s; sair faz o progresso decair rápido), <b>cache de Dados</b> (toque em até 40s e escolha 1 de 3 cartas, sem custo de psicose), <b>terminal</b> (fique perto 8s; longe o progresso decai devagar) e <b>zona de perigo móvel</b> (2s de aviso sem dano, depois cresce e machuca em rampa — os <b>bolsões azuis</b> dentro dela são seguros e mudam de lugar; aguentar 15s dentro rende <b>1 carta + créditos extras</b>). Recompensa: XP e Dados; captura/terminal têm 20% de dar <b>+1 CARGA</b> extra, no máximo 1 por fase e 3 por run.</li>
       <li>Cada <b>fase</b>: 6:00 de horda e o <b>BOSS</b>. Não matou em 4:00, ele entra em <b>fúria</b> progressiva. Boss de mutador morto abre a próxima fase; <b>MAMA-CORE morta é vitória e fim da partida</b>.</li>
       <li><span class="key">ESPAÇO</span> dash com invencibilidade curta: pistola tem 2 cargas, sniper vai mais longe, shotgun empurra quem estiver perto ao pousar. No celular, botão DASH.</li>
       <li>Da <b>Fase 2</b> em diante, cada fase tem um <b>mutador</b> (blackout, chuva ácida, escudados, sobrecarga, caçada ou névoa de dados) e rende <b>+25% de Dados Corrompidos</b>.</li>
@@ -8743,8 +8743,14 @@ function bossDefeated(){
    depois a cada 65-85s (2 simultâneos da Fase 3), nenhum no boss.
    Captura: 6s dentro, fora decai 1,5x. Terminal: 8s perto, longe
    decai 0,5x. Cache: some em 40s, abre escolha normal de 3 cartas
-   (psicose só a normal do chip escolhido). Perigo: zona móvel que
-   cresce 35s e machuca dentro; sobreviver paga. Recompensas por fase:
+   (psicose só a normal do chip escolhido). Perigo (rework 2027-01-01,
+   Alisson: "muito dificil vc apanha pra isso"): 2s de telegrafo sem
+   dano, depois 30s ativa crescendo r170->380 (era 520) perseguindo
+   devagar (teto 34, era 52); dano em rampa por exposicao continua
+   (comeca ~3/s, teto ~8,5/s na fase 1; era 12/s fixo), 3 bolsoes
+   seguros azuis r62 que mudam de lugar a cada 6s; aguentar 15s
+   dentro (bolsao conta) paga carta + creditos extras no fim.
+   Recompensas por fase:
    captura XP 50+20/fase e DC 70+25/fase; terminal XP 40+15 e DC
    100+35; perigo XP 50+20 e DC 50+20 (DC via gainDC: mutador/dcMul
    aplicam). CARGA extra: captura/terminal 20%, teto 1/fase e 3/run. */
@@ -8752,7 +8758,7 @@ const OBJECTIVE_CFG={
  captura:{name:"ZONA DE CAPTURA",icon:"◎",color:"#69f0ae",r:130,need:6,life:75,decay:1.5},
  cache:{name:"CACHE DE DADOS",icon:"▣",color:"#ffd54f",r:60,need:0,life:40,decay:0},
  terminal:{name:"TERMINAL",icon:"⌬",color:"#40c4ff",r:120,need:8,life:75,decay:.5},
- perigo:{name:"ZONA DE PERIGO",icon:"☣",color:"#ff5252",r:180,need:0,life:35,decay:0}};
+ perigo:{name:"ZONA DE PERIGO",icon:"☣",color:"#ff5252",r:170,need:0,life:32,decay:0}};
 function objectiveReward(type,phase=G.phaseNum){ const f=phase-1;
   return {captura:{xp:50+20*f,dc:70+25*f},terminal:{xp:40+15*f,dc:100+35*f},
     perigo:{xp:50+20*f,dc:50+20*f},cache:{xp:0,dc:0}}[type]; }
@@ -8783,11 +8789,18 @@ function spawnObjective(forceType,opts={}){
     life:opts.life||cfg.life,maxLife:opts.life||cfg.life,tick:0,
     vx:0,vy:0};
   if(type==="perigo"){ const a=Math.atan2(p.y-y,p.x-x);
-    o.vx=Math.cos(a)*38; o.vy=Math.sin(a)*38; }
+    o.vx=Math.cos(a)*26; o.vy=Math.sin(a)*26;
+    o.warn=2; o.exposure=0; o.insideTime=0; o.pocketT=6;
+    o.pockets=[0,1,2].map((_,i)=>{ const b=i*TAU/3+rand(-.5,.5),
+        dd=rand(30,80);
+      return {dx:Math.cos(b)*dd,dy:Math.sin(b)*dd,
+        tdx:Math.cos(b)*dd,tdy:Math.sin(b)*dd,r:62}; }); }
   G.objectives.push(o);
   showBanner(cfg.icon+" OBJETIVO: "+cfg.name,2200);
-  toast(cfg.icon+" "+cfg.name+" surgiu longe — siga a seta do minimapa ("+
-    Math.round(o.life)+"s)",3400);
+  toast(type==="perigo"
+    ? "☣ Zona de perigo: 2s de aviso sem dano — bolsões azuis são seguros; aguentar 15s dentro rende 1 carta"
+    : cfg.icon+" "+cfg.name+" surgiu longe — siga a seta do minimapa ("+
+      Math.round(o.life)+"s)",type==="perigo"?4600:3400);
   AudioSys.sfx("drop");
   return o; }
 function removeObjective(o){ G.objectives=G.objectives.filter(x=>x!==o);
@@ -8805,6 +8818,17 @@ function completeObjective(o){ const cfg=OBJECTIVE_CFG[o.type],p=G.player;
     toast("Cache de Dados: escolha 1 carta",3600);
     updateHUD(); return; }
   const rw=objectiveReward(o.type);
+  if(o.type==="perigo"){
+    const aguentou=(o.insideTime||0)>=15;
+    const extraDC=aguentou?60+25*(G.phaseNum-1):0;
+    gainDC(rw.dc+extraDC); spawnXPOrbs(o.x,o.y,rw.xp,"elite");
+    if(aguentou){ G.pendingLevels++; G._levelUpQueued=true; }
+    spawnParticles(o.x,o.y,44,"#ff8a65",260,1,2.8);
+    showBanner(aguentou?"☣ AGUENTOU A ZONA DE PERIGO!":"☣ ZONA DE PERIGO PASSOU",2400);
+    toast(aguentou
+      ? "☣ Aguentou "+Math.floor(o.insideTime)+"s dentro: +"+rw.xp+" XP • ◆ +"+(rw.dc+extraDC)+" DC • escolha 1 carta"
+      : "☣ Zona de perigo passou: +"+rw.xp+" XP • ◆ +"+rw.dc+" DC (15s dentro renderia 1 carta)",4600);
+    updateHUD(); return; }
   gainDC(rw.dc); spawnXPOrbs(o.x,o.y,rw.xp,"elite");
   let cargaTxt="";
   if(Math.random()<.15+((p.cargaLuck)||0)){
@@ -8822,20 +8846,46 @@ function updateObjectives(dt){ const p=G.player; if(!p||p.dead)return;
     o.life-=dt;
     const d=Math.hypot(p.x-o.x,p.y-o.y);
     if(o.type==="perigo"){
-      const t=1-clamp(o.life/o.maxLife,0,1);
-      o.r=180+340*t;
-      const dx=p.x-o.x,dy=p.y-o.y,dl=Math.hypot(dx,dy)||1;
-      o.vx+=dx/dl*14*dt; o.vy+=dy/dl*14*dt;
-      const sp=Math.hypot(o.vx,o.vy); if(sp>52){o.vx*=52/sp;o.vy*=52/sp;}
+      o.warn=Math.max(0,(o.warn||0)-dt);
+      const ativo=o.warn<=0;
+      const t=clamp(1-o.life/Math.max(1,o.maxLife-2),0,1);
+      o.r=170+210*t; /* teto 380 (era 520): saida sempre possivel */
+      if(ativo){ const dx=p.x-o.x,dy=p.y-o.y,dl=Math.hypot(dx,dy)||1;
+        o.vx+=dx/dl*9*dt; o.vy+=dy/dl*9*dt;
+        const sp=Math.hypot(o.vx,o.vy); if(sp>34){o.vx*=34/sp;o.vy*=34/sp;} }
+      else { o.vx*=Math.max(0,1-2.2*dt); o.vy*=Math.max(0,1-2.2*dt); }
       o.x+=o.vx*dt; o.y+=o.vy*dt;
       { const [cx2,cy2]=clampQuarantinePoint(o.x,o.y,130);
         if(cx2!==o.x)o.vx*=-.4; if(cy2!==o.y)o.vy*=-.4; o.x=cx2;o.y=cy2; }
+      /* bolsoes seguros: mudam de lugar a cada 6s, deslizando */
+      o.pocketT=(o.pocketT??6)-dt;
+      if(ativo&&o.pocketT<=0){ o.pocketT=6;
+        const maxD=Math.max(40,o.r-84);
+        for(const pk of o.pockets){ const a=Math.random()*TAU,
+            dd=rand(maxD*.25,maxD);
+          pk.tdx=Math.cos(a)*dd; pk.tdy=Math.sin(a)*dd; } }
+      for(const pk of o.pockets||[]){
+        const mx=pk.tdx-pk.dx,my=pk.tdy-pk.dy,ml=Math.hypot(mx,my);
+        if(ml>1){ const passo=Math.min(ml,58*dt);
+          pk.dx+=mx/ml*passo; pk.dy+=my/ml*passo; } }
+      const d2=Math.hypot(p.x-o.x,p.y-o.y), dentro=d2<o.r;
+      const noBolsao=(o.pockets||[]).some(pk=>
+        Math.hypot(p.x-(o.x+pk.dx),p.y-(o.y+pk.dy))<pk.r);
+      o.noBolsao=noBolsao; o.dentro=dentro;
+      if(ativo&&dentro){ o.insideTime=(o.insideTime||0)+dt;
+        o.exposure=noBolsao?Math.max(0,(o.exposure||0)-3*dt)
+          :Math.min(8,(o.exposure||0)+dt); }
+      else o.exposure=Math.max(0,(o.exposure||0)-2*dt);
       o.tick-=dt;
-      if(d<o.r&&o.tick<=0){ o.tick=.5;
+      if(ativo&&dentro&&!noBolsao&&o.tick<=0){ o.tick=.5;
         if(p.iframeT<=0&&p.shield<=0){
-          const dmg=(5+G.phaseNum)*(1-p.armor);
-          p.hp-=dmg; p.flash=1; G.hurtFlash=Math.max(G.hurtFlash,.6);
-          floater(p.x,p.y-34,"-"+Math.round(dmg)+" ☣","#ff5252",true);
+          /* rampa: comeca leve, sobe com exposicao, teto claro */
+          const dps=Math.min(8+G.phaseNum*.5,
+            2.5+G.phaseNum*.5+(o.exposure||0)*.85);
+          o.lastDps=dps;
+          const dmg=dps*.5*(1-p.armor);
+          p.hp-=dmg; p.flash=1; G.hurtFlash=Math.max(G.hurtFlash,.45);
+          floater(p.x,p.y-34,"-"+Math.max(1,Math.round(dmg))+" ☣","#ff5252",true);
           AudioSys.sfx("hurt"); updateHUD();
           if(p.hp<=0){ p.hp=0; playerDie(); return; } } }
       if(o.life<=0)completeObjective(o);
@@ -8911,12 +8961,89 @@ function drawCapturaTech(o,sx,sy,rx,ry){
       :"rgba(140,255,195,"+al+")";
     const tam=i%4===0?3:2;
     ctx.fillRect(px-tam/2,py-tam/2,tam,tam); } }
+/* Zona de perigo tech (rework 2027-01-01): anel segmentado
+   vermelho, telegrafo piscando sem dano, bolsoes azuis seguros,
+   brasas subindo. Regra no updateObjectives. */
+function drawPerigoTech(o,sx,sy,rx,ry){
+  const t=G.time, warn=(o.warn||0)>0;
+  const pisca=warn?.45+.55*Math.abs(Math.sin(t*7)):1;
+  const pulso=.5+.5*Math.sin(t*(o.dentro&&!o.noBolsao?6:3)+o.id);
+  const g=ctx.createRadialGradient(sx,sy,4,sx,sy,rx);
+  g.addColorStop(0,"rgba(90,16,16,"+((warn?.16:.30+.14*pulso)*pisca)+")");
+  g.addColorStop(.78,"rgba(70,10,14,"+((warn?.12:.24)*pisca)+")");
+  g.addColorStop(1,"rgba(60,8,12,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(sx,sy,rx,ry,0,0,TAU);ctx.fill();
+  /* rachaduras/circuito queimado dentro, clipado no circulo */
+  ctx.save();ctx.beginPath();ctx.ellipse(sx,sy,rx*.97,ry*.97,0,0,TAU);ctx.clip();
+  ctx.strokeStyle="rgba(255,110,90,"+((.14+.22*pulso)*pisca)+")";ctx.lineWidth=1.4;
+  for(const k of [.36,.6,.83]){ ctx.beginPath();
+    ctx.ellipse(sx,sy,rx*k,ry*k,0,0,TAU);ctx.stroke(); }
+  for(let i=0;i<12;i++){ const a=i/12*TAU+o.id*2.3;
+    const x1=sx+Math.cos(a)*rx*.18,y1=sy+Math.sin(a)*ry*.18;
+    const x2=sx+Math.cos(a+.3)*rx*.55,y2=sy+Math.sin(a+.3)*ry*.55;
+    const x3=sx+Math.cos(a+.12)*rx*.86,y3=sy+Math.sin(a+.12)*ry*.86;
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineTo(x3,y3);ctx.stroke();
+    ctx.fillStyle="rgba(255,170,140,"+((.3+.45*pulso)*pisca)+")";
+    ctx.beginPath();ctx.arc(x3,y3,2,0,TAU);ctx.fill(); }
+  ctx.restore();
+  /* bolsoes seguros azuis: anel segmentado + selo SEGURO */
+  for(const pk of o.pockets||[]){
+    const [px,py]=w2s(o.x+pk.dx,o.y+pk.dy);
+    const prx=pk.r*IX*1.414,pry=pk.r*IY*1.414;
+    const dentroPk=G.player&&Math.hypot(G.player.x-(o.x+pk.dx),
+      G.player.y-(o.y+pk.dy))<pk.r;
+    const gg=ctx.createRadialGradient(px,py,2,px,py,prx);
+    gg.addColorStop(0,"rgba(20,90,120,"+(dentroPk?.55:.38)+")");
+    gg.addColorStop(1,"rgba(16,70,100,.05)");
+    ctx.fillStyle=gg;ctx.beginPath();
+    ctx.ellipse(px,py,prx,pry,0,0,TAU);ctx.fill();
+    const giroPk=t*.9+pk.dx*.01;
+    for(let i=0;i<20;i++){ const a0=giroPk+i/20*TAU,a1=a0+TAU/20*.62;
+      ctx.strokeStyle=dentroPk?"#b3f2ff":"rgba(90,220,255,.9)";
+      ctx.lineWidth=dentroPk?4:3;
+      ctx.beginPath();ctx.ellipse(px,py,prx,pry,0,a0,a1);ctx.stroke(); }
+    ctx.font="bold 10px monospace";ctx.textAlign="center";
+    ctx.fillStyle="#03141c";ctx.fillText("SEGURO",px+1,py+4);
+    ctx.fillStyle="#c9f6ff";ctx.fillText("SEGURO",px,py+3); }
+  /* anel externo segmentado girando ao contrario da captura */
+  const giro=-t*.18+o.id, NT=56;
+  for(let i=0;i<NT;i++){ const a0=giro+i/NT*TAU,a1=a0+TAU/NT*.58;
+    const forte=i%7===0;
+    ctx.strokeStyle=forte?"rgba(255,205,190,"+(.95*pisca)+")"
+      :"rgba(255,82,82,"+(.55*pisca)+")";
+    ctx.lineWidth=forte?5:3;
+    ctx.beginPath();ctx.ellipse(sx,sy,rx,ry,0,a0,a1);ctx.stroke(); }
+  /* tempo restante: 36 segmentos apagando do topo */
+  const NS=36, restam=Math.round(clamp(o.life/o.maxLife,0,1)*NS);
+  for(let i=0;i<NS;i++){ const a0=-Math.PI/2+i/NS*TAU,a1=a0+TAU/NS*.72;
+    const on=i<restam;
+    ctx.strokeStyle=on?(warn?"#ffd54f":"#ff7043")
+      :"rgba(255,82,82,.14)";
+    ctx.globalAlpha=on?(.65+.35*pulso)*pisca:1;
+    ctx.lineWidth=on?5:3.2;
+    ctx.beginPath();ctx.ellipse(sx,sy,rx*.92,ry*.92,0,a0,a1);ctx.stroke(); }
+  ctx.globalAlpha=1;
+  /* brasas subindo: 22 fixas deterministicas (menos no telegrafo) */
+  const NB=warn?8:22;
+  for(let i=0;i<NB;i++){ const h1=Math.sin(i*149.3+o.id*271.9)*43758.5453;
+    const h2=Math.sin(i*231.7+o.id*157.3)*28001.8384;
+    const fx=h1-Math.floor(h1),fy=h2-Math.floor(h2);
+    const ciclo=(t*(.2+fy*.16)+fx)%1;
+    const ang=fx*TAU,rad=Math.sqrt(fy)*.9;
+    const px=sx+Math.cos(ang)*rx*rad+Math.sin(t*3+i)*3;
+    const py=sy+Math.sin(ang)*ry*rad-ciclo*95;
+    const al=Math.sin(ciclo*Math.PI)*.8*pisca;
+    ctx.fillStyle=i%4===0?"rgba(255,213,79,"+al+")"
+      :"rgba(255,110,80,"+al+")";
+    const tam=i%5===0?3:2;
+    ctx.fillRect(px-tam/2,py-tam/2,tam,tam); } }
 function drawObjectivesGround(){ if(!G.objectives)return;
   for(const o of G.objectives){ const cfg=OBJECTIVE_CFG[o.type];
     const [sx,sy]=w2s(o.x,o.y);
     if(!inViewRaw(sx,sy,900))continue;
     const rx=o.r*IX*1.414,ry=o.r*IY*1.414;
     if(o.type==="captura"){ drawCapturaTech(o,sx,sy,rx,ry); continue; }
+    if(o.type==="perigo"){ drawPerigoTech(o,sx,sy,rx,ry); continue; }
     const pulse=.75+.25*Math.sin(G.time*4+o.id);
     ctx.fillStyle=cfg.color+(o.type==="perigo"?"2e":"1f");
     ctx.beginPath();ctx.ellipse(sx,sy,rx,ry,0,0,TAU);ctx.fill();
@@ -8987,6 +9114,42 @@ function drawObjectiveMarkers(){ if(!G.objectives)return;
       ctx.lineWidth=1.4;
       ctx.beginPath();ctx.roundRect(sx-w/2,ly-11,w,20,5);ctx.fill();ctx.stroke();
       ctx.fillStyle="#eafff3";ctx.fillText(label,sx,ly+3);
+      continue; }
+    if(o.type==="perigo"){
+      const rx=o.r*IX*1.414,ry=o.r*IY*1.414;
+      const warn=(o.warn||0)>0;
+      const pisca=warn?.4+.6*Math.abs(Math.sin(G.time*7)):1;
+      const NP=8,tops=[];
+      for(let i=0;i<NP;i++){ const a=i/NP*TAU+Math.PI/NP;
+        const px=sx+Math.cos(a)*rx,py=sy+Math.sin(a)*ry;
+        const alt=(warn?46:74)+14*Math.sin(G.time*2.6+i*1.9+o.id);
+        tops.push([px,py-alt]);
+        const grad=ctx.createLinearGradient(px,py,px,py-alt);
+        grad.addColorStop(0,"rgba(255,140,110,"+(.85*pisca)+")");
+        grad.addColorStop(1,"rgba(255,82,82,0)");
+        ctx.fillStyle=grad;ctx.fillRect(px-2.2,py-alt,4.4,alt);
+        ctx.fillStyle="rgba(255,220,205,"+(.9*pisca)+")";
+        ctx.beginPath();ctx.arc(px,py-alt,2.4,0,TAU);ctx.fill(); }
+      ctx.strokeStyle="rgba(255,82,82,"+(.2*pisca)+")";ctx.lineWidth=1.4;
+      ctx.beginPath();
+      tops.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));
+      ctx.closePath();ctx.stroke();
+      const dentroTxt=Math.min(15,Math.floor(o.insideTime||0))+"/15s";
+      const label=warn
+        ? "☣ PERIGO EM "+(o.warn).toFixed(1)+"s — SAIA OU BOLSÃO AZUL"
+        : o.noBolsao
+          ? "🛡 BOLSÃO SEGURO • "+Math.ceil(o.life)+"s • dentro "+dentroTxt
+          : o.dentro
+            ? "☣ PERIGO "+Math.ceil(o.life)+"s • dano subindo • dentro "+dentroTxt+" p/ carta"
+            : "☣ PERIGO "+Math.ceil(o.life)+"s • bolsão azul = seguro • 15s dentro = carta";
+      ctx.font="bold 11px monospace";ctx.textAlign="center";
+      const w=ctx.measureText(label).width+16;
+      const ly=Math.max(66,sy-ry-42+bob);
+      ctx.fillStyle="rgba(24,4,6,.85)";
+      ctx.strokeStyle=warn?"#ffd54f":o.noBolsao?"#5adcff":"#ff5252";
+      ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.roundRect(sx-w/2,ly-11,w,20,5);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#fff3ee";ctx.fillText(label,sx,ly+3);
       continue; }
     ctx.font="bold 26px monospace";ctx.textAlign="center";
     ctx.fillStyle="#000";ctx.fillText(cfg.icon,sx+2,sy-30+bob+2);
@@ -9099,9 +9262,14 @@ function drawMinimap(){ const el=$("minimap"); if(!el||!G.player)return;
   /* zona de perigo */
   for(const o of G.objectives)if(o.type==="perigo"){
     const [mx,my]=toMap(o.x,o.y);
+    const pisca=(o.warn||0)>0?.35+.65*Math.abs(Math.sin(G.time*7)):1;
+    c.globalAlpha=pisca;
     c.fillStyle="rgba(255,82,82,.30)";c.beginPath();
     c.arc(mx,my,o.r*scale,0,TAU);c.fill();
-    c.strokeStyle="#ff5252";c.lineWidth=2;c.stroke(); }
+    c.strokeStyle="#ff5252";c.lineWidth=2;c.stroke();
+    c.globalAlpha=1;c.fillStyle="#5adcff";
+    for(const pk of o.pockets||[]){ const [bx,by]=toMap(o.x+pk.dx,o.y+pk.dy);
+      c.beginPath();c.arc(bx,by,Math.max(3,pk.r*scale),0,TAU);c.fill(); } }
   /* inimigos proximos */
   if(!(G.minimapBlindT>0))for(const e of G.enemies){ if(e.isCopy)continue;
     const [mx,my]=toMap(e.x,e.y);
@@ -13042,6 +13210,6 @@ window.__game={G,CHARS,SPR,MAPS,PORT_PLAN,MAP_AUDIO,mapAudio,currentMapId,isPort
     hp:G.player?G.player.hp:null,level:G.player?G.player.level:null,
     bossHp:G.boss?G.boss.hp:null,runTime:G.runTime,dc:SAVE.dc,carga:SAVE.carga})};
 </script>
-<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 zona-tech</div>
+<div id="versao" style="position:fixed;right:12px;bottom:8px;z-index:99;font-size:11px;font-family:monospace;letter-spacing:1px;color:rgba(160,220,240,.8);text-shadow:0 1px 3px #000;pointer-events:none">v2027-01-01 perigo-rework</div>
 </body>
 </html>
